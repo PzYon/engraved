@@ -73,7 +73,7 @@
     "@rolldown/plugin-babel": "0.3.1",
     "@testing-library/react": "16.3.3",
     "@types/google-one-tap": "1.2.7",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.1",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
