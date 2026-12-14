@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
-import { styled } from "@mui/material";
+import { styled, Typography } from "@mui/material";
 import { useDueScheduleCounts } from "./useDueScheduleCounts";
 
 export const DueSchedulesBubble: React.FC = () => {
@@ -16,14 +16,23 @@ export const DueSchedulesBubble: React.FC = () => {
       aria-label={`${overdue} overdue, ${dueToday} due today`}
       title={`${overdue} overdue, ${dueToday} due today`}
     >
-      {overdue ? <Count className="overdue">{overdue}</Count> : null}
-      {dueToday ? <Count className="due-today">{dueToday}</Count> : null}
+      {overdue ? (
+        <Count className="overdue">
+          <Typography component="span">{overdue}</Typography>
+        </Count>
+      ) : null}
+      {dueToday ? (
+        <Count className="due-today">
+          <Typography component="span">{dueToday}</Typography>
+        </Count>
+      ) : null}
     </Host>
   );
 };
 
 const Host = styled(Link)`
   display: flex;
+  flex-direction: column;
   gap: 4px;
   padding: 4px;
   border-radius: 45px;
@@ -38,8 +47,11 @@ const Count = styled("span")`
   padding: 2px 8px;
   border-radius: 45px;
   text-align: center;
-  font-weight: bold;
   color: black;
+
+  .MuiTypography-root {
+    font-weight: bold;
+  }
 
   &.overdue {
     background-color: #fbceb1;
