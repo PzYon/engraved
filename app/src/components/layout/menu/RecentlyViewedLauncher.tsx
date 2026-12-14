@@ -19,30 +19,22 @@ export const RecentlyViewedLauncher: React.FC = () => {
       >
         <RecentlyViewedMenu close={() => setIsOpen(false)} />
       </StyledDrawer>
-      <LauncherHost>
-        <ActionIconButton
-          action={{
-            sx: {
-              backgroundColor: "primary.main",
-              color: "common.white",
-            },
-            key: "recently-viewed",
-            label: "Recently viewed journals",
-            hotkey: "alt+b",
-            icon: <HistoryOutlined fontSize="large" />,
-            onClick: () => setIsOpen(true),
-          }}
-        />
-      </LauncherHost>
+      <ActionIconButton
+        action={{
+          sx: {
+            backgroundColor: "primary.main",
+            color: "common.white",
+          },
+          key: "recently-viewed",
+          label: "Recently viewed journals",
+          hotkey: "alt+b",
+          icon: <HistoryOutlined fontSize="large" />,
+          onClick: () => setIsOpen(true),
+        }}
+      />
     </>
   );
 };
-
-const LauncherHost = styled("div")`
-  position: fixed;
-  bottom: 16px;
-  right: 16px;
-`;
 
 const StyledDrawer = styled(Drawer)`
   .MuiPaper-root {

@@ -1,4 +1,8 @@
-import { getScheduleDefinitionForUpsert } from "./scheduleUtils";
+import {
+  countDueSchedules,
+  getScheduleDefinitionForUpsert,
+} from "./scheduleUtils";
+import { IEntity } from "../../../serverApi/IEntity";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { ISchedule } from "../../../serverApi/ISchedule";
 
@@ -97,5 +101,51 @@ describe("getScheduleDefinitionForUpsert", () => {
     );
 
     expect(result.nextOccurrence).toEqual(new Date(existing.nextOccurrence!));
+  });
+});
+
+describe("countDueSchedules", () => {
+  const userId = "user-1";
+  const now = new Date(2030, 0, 15, 12, 0, 0);
+
+  const scheduledAt = (date: Date, forUser = userId): IEntity => ({
+    schedules: { [forUser]: { nextOccurrence: date.toISOString() } },
+  });
+
+  it("counts passed schedules as overdue, including earlier today", () => {
+    const result = countDueSchedules(
+      [
+        scheduledAt(new Date(2030, 0, 10, 9, 0, 0)),
+        scheduledAt(new Date(2030, 0, 15, 8, 0, 0)),
+      ],
+      userId,
+      now,
+    );
+
+    expect(result).toEqual({ overdue: 2, dueToday: 0 });
+  });
+
+  it("counts schedules later today as due today", () => {
+    const result = countDueSchedules(
+      [scheduledAt(new Date(2030, 0, 15, 18, 0, 0))],
+      userId,
+      now,
+    );
+
+    expect(result).toEqual({ overdue: 0, dueToday: 1 });
+  });
+
+  it("ignores future days, other users' schedules and unscheduled items", () => {
+    const result = countDueSchedules(
+      [
+        scheduledAt(new Date(2030, 0, 16, 9, 0, 0)),
+        scheduledAt(new Date(2030, 0, 10, 9, 0, 0), "other-user"),
+        {},
+      ],
+      userId,
+      now,
+    );
+
+    expect(result).toEqual({ overdue: 0, dueToday: 0 });
   });
 });
