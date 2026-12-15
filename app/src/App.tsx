@@ -36,6 +36,7 @@ import { TagPage } from "./components/overview/tags/TagPage";
 import { GoToPage } from "./components/overview/goto/GoToPage";
 import { QuickAddPage } from "./components/details/scraps/QuickAddPage";
 import { RecentlyViewedLauncher } from "./components/layout/menu/RecentlyViewedLauncher";
+import { DueSchedulesBubble } from "./components/overview/scheduled/DueSchedulesBubble";
 import { LazyLoadSuspender } from "./components/common/LazyLoadSuspender";
 import { validateAppSearch } from "./components/common/actions/searchParamHooks";
 import { AdminPage } from "./components/admin/AdminPage";
@@ -46,6 +47,16 @@ const Host = styled("div")`
   height: 100vh;
   display: flex;
   flex-direction: column;
+`;
+
+const FloatingActions = styled("div")`
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 `;
 
 const RootLayout: React.FC = () => (
@@ -63,7 +74,10 @@ const RootLayout: React.FC = () => (
                 </LazyLoadSuspender>
               </AppErrorBoundary>
             </AppContent>
-            <RecentlyViewedLauncher />
+            <FloatingActions>
+              <DueSchedulesBubble />
+              <RecentlyViewedLauncher />
+            </FloatingActions>
             <AppFooter />
           </Host>
         </DisplayModeContextProvider>

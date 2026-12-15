@@ -30,11 +30,11 @@ export function getSchedulePropertyFromSchedule(
     highlightStyle: () => {
       const now = new Date();
 
-      if (schedule.nextOccurrence && isAfter(now, schedule.nextOccurrence)) {
+      if (isOverdue(schedule, now)) {
         return "red";
       }
 
-      if (schedule.nextOccurrence && isSameDay(now, schedule.nextOccurrence)) {
+      if (isDueToday(schedule, now)) {
         return "yellow";
       }
 
@@ -47,6 +47,37 @@ export function getSchedulePropertyFromSchedule(
 
       return "transparent";
     },
+  };
+}
+
+function isOverdue(schedule: ISchedule, now: Date): boolean {
+  return !!schedule.nextOccurrence && isAfter(now, schedule.nextOccurrence);
+}
+
+// Due later today, i.e. not yet overdue.
+function isDueToday(schedule: ISchedule, now: Date): boolean {
+  return (
+    !!schedule.nextOccurrence &&
+    !isOverdue(schedule, now) &&
+    isSameDay(now, schedule.nextOccurrence)
+  );
+}
+
+export interface IDueScheduleCounts {
+  overdue: number;
+  dueToday: number;
+}
+
+export function countDueSchedules(
+  entities: IEntity[],
+  userId: string,
+  now: Date,
+): IDueScheduleCounts {
+  const schedules = entities.map((e) => getScheduleForUser(e, userId));
+
+  return {
+    overdue: schedules.filter((s) => isOverdue(s, now)).length,
+    dueToday: schedules.filter((s) => isDueToday(s, now)).length,
   };
 }
 

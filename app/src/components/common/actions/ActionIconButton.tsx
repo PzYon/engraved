@@ -63,8 +63,8 @@ export const ActionIconButton: React.FC<{
     return {
       color: "primary.main",
       opacity: action.isNotActive ? 0.4 : 1,
-      ...(action.sx || {}),
       border: `${actionBorderWidth} solid ${isActive ? palette.primary.main : "transparent"}`,
+      ...(action.sx || {}),
     };
   }
 
