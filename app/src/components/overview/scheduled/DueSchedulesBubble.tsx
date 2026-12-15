@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "@tanstack/react-router";
 import { styled, Typography } from "@mui/material";
 import { useDueScheduleCounts } from "./useDueScheduleCounts";
+import { highlightColors } from "../../../theming/highlightColors";
 
 export const DueSchedulesBubble: React.FC = () => {
   const { overdue, dueToday } = useDueScheduleCounts();
@@ -38,7 +39,6 @@ const Host = styled(Link)`
   text-decoration: none;
 `;
 
-// colors match the highlight styles of scheduled items (see Properties.tsx)
 const Count = styled("span")`
   min-width: 28px;
   padding: 2px 8px;
@@ -46,13 +46,14 @@ const Count = styled("span")`
   border: 2px solid ${({ theme }) => theme.palette.common.white};
   box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
-  color: black;
 
   &.overdue {
-    background-color: #fbceb1;
+    background-color: ${highlightColors.red.background};
+    color: ${highlightColors.red.text};
   }
 
   &.due-today {
-    background-color: #ffff8f;
+    background-color: ${highlightColors.yellow.background};
+    color: ${highlightColors.yellow.text};
   }
 `;
