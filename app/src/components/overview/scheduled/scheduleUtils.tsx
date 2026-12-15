@@ -1,6 +1,8 @@
 import { IPropertyDefinition } from "../../common/IPropertyDefinition";
 import { ISchedule } from "../../../serverApi/ISchedule";
 import { IEntity } from "../../../serverApi/IEntity";
+import { IJournal } from "../../../serverApi/IJournal";
+import { IScrapEntry } from "../../../serverApi/IScrapEntry";
 import { addDays, compareAsc, isAfter, isSameDay } from "date-fns";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
@@ -63,22 +65,46 @@ function isDueToday(schedule: ISchedule, now: Date): boolean {
   );
 }
 
-export interface IDueScheduleCounts {
-  overdue: number;
-  dueToday: number;
+interface IDueSchedules {
+  overdue: IEntity[];
+  dueToday: IEntity[];
 }
 
-export function countDueSchedules(
+// Both lists are ordered by their next occurrence, earliest first.
+export function getDueSchedules(
   entities: IEntity[],
   userId: string,
   now: Date,
-): IDueScheduleCounts {
-  const schedules = entities.map((e) => getScheduleForUser(e, userId));
+): IDueSchedules {
+  const sorted = sortEntitiesByDates(entities, userId);
 
   return {
-    overdue: schedules.filter((s) => isOverdue(s, now)).length,
-    dueToday: schedules.filter((s) => isDueToday(s, now)).length,
+    overdue: sorted.filter((e) =>
+      isOverdue(getScheduleForUser(e, userId), now),
+    ),
+    dueToday: sorted.filter((e) =>
+      isDueToday(getScheduleForUser(e, userId), now),
+    ),
   };
+}
+
+// Journals have a name and scraps a title; other entries fall back to their
+// notes and then to the name of the journal they belong to.
+export function getScheduledEntityTitle(
+  entity: IEntity,
+  journals: IJournal[],
+): string {
+  if ((entity as IJournal).type) {
+    return (entity as IJournal).name ?? "";
+  }
+
+  const entry = entity as IScrapEntry;
+  return (
+    entry.title ||
+    entry.notes ||
+    journals.find((j) => j.id === entry.parentId)?.name ||
+    ""
+  );
 }
 
 export function getScheduleDefinition(

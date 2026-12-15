@@ -1,8 +1,13 @@
 import {
-  countDueSchedules,
+  getDueSchedules,
+  getScheduledEntityTitle,
   getScheduleDefinitionForUpsert,
 } from "./scheduleUtils";
 import { IEntity } from "../../../serverApi/IEntity";
+import { IEntry } from "../../../serverApi/IEntry";
+import { IJournal } from "../../../serverApi/IJournal";
+import { IScrapEntry } from "../../../serverApi/IScrapEntry";
+import { JournalType } from "../../../serverApi/JournalType";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { ISchedule } from "../../../serverApi/ISchedule";
 
@@ -104,48 +109,77 @@ describe("getScheduleDefinitionForUpsert", () => {
   });
 });
 
-describe("countDueSchedules", () => {
+describe("getDueSchedules", () => {
   const userId = "user-1";
   const now = new Date(2030, 0, 15, 12, 0, 0);
 
-  const scheduledAt = (date: Date, forUser = userId): IEntity => ({
+  const scheduledAt = (id: string, date: Date, forUser = userId): IEntity => ({
+    id,
     schedules: { [forUser]: { nextOccurrence: date.toISOString() } },
   });
 
-  it("counts passed schedules as overdue, including earlier today", () => {
-    const result = countDueSchedules(
+  const ids = (entities: IEntity[]) => entities.map((e) => e.id);
+
+  it("returns passed schedules as overdue, including earlier today, earliest first", () => {
+    const result = getDueSchedules(
       [
-        scheduledAt(new Date(2030, 0, 10, 9, 0, 0)),
-        scheduledAt(new Date(2030, 0, 15, 8, 0, 0)),
+        scheduledAt("today", new Date(2030, 0, 15, 8, 0, 0)),
+        scheduledAt("earlier", new Date(2030, 0, 10, 9, 0, 0)),
       ],
       userId,
       now,
     );
 
-    expect(result).toEqual({ overdue: 2, dueToday: 0 });
+    expect(ids(result.overdue)).toEqual(["earlier", "today"]);
+    expect(result.dueToday).toEqual([]);
   });
 
-  it("counts schedules later today as due today", () => {
-    const result = countDueSchedules(
-      [scheduledAt(new Date(2030, 0, 15, 18, 0, 0))],
+  it("returns schedules later today as due today", () => {
+    const result = getDueSchedules(
+      [scheduledAt("later", new Date(2030, 0, 15, 18, 0, 0))],
       userId,
       now,
     );
 
-    expect(result).toEqual({ overdue: 0, dueToday: 1 });
+    expect(result.overdue).toEqual([]);
+    expect(ids(result.dueToday)).toEqual(["later"]);
   });
 
   it("ignores future days, other users' schedules and unscheduled items", () => {
-    const result = countDueSchedules(
+    const result = getDueSchedules(
       [
-        scheduledAt(new Date(2030, 0, 16, 9, 0, 0)),
-        scheduledAt(new Date(2030, 0, 10, 9, 0, 0), "other-user"),
+        scheduledAt("tomorrow", new Date(2030, 0, 16, 9, 0, 0)),
+        scheduledAt("other", new Date(2030, 0, 10, 9, 0, 0), "other-user"),
         {},
       ],
       userId,
       now,
     );
 
-    expect(result).toEqual({ overdue: 0, dueToday: 0 });
+    expect(result).toEqual({ overdue: [], dueToday: [] });
+  });
+});
+
+describe("getScheduledEntityTitle", () => {
+  const journals = [{ id: "j1", name: "Groceries", type: JournalType.Scraps }];
+
+  it("uses the name of a journal", () => {
+    const journal: IJournal = { name: "Habits", type: JournalType.Counter };
+
+    expect(getScheduledEntityTitle(journal, journals)).toBe("Habits");
+  });
+
+  it("uses the title of a scrap", () => {
+    const scrap = { title: "Buy milk", parentId: "j1" } as IScrapEntry;
+
+    expect(getScheduledEntityTitle(scrap, journals)).toBe("Buy milk");
+  });
+
+  it("falls back to the notes and then the journal name of an entry", () => {
+    const withNotes = { notes: "Some notes", parentId: "j1" } as IEntry;
+    const withoutNotes = { parentId: "j1" } as IEntry;
+
+    expect(getScheduledEntityTitle(withNotes, journals)).toBe("Some notes");
+    expect(getScheduledEntityTitle(withoutNotes, journals)).toBe("Groceries");
   });
 });
