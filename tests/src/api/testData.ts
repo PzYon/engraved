@@ -22,7 +22,7 @@ interface SeedTag {
   label: string;
 }
 
-export interface SeedTestData {
+interface SeedTestData {
   journals?: SeedJournal[];
   tags?: SeedTag[];
 }
@@ -32,7 +32,7 @@ interface SeededJournal {
   entryIds: string[];
 }
 
-export interface SeedResult {
+interface SeedResult {
   journals: SeededJournal[];
 }
 
