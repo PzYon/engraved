@@ -14,30 +14,21 @@ export const Properties: React.FC<{ properties: IPropertyDefinition[] }> = ({
 
   return (
     <Host>
-      {visibleProps.map((p) => {
-        const highlightStyle = p.highlightStyle?.();
-        const hasHighlightColor =
-          !!highlightStyle && highlightStyle !== "transparent";
-
-        return (
-          <Property as="span" key={p.key} className="ngrvd-property">
-            <span className={highlightStyle ?? ""}>
-              {p.label ? (
-                <Typography component="span" sx={{ fontWeight: "200" }}>
-                  {p.label}{" "}
-                </Typography>
-              ) : null}
-
-              <Typography
-                component="span"
-                sx={{ color: hasHighlightColor ? "inherit" : "primary.main" }}
-              >
-                {p.node()}
+      {visibleProps.map((p) => (
+        <Property as="span" key={p.key} className="ngrvd-property">
+          <span className={p.highlightStyle?.() ?? ""}>
+            {p.label ? (
+              <Typography component="span" sx={{ fontWeight: "200" }}>
+                {p.label}{" "}
               </Typography>
-            </span>
-          </Property>
-        );
-      })}
+            ) : null}
+
+            <Typography component="span" sx={{ color: "primary.main" }}>
+              {p.node()}
+            </Typography>
+          </span>
+        </Property>
+      ))}
     </Host>
   );
 };
@@ -63,10 +54,8 @@ const Property = styled(Typography)`
   word-break: break-word;
   height: 100%;
 
-  .green,
-  .yellow,
-  .red,
-  .transparent {
+  .green {
+    background-color: ${highlightColors.green.background};
     border-radius: 45px;
     padding: 0 8px;
     display: flex;
@@ -74,22 +63,30 @@ const Property = styled(Typography)`
     white-space: nowrap;
   }
 
-  .green {
-    background-color: ${highlightColors.green.background};
-    color: ${highlightColors.green.text};
-  }
-
   .yellow {
     background-color: ${highlightColors.yellow.background};
-    color: ${highlightColors.yellow.text};
+    border-radius: 45px;
+    padding: 0 8px;
+    display: flex;
+    gap: 5px;
+    white-space: nowrap;
   }
 
   .red {
     background-color: ${highlightColors.red.background};
-    color: ${highlightColors.red.text};
+    border-radius: 45px;
+    padding: 0 8px;
+    display: flex;
+    gap: 5px;
+    white-space: nowrap;
   }
 
   .transparent {
     border: 1px solid ${(p) => p.theme.palette.primary.main};
+    border-radius: 45px;
+    padding: 0 8px;
+    display: flex;
+    gap: 5px;
+    white-space: nowrap;
   }
 `;
