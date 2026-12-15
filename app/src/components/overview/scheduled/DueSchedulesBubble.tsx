@@ -47,10 +47,6 @@ const Count = styled("span")`
   text-align: center;
   color: black;
 
-  .MuiTypography-root {
-    font-weight: bold;
-  }
-
   &.overdue {
     background-color: #fbceb1;
   }
