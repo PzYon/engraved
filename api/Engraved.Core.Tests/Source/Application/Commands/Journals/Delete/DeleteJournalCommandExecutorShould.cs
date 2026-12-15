@@ -53,9 +53,7 @@ public class DeleteJournalCommandExecutorShould
     ).Execute(new DeleteJournalCommand { JournalId = JournalId });
 
     // then
-    (await _repo.GetJournal(JournalId))
-      .Should()
-      .BeNull();
+    (await _repo.GetJournal(JournalId)).Should().BeNull();
 
     result.EntityId.Should().Be(JournalId);
     result.AffectedUserIds.Should().Contain(UserId);

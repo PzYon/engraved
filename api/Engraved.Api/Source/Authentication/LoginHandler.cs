@@ -73,8 +73,7 @@ public class LoginHandler(
     string? imageUrl
   )
   {
-    IUser user =
-      await unrestrictedRepository.GetUser(userName)
+    IUser user = await unrestrictedRepository.GetUser(userName)
       ?? new User { Name = userName };
 
     user.DisplayName = displayName;

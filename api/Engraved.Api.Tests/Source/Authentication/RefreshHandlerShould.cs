@@ -78,9 +78,7 @@ public class RefreshHandlerShould
     await _refreshHandler.Refresh(refreshToken);
 
     // the original token was rotated away and must no longer be accepted
-    (await _refreshHandler.Refresh(refreshToken))
-      .Should()
-      .BeNull();
+    (await _refreshHandler.Refresh(refreshToken)).Should().BeNull();
   }
 
   [Test]
@@ -128,14 +126,10 @@ public class RefreshHandlerShould
     (await _refreshTokenService.RevokeOtherTokens(current)).Should().BeTrue();
 
     // the current device's token still works ...
-    (await _refreshHandler.Refresh(current))
-      .Should()
-      .NotBeNull();
+    (await _refreshHandler.Refresh(current)).Should().NotBeNull();
 
     // ... the other devices' tokens no longer do.
-    (await _refreshHandler.Refresh(other1))
-      .Should()
-      .BeNull();
+    (await _refreshHandler.Refresh(other1)).Should().BeNull();
     (await _refreshHandler.Refresh(other2)).Should().BeNull();
   }
 
