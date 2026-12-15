@@ -1,3 +1,4 @@
+import { HighlightColor } from "../../theming/highlightColors";
 import React from "react";
 
 export interface IPropertyDefinition {
@@ -5,5 +6,5 @@ export interface IPropertyDefinition {
   label: string | null;
   key: string;
   hideWhen?: () => boolean;
-  highlightStyle?: () => "red" | "yellow" | "green" | "transparent";
+  highlightStyle?: () => HighlightColor | "transparent";
 }
