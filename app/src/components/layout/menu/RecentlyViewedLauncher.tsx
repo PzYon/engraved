@@ -24,6 +24,8 @@ export const RecentlyViewedLauncher: React.FC = () => {
           sx: {
             backgroundColor: "primary.main",
             color: "common.white",
+            border: "2px solid",
+            borderColor: "common.white",
           },
           key: "recently-viewed",
           label: "Recently viewed journals",

@@ -43,6 +43,7 @@ const Count = styled("span")`
   min-width: 28px;
   padding: 2px 8px;
   border-radius: 45px;
+  border: 2px solid ${({ theme }) => theme.palette.common.white};
   box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
   color: black;
