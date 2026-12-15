@@ -33,11 +33,8 @@ export const DueSchedulesBubble: React.FC = () => {
 const Host = styled(Link)`
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 45px;
-  background-color: ${({ theme }) => theme.palette.background.paper};
-  box-shadow: ${({ theme }) => theme.shadows[3]};
+  align-items: flex-end;
+  gap: 8px;
   text-decoration: none;
 `;
 
@@ -46,6 +43,7 @@ const Count = styled("span")`
   min-width: 28px;
   padding: 2px 8px;
   border-radius: 45px;
+  box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
   color: black;
 
