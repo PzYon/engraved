@@ -1,7 +1,7 @@
 // Everything an entry needs to know about an image before it is uploaded. The dimensions matter
 // beyond bookkeeping: they are what lets a scrap reserve the right space for an image, so the page
 // does not jump around as each one loads.
-export interface IPreparedImage {
+interface IPreparedImage {
   file: File;
   width?: number;
   height?: number;

@@ -19,7 +19,7 @@ const actionKeys = [
   "related",
 ] as const;
 
-export type ActionKey = (typeof actionKeys)[number];
+type ActionKey = (typeof actionKeys)[number];
 
 // The app's URL search schema. Most params are plain strings, so an index
 // signature lets the generic helpers below read/write arbitrary keys (e.g. the
