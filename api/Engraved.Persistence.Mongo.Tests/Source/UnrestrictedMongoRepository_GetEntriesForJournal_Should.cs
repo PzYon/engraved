@@ -351,8 +351,8 @@ public class UnrestrictedMongoRepository_GetEntriesForJournal_Should
       ParentId = _journalId,
       UserId = _userId,
       DateTime = date,
-      JournalAttributeValues =
-        attributeValues ?? new Dictionary<string, string[]>(),
+      JournalAttributeValues = attributeValues
+        ?? new Dictionary<string, string[]>(),
     };
 
     UpsertResult result = await _repository.UpsertEntry(entry);

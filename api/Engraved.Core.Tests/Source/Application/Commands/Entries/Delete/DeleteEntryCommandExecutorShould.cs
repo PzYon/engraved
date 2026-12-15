@@ -67,9 +67,7 @@ public class DeleteEntryCommandExecutorShould
     ).Execute(new DeleteEntryCommand { Id = entryId });
 
     // then
-    (await _repo.GetEntry(entryId))
-      .Should()
-      .BeNull();
+    (await _repo.GetEntry(entryId)).Should().BeNull();
 
     IJournal journal = (await _repo.GetJournal(journalId))!;
     journal

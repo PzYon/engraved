@@ -264,15 +264,13 @@ public class GetRelatedEntitiesQueryExecutor(
   // minimum score is 1.
   private static int GetScore(string[] words, string? title, string? body)
   {
-    return words.Aggregate(
-      0,
-      (score, word) =>
-        score
-        + (
-          WholeWordRegex.IsMatch(title, word) ? 3
-          : WholeWordRegex.IsMatch(body, word) ? 1
-          : 0
-        )
+    return words.Aggregate(0, (score, word) =>
+      score
+      + (
+        WholeWordRegex.IsMatch(title, word) ? 3
+        : WholeWordRegex.IsMatch(body, word) ? 1
+        : 0
+      )
     );
   }
 

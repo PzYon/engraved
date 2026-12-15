@@ -16,10 +16,8 @@ public static class KeyNormalizer
   {
     return dict.ToDictionary(
       kvp =>
-        InvalidCharsForKeys.Aggregate(
-          kvp.Key,
-          (current, invalidChar) =>
-            current.Replace(invalidChar, InvalidCharReplacement)
+        InvalidCharsForKeys.Aggregate(kvp.Key, (current, invalidChar) =>
+          current.Replace(invalidChar, InvalidCharReplacement)
         ),
       kvp => kvp.Value
     );

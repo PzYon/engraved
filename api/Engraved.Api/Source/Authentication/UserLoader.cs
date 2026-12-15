@@ -34,8 +34,7 @@ public sealed class UserLoader(IUnrestrictedRepository unrestrictedRepository)
     }
 
     // deliberately do not cache misses: a user that doesn't exist yet may be created moments later
-    IUser user =
-      await unrestrictedRepository.GetUser(name)
+    IUser user = await unrestrictedRepository.GetUser(name)
       ?? throw new NotAllowedOperationException(
         $"Current user '{name}' does not exist."
       );

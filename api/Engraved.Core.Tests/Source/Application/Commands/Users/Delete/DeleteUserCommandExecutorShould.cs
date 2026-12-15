@@ -54,9 +54,7 @@ public class DeleteUserCommandExecutorShould
     ).Execute(new DeleteUserCommand { UserId = TargetUserId });
 
     // then
-    (await _repo.GetUser(TargetUserId))
-      .Should()
-      .BeNull();
+    (await _repo.GetUser(TargetUserId)).Should().BeNull();
     (await _repo.GetJournal(JournalId)).Should().BeNull();
     (await _repo.GetJournal(OtherJournalId)).Should().BeNull();
     (await _repo.SearchEntries(null, journalIds: [JournalId, OtherJournalId]))
@@ -87,9 +85,7 @@ public class DeleteUserCommandExecutorShould
     );
 
     // then
-    (await _repo.GetJournal(JournalId))
-      .Should()
-      .BeNull();
+    (await _repo.GetJournal(JournalId)).Should().BeNull();
     (await _repo.GetJournal(OtherJournalId)).Should().NotBeNull();
   }
 

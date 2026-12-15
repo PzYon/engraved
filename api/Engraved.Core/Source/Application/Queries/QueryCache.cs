@@ -20,13 +20,10 @@ public class QueryCache(
     string,
     ConcurrentDictionary<string, byte>
   > QueryKeysByUser =>
-    memoryCache.GetOrCreate(
-      KeysByUserId,
-      _ => new ConcurrentDictionary<
-        string,
-        ConcurrentDictionary<string, byte>
-      >()
-    )!;
+    memoryCache.GetOrCreate(KeysByUserId, _ => new ConcurrentDictionary<
+      string,
+      ConcurrentDictionary<string, byte>
+    >())!;
 
   // Monotonically increasing "generation" per user, bumped on every
   // invalidation. A cached item is only valid while its generation still
@@ -152,10 +149,8 @@ public class QueryCache(
     // Bump the generation first: this is what makes invalidation safe against a
     // concurrent query that has already read its data but not yet written it to
     // the cache (such a write would carry the now-outdated generation).
-    var generation = GenerationIdsByUser.AddOrUpdate(
-      userId,
-      1,
-      (_, current) => current + 1
+    var generation = GenerationIdsByUser.AddOrUpdate(userId, 1, (_, current) =>
+      current + 1
     );
 
     if (!QueryKeysByUser.TryGetValue(userId, out var keys) || keys.IsEmpty)
