@@ -5,12 +5,11 @@ interface IHighlightColors {
   text: string;
 }
 
-// Used for schedule urgency: red = overdue, yellow = due today,
-// green = due within the next two days. The backgrounds apply to the schedule
-// pills of list items and to the due schedule bubbles; the text colors only
-// to the bubbles, as the pills' text keeps its own colors.
+// Used for schedule urgency (red = overdue, yellow = due today, green = due
+// within the next two days), both in the schedule pills of list items and in
+// the due schedule bubbles.
 export const highlightColors: Record<HighlightColor, IHighlightColors> = {
-  green: { background: "lightgreen", text: "#000000" },
-  yellow: { background: "#ffff8f", text: "#000000" },
-  red: { background: "#fbceb1", text: "#000000" },
+  green: { background: "#2bff88", text: "#0b2a36" },
+  yellow: { background: "#fff200", text: "#0b2a36" },
+  red: { background: "#ff1493", text: "#ffffff" },
 };

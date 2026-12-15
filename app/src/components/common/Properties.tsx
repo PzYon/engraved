@@ -14,21 +14,30 @@ export const Properties: React.FC<{ properties: IPropertyDefinition[] }> = ({
 
   return (
     <Host>
-      {visibleProps.map((p) => (
-        <Property as="span" key={p.key} className="ngrvd-property">
-          <span className={p.highlightStyle?.() ?? ""}>
-            {p.label ? (
-              <Typography component="span" sx={{ fontWeight: "200" }}>
-                {p.label}{" "}
-              </Typography>
-            ) : null}
+      {visibleProps.map((p) => {
+        const highlightStyle = p.highlightStyle?.();
+        const hasHighlightColor =
+          !!highlightStyle && highlightStyle !== "transparent";
 
-            <Typography component="span" sx={{ color: "primary.main" }}>
-              {p.node()}
-            </Typography>
-          </span>
-        </Property>
-      ))}
+        return (
+          <Property as="span" key={p.key} className="ngrvd-property">
+            <span className={highlightStyle ?? ""}>
+              {p.label ? (
+                <Typography component="span" sx={{ fontWeight: "200" }}>
+                  {p.label}{" "}
+                </Typography>
+              ) : null}
+
+              <Typography
+                component="span"
+                sx={{ color: hasHighlightColor ? "inherit" : "primary.main" }}
+              >
+                {p.node()}
+              </Typography>
+            </span>
+          </Property>
+        );
+      })}
     </Host>
   );
 };
@@ -56,6 +65,7 @@ const Property = styled(Typography)`
 
   .green {
     background-color: ${highlightColors.green.background};
+    color: ${highlightColors.green.text};
     border-radius: 45px;
     padding: 0 8px;
     display: flex;
@@ -65,6 +75,7 @@ const Property = styled(Typography)`
 
   .yellow {
     background-color: ${highlightColors.yellow.background};
+    color: ${highlightColors.yellow.text};
     border-radius: 45px;
     padding: 0 8px;
     display: flex;
@@ -74,6 +85,7 @@ const Property = styled(Typography)`
 
   .red {
     background-color: ${highlightColors.red.background};
+    color: ${highlightColors.red.text};
     border-radius: 45px;
     padding: 0 8px;
     display: flex;
