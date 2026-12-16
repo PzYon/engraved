@@ -13,13 +13,15 @@ export const JournalGoToItemRow: React.FC<{
   journal: IJournal;
   hasFocus: boolean;
   onClick?: () => void;
-}> = ({ journal, hasFocus, onClick }) => {
+  renderBelow?: () => React.ReactNode;
+}> = ({ journal, hasFocus, onClick, renderBelow }) => {
   const deviceWidth = useDeviceWidth();
 
   return (
     <GoToItemRow
       url={`/journals/details/${journal.id}`}
       onClick={onClick}
+      renderBelow={renderBelow}
       hasFocus={hasFocus}
       icon={<JournalIcon journal={journal} iconStyle={IconStyle.Small} />}
       renderAtEnd={() => {

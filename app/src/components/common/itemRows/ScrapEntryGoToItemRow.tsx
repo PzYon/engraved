@@ -13,7 +13,8 @@ export const ScrapEntryGoToItemRow: React.FC<{
   journal?: IJournal;
   hasFocus: boolean;
   onClick?: () => void;
-}> = ({ scrapEntry, journal, hasFocus, onClick }) => {
+  renderBelow?: () => React.ReactNode;
+}> = ({ scrapEntry, journal, hasFocus, onClick, renderBelow }) => {
   return (
     <GoToItemRow
       icon={
@@ -24,6 +25,7 @@ export const ScrapEntryGoToItemRow: React.FC<{
       url={`/journals/details/${scrapEntry.parentId}?${knownQueryParams.selectedItemId}=${scrapEntry.id}`}
       hasFocus={hasFocus}
       onClick={onClick}
+      renderBelow={renderBelow}
     >
       <span style={{ display: "flex", alignItems: "center" }}>
         {scrapEntry.title || getNotesExcerpt(scrapEntry.notes) || scrapEntry.id}

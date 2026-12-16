@@ -17,6 +17,9 @@ import { paperBorderRadius } from "../../../theming/engravedTheme";
 import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { IJournal } from "../../../serverApi/IJournal";
 import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
+import { Properties } from "../../common/Properties";
+import { useAppContext } from "../../../AppContext";
+import { getScheduleProperty } from "./scheduleUtils";
 
 const maxPreviewItems = 10;
 
@@ -127,6 +130,7 @@ const Preview: React.FC<{
   journals: IJournal[];
   close: () => void;
 }> = ({ items, journals, close }) => {
+  const { user } = useAppContext();
   const hiddenCount = items.length - maxPreviewItems;
 
   return (
@@ -135,6 +139,15 @@ const Preview: React.FC<{
         entities={items.slice(0, maxPreviewItems)}
         journals={journals}
         onClick={close}
+        renderBelow={(entity) => (
+          <ScheduleDate>
+            <Properties
+              properties={[
+                { ...getScheduleProperty(entity, user.id ?? ""), label: null },
+              ]}
+            />
+          </ScheduleDate>
+        )}
       />
       {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
     </PreviewRows>
@@ -163,6 +176,17 @@ const PreviewRows = styled("div")`
 
   > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.divider};
+  }
+`;
+
+// same size as the journal name next to the title
+const ScheduleDate = styled("span")`
+  display: flex;
+  padding: 2px 0 6px;
+  font-size: smaller;
+
+  .MuiTypography-root {
+    font-size: inherit;
   }
 `;
 
