@@ -140,11 +140,13 @@ const Preview: React.FC<{
         journals={journals}
         onClick={close}
         renderBelow={(entity) => (
-          <Properties
-            properties={[
-              { ...getScheduleProperty(entity, user.id ?? ""), label: null },
-            ]}
-          />
+          <ScheduleDate>
+            <Properties
+              properties={[
+                { ...getScheduleProperty(entity, user.id ?? ""), label: null },
+              ]}
+            />
+          </ScheduleDate>
         )}
       />
       {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
@@ -174,6 +176,17 @@ const PreviewRows = styled("div")`
 
   > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.divider};
+  }
+`;
+
+// same size as the journal name next to the title
+const ScheduleDate = styled("span")`
+  display: flex;
+  padding: 2px 0 6px;
+  font-size: smaller;
+
+  .MuiTypography-root {
+    font-size: inherit;
   }
 `;
 
