@@ -6,9 +6,14 @@ import {
   Tooltip,
   Typography,
   useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { IDueScheduleItem, useDueSchedules } from "./useDueSchedules";
-import { highlightColors } from "../../../theming/highlightColors";
+import {
+  HighlightColor,
+  highlightColors,
+} from "../../../theming/highlightColors";
+import { paperBorderRadius } from "../../../theming/engravedTheme";
 
 const maxPreviewItems = 10;
 
@@ -22,18 +27,10 @@ export const DueSchedulesBubble: React.FC = () => {
   return (
     <Host>
       {overdue.length ? (
-        <DueSchedulesCount
-          className="overdue"
-          label="overdue"
-          items={overdue}
-        />
+        <DueSchedulesCount color="red" label="overdue" items={overdue} />
       ) : null}
       {dueToday.length ? (
-        <DueSchedulesCount
-          className="due-today"
-          label="due today"
-          items={dueToday}
-        />
+        <DueSchedulesCount color="yellow" label="due today" items={dueToday} />
       ) : null}
     </Host>
   );
@@ -42,10 +39,11 @@ export const DueSchedulesBubble: React.FC = () => {
 // Shows a preview of the items on hover. Devices that cannot hover show it on
 // the first tap instead and only navigate on the second one.
 const DueSchedulesCount: React.FC<{
-  className: string;
+  color: HighlightColor;
   label: string;
   items: IDueScheduleItem[];
-}> = ({ className, label, items }) => {
+}> = ({ color, label, items }) => {
+  const theme = useTheme();
   const canHover = useMediaQuery("(hover: hover)");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -58,12 +56,30 @@ const DueSchedulesCount: React.FC<{
         disableHoverListener={!canHover}
         disableFocusListener={!canHover}
         disableTouchListener={true}
+        enterDelay={200}
         placement="left"
-        title={<Preview items={items} />}
+        arrow={true}
+        slotProps={{
+          tooltip: {
+            sx: {
+              padding: 0,
+              maxWidth: 320,
+              backgroundColor: theme.palette.background.paper,
+              color: theme.palette.text.primary,
+              borderRadius: paperBorderRadius,
+              boxShadow: theme.shadows[8],
+            },
+          },
+          arrow: { sx: { color: theme.palette.background.paper } },
+        }}
+        title={<Preview color={color} label={label} items={items} />}
       >
         <Count
           to="/scheduled"
-          className={className}
+          sx={{
+            backgroundColor: highlightColors[color].background,
+            color: highlightColors[color].text,
+          }}
           aria-label={`${items.length} ${label}`}
           onClick={(e) => {
             if (!canHover && !isPreviewOpen) {
@@ -82,16 +98,30 @@ const DueSchedulesCount: React.FC<{
   );
 };
 
-const Preview: React.FC<{ items: IDueScheduleItem[] }> = ({ items }) => {
+const Preview: React.FC<{
+  color: HighlightColor;
+  label: string;
+  items: IDueScheduleItem[];
+}> = ({ color, label, items }) => {
   const hiddenCount = items.length - maxPreviewItems;
 
   return (
-    <PreviewList>
-      {items.slice(0, maxPreviewItems).map((item) => (
-        <li key={item.id}>{item.title || "Untitled"}</li>
-      ))}
-      {hiddenCount > 0 ? <li>+{hiddenCount} more</li> : null}
-    </PreviewList>
+    <>
+      <PreviewHeader
+        sx={{
+          backgroundColor: highlightColors[color].background,
+          color: highlightColors[color].text,
+        }}
+      >
+        {items.length} {label}
+      </PreviewHeader>
+      <PreviewList>
+        {items.slice(0, maxPreviewItems).map((item) => (
+          <li key={item.id}>{item.title || "Untitled"}</li>
+        ))}
+        {hiddenCount > 0 ? <li className="more">+{hiddenCount} more</li> : null}
+      </PreviewList>
+    </>
   );
 };
 
@@ -110,27 +140,36 @@ const Count = styled(Link)`
   box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
   text-decoration: none;
+`;
 
-  &.overdue {
-    background-color: ${highlightColors.red.background};
-    color: ${highlightColors.red.text};
-  }
-
-  &.due-today {
-    background-color: ${highlightColors.yellow.background};
-    color: ${highlightColors.yellow.text};
-  }
+const PreviewHeader = styled("div")`
+  border-radius: ${paperBorderRadius} ${paperBorderRadius} 0 0;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 `;
 
 const PreviewList = styled("ul")`
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 0.9rem;
 
   li {
+    padding: 8px 14px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 250px;
+  }
+
+  li + li {
+    border-top: 1px solid ${({ theme }) => theme.palette.divider};
+  }
+
+  li.more {
+    color: ${({ theme }) => theme.palette.text.secondary};
+    font-style: italic;
   }
 `;
