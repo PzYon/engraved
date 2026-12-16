@@ -1,5 +1,6 @@
 import React from "react";
 import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
+import { IEntity } from "../../../serverApi/IEntity";
 import { IJournal } from "../../../serverApi/IJournal";
 import { IScrapEntry } from "../../../serverApi/IScrapEntry";
 import { JournalGoToItemRow } from "./JournalGoToItemRow";
@@ -9,7 +10,8 @@ export const SearchResultItemRows: React.FC<{
   entities: ISearchResultEntity[];
   journals: IJournal[];
   onClick?: () => void;
-}> = ({ entities, journals, onClick }) => (
+  renderAtEnd?: (entity: IEntity) => React.ReactNode;
+}> = ({ entities, journals, onClick, renderAtEnd }) => (
   <>
     {entities.map((searchResultEntity) => {
       if (searchResultEntity.entityType === "Journal") {
@@ -20,6 +22,7 @@ export const SearchResultItemRows: React.FC<{
             journal={journal}
             hasFocus={false}
             onClick={onClick}
+            renderAtEnd={renderAtEnd ? () => renderAtEnd(journal) : undefined}
           />
         );
       }
@@ -32,6 +35,7 @@ export const SearchResultItemRows: React.FC<{
           journal={journals.find((j) => j.id === entry.parentId)}
           hasFocus={false}
           onClick={onClick}
+          renderAtEnd={renderAtEnd ? () => renderAtEnd(entry) : undefined}
         />
       );
     })}

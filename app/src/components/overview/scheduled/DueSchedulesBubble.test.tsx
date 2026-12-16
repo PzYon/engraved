@@ -5,6 +5,7 @@ import { DueSchedulesBubble } from "./DueSchedulesBubble";
 import { IDueSchedules } from "./useDueSchedules";
 import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { JournalType } from "../../../serverApi/JournalType";
+import { subDays } from "date-fns";
 
 vi.mock("@tanstack/react-router", async () => {
   const { forwardRef } = await import("react");
@@ -31,6 +32,10 @@ vi.mock("./useDueSchedules", () => ({
   useDueSchedules: () => dueSchedules,
 }));
 
+vi.mock("../../../AppContext", () => ({
+  useAppContext: () => ({ user: { id: "user-1" } }),
+}));
+
 const canHover = vi.hoisted(() => ({ value: true }));
 
 vi.mock("@mui/material", async (importOriginal) => ({
@@ -41,7 +46,14 @@ vi.mock("@mui/material", async (importOriginal) => ({
 const items = (...titles: string[]): ISearchResultEntity[] =>
   titles.map((title, i) => ({
     entityType: "Entry",
-    entity: { id: `id-${i}`, title, parentId: "journal-1" },
+    entity: {
+      id: `id-${i}`,
+      title,
+      parentId: "journal-1",
+      schedules: {
+        "user-1": { nextOccurrence: subDays(new Date(), 2).toISOString() },
+      },
+    },
   }));
 
 describe("DueSchedulesBubble", () => {
@@ -128,6 +140,17 @@ describe("DueSchedulesBubble", () => {
     fireEvent.click(itemLink);
 
     await waitFor(() => expect(screen.queryByText("Pay bills")).toBeNull());
+  });
+
+  it("shows each previewed item's relative schedule date in its highlight color, without a label", async () => {
+    dueSchedules.overdue = items("Pay bills");
+
+    render(<DueSchedulesBubble />);
+    fireEvent.mouseOver(screen.getByRole("link", { name: "1 overdue" }));
+
+    const date = await screen.findByText("2 days ago");
+    expect(date.closest(".red")).not.toBeNull();
+    expect(screen.queryByText(/Scheduled/)).toBeNull();
   });
 
   it("limits the preview and indicates how many items are not shown", async () => {

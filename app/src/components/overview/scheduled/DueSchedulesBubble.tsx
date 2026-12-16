@@ -17,6 +17,9 @@ import { paperBorderRadius } from "../../../theming/engravedTheme";
 import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { IJournal } from "../../../serverApi/IJournal";
 import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
+import { Properties } from "../../common/Properties";
+import { useAppContext } from "../../../AppContext";
+import { getScheduleProperty } from "./scheduleUtils";
 
 const maxPreviewItems = 10;
 
@@ -77,7 +80,7 @@ const DueSchedulesCount: React.FC<{
           tooltip: {
             sx: {
               padding: 0,
-              maxWidth: 360,
+              maxWidth: 480,
               backgroundColor: theme.palette.background.paper,
               color: theme.palette.text.primary,
               borderRadius: paperBorderRadius,
@@ -127,6 +130,7 @@ const Preview: React.FC<{
   journals: IJournal[];
   close: () => void;
 }> = ({ items, journals, close }) => {
+  const { user } = useAppContext();
   const hiddenCount = items.length - maxPreviewItems;
 
   return (
@@ -135,6 +139,15 @@ const Preview: React.FC<{
         entities={items.slice(0, maxPreviewItems)}
         journals={journals}
         onClick={close}
+        renderAtEnd={(entity) => (
+          <ScheduleCell>
+            <Properties
+              properties={[
+                { ...getScheduleProperty(entity, user.id ?? ""), label: null },
+              ]}
+            />
+          </ScheduleCell>
+        )}
       />
       {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
     </PreviewRows>
@@ -164,6 +177,12 @@ const PreviewRows = styled("div")`
   > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.divider};
   }
+`;
+
+const ScheduleCell = styled("span")`
+  display: flex;
+  margin-left: 16px;
+  white-space: nowrap;
 `;
 
 const MoreItems = styled(Typography)`
