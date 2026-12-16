@@ -1,3 +1,5 @@
+import { textColor } from "./engravedTheme";
+
 export type HighlightColor = "green" | "yellow" | "red";
 
 interface IHighlightColors {
@@ -9,7 +11,7 @@ interface IHighlightColors {
 // within the next two days), both in the schedule pills of list items and in
 // the due schedule bubbles.
 export const highlightColors: Record<HighlightColor, IHighlightColors> = {
-  green: { background: "#2bff88", text: "#0b2a36" },
-  yellow: { background: "#fff200", text: "#0b2a36" },
+  green: { background: "#2bff88", text: "#ffffff" },
+  yellow: { background: "#fff200", text: textColor },
   red: { background: "#ff1493", text: "#ffffff" },
 };
