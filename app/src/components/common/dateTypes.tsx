@@ -37,7 +37,7 @@ export const formatDate = (
     case DateFormat.full:
       return format(date, "PPPP, HH:mm");
     case DateFormat.fullCompact:
-      return format(date, "cccccc, dd.LL.yy, HH:mm");
+      return format(date, "ccc, dd.LL.yy, HH:mm");
     case DateFormat.ticks:
       return format(date, "T");
     case DateFormat.timeOnly:

@@ -4,6 +4,12 @@ import { DateFormat, formatDate } from "./dateTypes";
 describe("formatDate", () => {
   const value = new Date(2026, 9, 21, 10, 0, 0);
 
+  it("abbreviates the weekday to three letters in the compact format", () => {
+    expect(formatDate(value, DateFormat.fullCompact)).toBe(
+      "Wed, 21.10.26, 10:00",
+    );
+  });
+
   it("formats relative to the given now", () => {
     expect(
       formatDate(
