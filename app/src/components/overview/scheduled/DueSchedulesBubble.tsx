@@ -8,17 +8,20 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { IDueScheduleItem, useDueSchedules } from "./useDueSchedules";
+import { useDueSchedules } from "./useDueSchedules";
 import {
   HighlightColor,
   highlightColors,
 } from "../../../theming/highlightColors";
 import { paperBorderRadius } from "../../../theming/engravedTheme";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
+import { IJournal } from "../../../serverApi/IJournal";
+import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
 
 const maxPreviewItems = 10;
 
 export const DueSchedulesBubble: React.FC = () => {
-  const { overdue, dueToday } = useDueSchedules();
+  const { overdue, dueToday, journals } = useDueSchedules();
 
   if (!overdue.length && !dueToday.length) {
     return null;
@@ -27,10 +30,20 @@ export const DueSchedulesBubble: React.FC = () => {
   return (
     <Host>
       {overdue.length ? (
-        <DueSchedulesCount color="red" label="overdue" items={overdue} />
+        <DueSchedulesCount
+          color="red"
+          label="overdue"
+          items={overdue}
+          journals={journals}
+        />
       ) : null}
       {dueToday.length ? (
-        <DueSchedulesCount color="yellow" label="due today" items={dueToday} />
+        <DueSchedulesCount
+          color="yellow"
+          label="due today"
+          items={dueToday}
+          journals={journals}
+        />
       ) : null}
     </Host>
   );
@@ -41,8 +54,9 @@ export const DueSchedulesBubble: React.FC = () => {
 const DueSchedulesCount: React.FC<{
   color: HighlightColor;
   label: string;
-  items: IDueScheduleItem[];
-}> = ({ color, label, items }) => {
+  items: ISearchResultEntity[];
+  journals: IJournal[];
+}> = ({ color, label, items, journals }) => {
   const theme = useTheme();
   const canHover = useMediaQuery("(hover: hover)");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -63,7 +77,7 @@ const DueSchedulesCount: React.FC<{
           tooltip: {
             sx: {
               padding: 0,
-              maxWidth: 320,
+              maxWidth: 360,
               backgroundColor: theme.palette.background.paper,
               color: theme.palette.text.primary,
               borderRadius: paperBorderRadius,
@@ -72,14 +86,16 @@ const DueSchedulesCount: React.FC<{
           },
           arrow: { sx: { color: theme.palette.background.paper } },
         }}
-        title={<Preview color={color} label={label} items={items} />}
+        title={
+          <Preview
+            items={items}
+            journals={journals}
+            close={() => setIsPreviewOpen(false)}
+          />
+        }
       >
-        <Count
+        <Link
           to="/scheduled"
-          sx={{
-            backgroundColor: highlightColors[color].background,
-            color: highlightColors[color].text,
-          }}
           aria-label={`${items.length} ${label}`}
           onClick={(e) => {
             if (!canHover && !isPreviewOpen) {
@@ -91,37 +107,37 @@ const DueSchedulesCount: React.FC<{
             setIsPreviewOpen(false);
           }}
         >
-          <Typography component="span">{items.length}</Typography>
-        </Count>
+          {/* the colors are set on an inner element, as the global link styles would override them */}
+          <Count
+            sx={{
+              backgroundColor: highlightColors[color].background,
+              color: highlightColors[color].text,
+            }}
+          >
+            <Typography component="span">{items.length}</Typography>
+          </Count>
+        </Link>
       </Tooltip>
     </ClickAwayListener>
   );
 };
 
 const Preview: React.FC<{
-  color: HighlightColor;
-  label: string;
-  items: IDueScheduleItem[];
-}> = ({ color, label, items }) => {
+  items: ISearchResultEntity[];
+  journals: IJournal[];
+  close: () => void;
+}> = ({ items, journals, close }) => {
   const hiddenCount = items.length - maxPreviewItems;
 
   return (
-    <>
-      <PreviewHeader
-        sx={{
-          backgroundColor: highlightColors[color].background,
-          color: highlightColors[color].text,
-        }}
-      >
-        {items.length} {label}
-      </PreviewHeader>
-      <PreviewList>
-        {items.slice(0, maxPreviewItems).map((item) => (
-          <li key={item.id}>{item.title || "Untitled"}</li>
-        ))}
-        {hiddenCount > 0 ? <li className="more">+{hiddenCount} more</li> : null}
-      </PreviewList>
-    </>
+    <PreviewRows>
+      <SearchResultItemRows
+        entities={items.slice(0, maxPreviewItems)}
+        journals={journals}
+        onClick={close}
+      />
+      {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
+    </PreviewRows>
   );
 };
 
@@ -132,44 +148,26 @@ const Host = styled("div")`
   gap: 8px;
 `;
 
-const Count = styled(Link)`
+const Count = styled("span")`
+  display: block;
   min-width: 28px;
   padding: 2px 8px;
   border-radius: 45px;
   border: 2px solid ${({ theme }) => theme.palette.common.white};
   box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
-  text-decoration: none;
 `;
 
-const PreviewHeader = styled("div")`
-  border-radius: ${paperBorderRadius} ${paperBorderRadius} 0 0;
-  padding: 6px 14px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-`;
+const PreviewRows = styled("div")`
+  padding: 4px 6px;
 
-const PreviewList = styled("ul")`
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9rem;
-
-  li {
-    padding: 8px 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  li + li {
+  > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.divider};
   }
+`;
 
-  li.more {
-    color: ${({ theme }) => theme.palette.text.secondary};
-    font-style: italic;
-  }
+const MoreItems = styled(Typography)`
+  padding: 4px 8px;
+  color: ${({ theme }) => theme.palette.text.secondary};
+  font-style: italic;
 `;

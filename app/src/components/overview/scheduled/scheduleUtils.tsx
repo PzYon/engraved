@@ -1,8 +1,7 @@
 import { IPropertyDefinition } from "../../common/IPropertyDefinition";
 import { ISchedule } from "../../../serverApi/ISchedule";
 import { IEntity } from "../../../serverApi/IEntity";
-import { IJournal } from "../../../serverApi/IJournal";
-import { IScrapEntry } from "../../../serverApi/IScrapEntry";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { addDays, compareAsc, isAfter, isSameDay } from "date-fns";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
@@ -66,45 +65,30 @@ function isDueToday(schedule: ISchedule, now: Date): boolean {
 }
 
 interface IDueSchedules {
-  overdue: IEntity[];
-  dueToday: IEntity[];
+  overdue: ISearchResultEntity[];
+  dueToday: ISearchResultEntity[];
 }
 
 // Both lists are ordered by their next occurrence, earliest first.
 export function getDueSchedules(
-  entities: IEntity[],
+  searchResults: ISearchResultEntity[],
   userId: string,
   now: Date,
 ): IDueSchedules {
-  const sorted = sortEntitiesByDates(entities, userId);
+  const sorted = [...searchResults].sort((a, b) =>
+    compareAsc(
+      new Date(getScheduleForUser(a.entity, userId).nextOccurrence ?? 0),
+      new Date(getScheduleForUser(b.entity, userId).nextOccurrence ?? 0),
+    ),
+  );
+
+  const scheduleOf = (r: ISearchResultEntity) =>
+    getScheduleForUser(r.entity, userId);
 
   return {
-    overdue: sorted.filter((e) =>
-      isOverdue(getScheduleForUser(e, userId), now),
-    ),
-    dueToday: sorted.filter((e) =>
-      isDueToday(getScheduleForUser(e, userId), now),
-    ),
+    overdue: sorted.filter((r) => isOverdue(scheduleOf(r), now)),
+    dueToday: sorted.filter((r) => isDueToday(scheduleOf(r), now)),
   };
-}
-
-// Journals have a name and scraps a title; other entries fall back to their
-// notes and then to the name of the journal they belong to.
-export function getScheduledEntityTitle(
-  entity: IEntity,
-  journals: IJournal[],
-): string {
-  if ((entity as IJournal).type) {
-    return (entity as IJournal).name ?? "";
-  }
-
-  const entry = entity as IScrapEntry;
-  return (
-    entry.title ||
-    entry.notes ||
-    journals.find((j) => j.id === entry.parentId)?.name ||
-    ""
-  );
 }
 
 export function getScheduleDefinition(

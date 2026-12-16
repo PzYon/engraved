@@ -1,13 +1,8 @@
 import {
   getDueSchedules,
-  getScheduledEntityTitle,
   getScheduleDefinitionForUpsert,
 } from "./scheduleUtils";
-import { IEntity } from "../../../serverApi/IEntity";
-import { IEntry } from "../../../serverApi/IEntry";
-import { IJournal } from "../../../serverApi/IJournal";
-import { IScrapEntry } from "../../../serverApi/IScrapEntry";
-import { JournalType } from "../../../serverApi/JournalType";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { ISchedule } from "../../../serverApi/ISchedule";
 
@@ -113,12 +108,20 @@ describe("getDueSchedules", () => {
   const userId = "user-1";
   const now = new Date(2030, 0, 15, 12, 0, 0);
 
-  const scheduledAt = (id: string, date: Date, forUser = userId): IEntity => ({
-    id,
-    schedules: { [forUser]: { nextOccurrence: date.toISOString() } },
+  const scheduledAt = (
+    id: string,
+    date: Date,
+    forUser = userId,
+  ): ISearchResultEntity => ({
+    entityType: "Entry",
+    entity: {
+      id,
+      schedules: { [forUser]: { nextOccurrence: date.toISOString() } },
+    },
   });
 
-  const ids = (entities: IEntity[]) => entities.map((e) => e.id);
+  const ids = (results: ISearchResultEntity[]) =>
+    results.map((r) => r.entity.id);
 
   it("returns passed schedules as overdue, including earlier today, earliest first", () => {
     const result = getDueSchedules(
@@ -150,36 +153,12 @@ describe("getDueSchedules", () => {
       [
         scheduledAt("tomorrow", new Date(2030, 0, 16, 9, 0, 0)),
         scheduledAt("other", new Date(2030, 0, 10, 9, 0, 0), "other-user"),
-        {},
+        { entityType: "Entry", entity: {} },
       ],
       userId,
       now,
     );
 
     expect(result).toEqual({ overdue: [], dueToday: [] });
-  });
-});
-
-describe("getScheduledEntityTitle", () => {
-  const journals = [{ id: "j1", name: "Groceries", type: JournalType.Scraps }];
-
-  it("uses the name of a journal", () => {
-    const journal: IJournal = { name: "Habits", type: JournalType.Counter };
-
-    expect(getScheduledEntityTitle(journal, journals)).toBe("Habits");
-  });
-
-  it("uses the title of a scrap", () => {
-    const scrap = { title: "Buy milk", parentId: "j1" } as IScrapEntry;
-
-    expect(getScheduledEntityTitle(scrap, journals)).toBe("Buy milk");
-  });
-
-  it("falls back to the notes and then the journal name of an entry", () => {
-    const withNotes = { notes: "Some notes", parentId: "j1" } as IEntry;
-    const withoutNotes = { parentId: "j1" } as IEntry;
-
-    expect(getScheduledEntityTitle(withNotes, journals)).toBe("Some notes");
-    expect(getScheduledEntityTitle(withoutNotes, journals)).toBe("Groceries");
   });
 });

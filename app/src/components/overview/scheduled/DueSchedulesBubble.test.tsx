@@ -1,21 +1,26 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DueSchedulesBubble } from "./DueSchedulesBubble";
-import { IDueScheduleItems } from "./useDueSchedules";
+import { IDueSchedules } from "./useDueSchedules";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
+import { JournalType } from "../../../serverApi/JournalType";
 
 vi.mock("@tanstack/react-router", async () => {
   const { forwardRef } = await import("react");
   return {
-    Link: forwardRef<HTMLAnchorElement, { to: string }>(
-      ({ to, ...props }, ref) => <a ref={ref} href={to} {...props} />,
+    Link: forwardRef<HTMLAnchorElement, { to: string; search?: object }>(
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      ({ to, search, ...props }, ref) => <a ref={ref} href={to} {...props} />,
     ),
+    useNavigate: () => vi.fn(),
   };
 });
 
-const dueSchedules = vi.hoisted((): IDueScheduleItems => ({
+const dueSchedules = vi.hoisted((): IDueSchedules => ({
   overdue: [],
   dueToday: [],
+  journals: [],
 }));
 
 vi.mock("./useDueSchedules", () => ({
@@ -29,13 +34,17 @@ vi.mock("@mui/material", async (importOriginal) => ({
   useMediaQuery: () => canHover.value,
 }));
 
-const items = (...titles: string[]) =>
-  titles.map((title, i) => ({ id: `id-${title}-${i}`, title }));
+const items = (...titles: string[]): ISearchResultEntity[] =>
+  titles.map((title, i) => ({
+    entityType: "Entry",
+    entity: { id: `id-${i}`, title, parentId: "journal-1" },
+  }));
 
 describe("DueSchedulesBubble", () => {
   beforeEach(() => {
     dueSchedules.overdue = [];
     dueSchedules.dueToday = [];
+    dueSchedules.journals = [];
     canHover.value = true;
   });
 
@@ -97,6 +106,24 @@ describe("DueSchedulesBubble", () => {
     expect(await screen.findByText("Water plants")).toBeTruthy();
 
     expect(fireEvent.click(link)).toBe(true);
+  });
+
+  it("renders the previewed items as links to the items and closes when one is clicked", async () => {
+    dueSchedules.overdue = items("Pay bills");
+    dueSchedules.journals = [
+      { id: "journal-1", name: "Household", type: JournalType.Scraps },
+    ];
+
+    render(<DueSchedulesBubble />);
+    fireEvent.mouseOver(screen.getByRole("link", { name: "1 overdue" }));
+
+    const itemLink = (await screen.findByText("Pay bills")).closest("a")!;
+    expect(itemLink.getAttribute("href")).toBe("/journals/details/journal-1");
+    expect(itemLink.textContent).toContain("Household");
+
+    fireEvent.click(itemLink);
+
+    await waitFor(() => expect(screen.queryByText("Pay bills")).toBeNull());
   });
 
   it("limits the preview and indicates how many items are not shown", async () => {
