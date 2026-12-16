@@ -23,6 +23,8 @@ import { getScheduleProperty } from "./scheduleUtils";
 
 const maxPreviewItems = 10;
 
+const screenEdgeDistanceInPx = 16;
+
 export const DueSchedulesBubble: React.FC = () => {
   const { overdue, dueToday, journals } = useDueSchedules();
 
@@ -88,6 +90,15 @@ const DueSchedulesCount: React.FC<{
             },
           },
           arrow: { sx: { color: theme.palette.background.paper } },
+          popper: {
+            // keeps the same distance to the screen edges as the bubbles
+            modifiers: [
+              {
+                name: "preventOverflow",
+                options: { padding: screenEdgeDistanceInPx },
+              },
+            ],
+          },
         }}
         title={
           <Preview
