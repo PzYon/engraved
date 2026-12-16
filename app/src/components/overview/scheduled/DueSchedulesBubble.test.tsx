@@ -9,10 +9,14 @@ import { JournalType } from "../../../serverApi/JournalType";
 vi.mock("@tanstack/react-router", async () => {
   const { forwardRef } = await import("react");
   return {
-    Link: forwardRef<HTMLAnchorElement, { to: string; search?: object }>(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      ({ to, search, ...props }, ref) => <a ref={ref} href={to} {...props} />,
-    ),
+    Link: forwardRef<
+      HTMLAnchorElement,
+      React.ComponentProps<"a"> & { to: string; search?: object }
+    >(({ to, ...props }, ref) => {
+      // "search" is a router prop, not a valid anchor attribute
+      delete props.search;
+      return <a ref={ref} href={to} {...props} />;
+    }),
     useNavigate: () => vi.fn(),
   };
 });
