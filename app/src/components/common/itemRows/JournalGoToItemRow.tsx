@@ -13,31 +13,29 @@ export const JournalGoToItemRow: React.FC<{
   journal: IJournal;
   hasFocus: boolean;
   onClick?: () => void;
-  renderAtEnd?: () => React.ReactNode;
-}> = ({ journal, hasFocus, onClick, renderAtEnd }) => {
+  renderBelow?: () => React.ReactNode;
+}> = ({ journal, hasFocus, onClick, renderBelow }) => {
   const deviceWidth = useDeviceWidth();
 
   return (
     <GoToItemRow
       url={`/journals/details/${journal.id}`}
       onClick={onClick}
+      renderBelow={renderBelow}
       hasFocus={hasFocus}
       icon={<JournalIcon journal={journal} iconStyle={IconStyle.Small} />}
-      renderAtEnd={() => (
-        <span style={{ display: "flex", alignItems: "center" }}>
-          {renderAtEnd?.()}
-          {journal.type !== JournalType.Scraps ? (
-            <ActionIconButton
-              action={
-                deviceWidth === DeviceWidth.Normal &&
-                isTypeThatCanShowAddEntryRow(journal.type)
-                  ? ActionFactory.goToJournal(journal.id ?? "", false)
-                  : ActionFactory.addEntry(journal, false, onClick, true)
-              }
-            />
-          ) : null}
-        </span>
-      )}
+      renderAtEnd={() => {
+        return journal.type !== JournalType.Scraps ? (
+          <ActionIconButton
+            action={
+              deviceWidth === DeviceWidth.Normal &&
+              isTypeThatCanShowAddEntryRow(journal.type)
+                ? ActionFactory.goToJournal(journal.id ?? "", false)
+                : ActionFactory.addEntry(journal, false, onClick, true)
+            }
+          />
+        ) : null;
+      }}
     >
       {`${journal.name}`}
     </GoToItemRow>

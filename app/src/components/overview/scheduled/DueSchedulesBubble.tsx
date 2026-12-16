@@ -80,7 +80,7 @@ const DueSchedulesCount: React.FC<{
           tooltip: {
             sx: {
               padding: 0,
-              maxWidth: 480,
+              maxWidth: 360,
               backgroundColor: theme.palette.background.paper,
               color: theme.palette.text.primary,
               borderRadius: paperBorderRadius,
@@ -139,14 +139,12 @@ const Preview: React.FC<{
         entities={items.slice(0, maxPreviewItems)}
         journals={journals}
         onClick={close}
-        renderAtEnd={(entity) => (
-          <ScheduleCell>
-            <Properties
-              properties={[
-                { ...getScheduleProperty(entity, user.id ?? ""), label: null },
-              ]}
-            />
-          </ScheduleCell>
+        renderBelow={(entity) => (
+          <Properties
+            properties={[
+              { ...getScheduleProperty(entity, user.id ?? ""), label: null },
+            ]}
+          />
         )}
       />
       {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
@@ -177,12 +175,6 @@ const PreviewRows = styled("div")`
   > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.divider};
   }
-`;
-
-const ScheduleCell = styled("span")`
-  display: flex;
-  margin-left: 16px;
-  white-space: nowrap;
 `;
 
 const MoreItems = styled(Typography)`

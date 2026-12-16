@@ -10,8 +10,8 @@ export const SearchResultItemRows: React.FC<{
   entities: ISearchResultEntity[];
   journals: IJournal[];
   onClick?: () => void;
-  renderAtEnd?: (entity: IEntity) => React.ReactNode;
-}> = ({ entities, journals, onClick, renderAtEnd }) => (
+  renderBelow?: (entity: IEntity) => React.ReactNode;
+}> = ({ entities, journals, onClick, renderBelow }) => (
   <>
     {entities.map((searchResultEntity) => {
       if (searchResultEntity.entityType === "Journal") {
@@ -22,7 +22,7 @@ export const SearchResultItemRows: React.FC<{
             journal={journal}
             hasFocus={false}
             onClick={onClick}
-            renderAtEnd={renderAtEnd ? () => renderAtEnd(journal) : undefined}
+            renderBelow={renderBelow ? () => renderBelow(journal) : undefined}
           />
         );
       }
@@ -35,7 +35,7 @@ export const SearchResultItemRows: React.FC<{
           journal={journals.find((j) => j.id === entry.parentId)}
           hasFocus={false}
           onClick={onClick}
-          renderAtEnd={renderAtEnd ? () => renderAtEnd(entry) : undefined}
+          renderBelow={renderBelow ? () => renderBelow(entry) : undefined}
         />
       );
     })}
