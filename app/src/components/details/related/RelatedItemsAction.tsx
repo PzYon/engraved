@@ -1,10 +1,7 @@
 import React from "react";
 import { Typography } from "@mui/material";
 import { useRelatedEntitiesQuery } from "../../../serverApi/reactQuery/queries/useRelatedEntitiesQuery";
-import { IJournal } from "../../../serverApi/IJournal";
-import { IScrapEntry } from "../../../serverApi/IScrapEntry";
-import { JournalGoToItemRow } from "../../common/itemRows/JournalGoToItemRow";
-import { ScrapEntryGoToItemRow } from "../../common/itemRows/ScrapEntryGoToItemRow";
+import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
 
 export const RelatedItemsAction: React.FC<{
   entityId: string;
@@ -27,28 +24,10 @@ export const RelatedItemsAction: React.FC<{
 
   return (
     <div>
-      {result.entities.map((searchResultEntity) => {
-        if (searchResultEntity.entityType === "Journal") {
-          const journal = searchResultEntity.entity as IJournal;
-          return (
-            <JournalGoToItemRow
-              key={journal.id}
-              journal={journal}
-              hasFocus={false}
-            />
-          );
-        }
-
-        const entry = searchResultEntity.entity as IScrapEntry;
-        return (
-          <ScrapEntryGoToItemRow
-            key={entry.id}
-            scrapEntry={entry}
-            journal={result.journals.find((j) => j.id === entry.parentId)}
-            hasFocus={false}
-          />
-        );
-      })}
+      <SearchResultItemRows
+        entities={result.entities}
+        journals={result.journals}
+      />
     </div>
   );
 };

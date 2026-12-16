@@ -1,59 +1,173 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { styled, Typography } from "@mui/material";
-import { useDueScheduleCounts } from "./useDueScheduleCounts";
-import { highlightColors } from "../../../theming/highlightColors";
+import {
+  ClickAwayListener,
+  styled,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
+import { useDueSchedules } from "./useDueSchedules";
+import {
+  HighlightColor,
+  highlightColors,
+} from "../../../theming/highlightColors";
+import { paperBorderRadius } from "../../../theming/engravedTheme";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
+import { IJournal } from "../../../serverApi/IJournal";
+import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
+
+const maxPreviewItems = 10;
 
 export const DueSchedulesBubble: React.FC = () => {
-  const { overdue, dueToday } = useDueScheduleCounts();
+  const { overdue, dueToday, journals } = useDueSchedules();
 
-  if (!overdue && !dueToday) {
+  if (!overdue.length && !dueToday.length) {
     return null;
   }
 
   return (
-    <Host
-      to="/scheduled"
-      aria-label={`${overdue} overdue, ${dueToday} due today`}
-      title={`${overdue} overdue, ${dueToday} due today`}
-    >
-      {overdue ? (
-        <Count className="overdue">
-          <Typography component="span">{overdue}</Typography>
-        </Count>
+    <Host>
+      {overdue.length ? (
+        <DueSchedulesCount
+          color="red"
+          label="overdue"
+          items={overdue}
+          journals={journals}
+        />
       ) : null}
-      {dueToday ? (
-        <Count className="due-today">
-          <Typography component="span">{dueToday}</Typography>
-        </Count>
+      {dueToday.length ? (
+        <DueSchedulesCount
+          color="yellow"
+          label="due today"
+          items={dueToday}
+          journals={journals}
+        />
       ) : null}
     </Host>
   );
 };
 
-const Host = styled(Link)`
+// Shows a preview of the items on hover. Devices that cannot hover show it on
+// the first tap instead and only navigate on the second one.
+const DueSchedulesCount: React.FC<{
+  color: HighlightColor;
+  label: string;
+  items: ISearchResultEntity[];
+  journals: IJournal[];
+}> = ({ color, label, items, journals }) => {
+  const theme = useTheme();
+  const canHover = useMediaQuery("(hover: hover)");
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  return (
+    <ClickAwayListener onClickAway={() => setIsPreviewOpen(false)}>
+      <Tooltip
+        open={isPreviewOpen}
+        onOpen={() => setIsPreviewOpen(true)}
+        onClose={() => setIsPreviewOpen(false)}
+        disableHoverListener={!canHover}
+        disableFocusListener={!canHover}
+        disableTouchListener={true}
+        enterDelay={200}
+        placement="left"
+        arrow={true}
+        slotProps={{
+          tooltip: {
+            sx: {
+              padding: 0,
+              maxWidth: 360,
+              backgroundColor: theme.palette.background.paper,
+              color: theme.palette.text.primary,
+              borderRadius: paperBorderRadius,
+              boxShadow: theme.shadows[8],
+            },
+          },
+          arrow: { sx: { color: theme.palette.background.paper } },
+        }}
+        title={
+          <Preview
+            items={items}
+            journals={journals}
+            close={() => setIsPreviewOpen(false)}
+          />
+        }
+      >
+        <Link
+          to="/scheduled"
+          aria-label={`${items.length} ${label}`}
+          onClick={(e) => {
+            if (!canHover && !isPreviewOpen) {
+              e.preventDefault();
+              setIsPreviewOpen(true);
+              return;
+            }
+
+            setIsPreviewOpen(false);
+          }}
+        >
+          {/* the colors are set on an inner element, as the global link styles would override them */}
+          <Count
+            sx={{
+              backgroundColor: highlightColors[color].background,
+              color: highlightColors[color].text,
+            }}
+          >
+            <Typography component="span">{items.length}</Typography>
+          </Count>
+        </Link>
+      </Tooltip>
+    </ClickAwayListener>
+  );
+};
+
+const Preview: React.FC<{
+  items: ISearchResultEntity[];
+  journals: IJournal[];
+  close: () => void;
+}> = ({ items, journals, close }) => {
+  const hiddenCount = items.length - maxPreviewItems;
+
+  return (
+    <PreviewRows>
+      <SearchResultItemRows
+        entities={items.slice(0, maxPreviewItems)}
+        journals={journals}
+        onClick={close}
+      />
+      {hiddenCount > 0 ? <MoreItems>+{hiddenCount} more</MoreItems> : null}
+    </PreviewRows>
+  );
+};
+
+const Host = styled("div")`
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
-  text-decoration: none;
 `;
 
 const Count = styled("span")`
+  display: block;
   min-width: 28px;
   padding: 2px 8px;
   border-radius: 45px;
   border: 2px solid ${({ theme }) => theme.palette.common.white};
   box-shadow: ${({ theme }) => theme.shadows[3]};
   text-align: center;
+`;
 
-  &.overdue {
-    background-color: ${highlightColors.red.background};
-    color: ${highlightColors.red.text};
-  }
+const PreviewRows = styled("div")`
+  padding: 4px 6px;
 
-  &.due-today {
-    background-color: ${highlightColors.yellow.background};
-    color: ${highlightColors.yellow.text};
+  > * + * {
+    border-top: 1px solid ${({ theme }) => theme.palette.divider};
   }
+`;
+
+const MoreItems = styled(Typography)`
+  padding: 4px 8px;
+  color: ${({ theme }) => theme.palette.text.secondary};
+  font-style: italic;
 `;

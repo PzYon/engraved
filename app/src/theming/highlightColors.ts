@@ -1,4 +1,4 @@
-type HighlightColor = "green" | "yellow" | "red";
+export type HighlightColor = "green" | "yellow" | "red";
 
 interface IHighlightColors {
   background: string;

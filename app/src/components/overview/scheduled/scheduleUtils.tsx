@@ -1,6 +1,7 @@
 import { IPropertyDefinition } from "../../common/IPropertyDefinition";
 import { ISchedule } from "../../../serverApi/ISchedule";
 import { IEntity } from "../../../serverApi/IEntity";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { addDays, compareAsc, isAfter, isSameDay } from "date-fns";
 import { IParsedDate } from "../../details/edit/parseDate";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
@@ -63,21 +64,30 @@ function isDueToday(schedule: ISchedule, now: Date): boolean {
   );
 }
 
-export interface IDueScheduleCounts {
-  overdue: number;
-  dueToday: number;
+interface IDueSchedules {
+  overdue: ISearchResultEntity[];
+  dueToday: ISearchResultEntity[];
 }
 
-export function countDueSchedules(
-  entities: IEntity[],
+// Both lists are ordered by their next occurrence, earliest first.
+export function getDueSchedules(
+  searchResults: ISearchResultEntity[],
   userId: string,
   now: Date,
-): IDueScheduleCounts {
-  const schedules = entities.map((e) => getScheduleForUser(e, userId));
+): IDueSchedules {
+  const sorted = [...searchResults].sort((a, b) =>
+    compareAsc(
+      new Date(getScheduleForUser(a.entity, userId).nextOccurrence ?? 0),
+      new Date(getScheduleForUser(b.entity, userId).nextOccurrence ?? 0),
+    ),
+  );
+
+  const scheduleOf = (r: ISearchResultEntity) =>
+    getScheduleForUser(r.entity, userId);
 
   return {
-    overdue: schedules.filter((s) => isOverdue(s, now)).length,
-    dueToday: schedules.filter((s) => isDueToday(s, now)).length,
+    overdue: sorted.filter((r) => isOverdue(scheduleOf(r), now)),
+    dueToday: sorted.filter((r) => isDueToday(scheduleOf(r), now)),
   };
 }
 
