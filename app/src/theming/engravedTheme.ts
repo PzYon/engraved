@@ -4,7 +4,7 @@ export const paperBorderRadius = "10px";
 
 export const actionBorderWidth = "4px";
 
-const textColor = "#444444";
+export const textColor = "#444444";
 const primaryColor = "#2a7b9b";
 
 export const engravedTheme = createTheme({
