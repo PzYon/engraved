@@ -56,6 +56,10 @@ const items = (...titles: string[]): ISearchResultEntity[] =>
     },
   }));
 
+// longer than the tooltip's exit transition, after which a closed preview is gone
+const waitForTooltipTransition = () =>
+  new Promise((resolve) => setTimeout(resolve, 500));
+
 describe("DueSchedulesBubble", () => {
   beforeEach(() => {
     dueSchedules.overdue = [];
@@ -122,6 +126,34 @@ describe("DueSchedulesBubble", () => {
     expect(await screen.findByText("Water plants")).toBeTruthy();
 
     expect(fireEvent.click(link)).toBe(true);
+  });
+
+  it("keeps the preview open when touching one of its items, so that the item's link can be followed", async () => {
+    canHover.value = false;
+    dueSchedules.dueToday = items("Water plants");
+
+    render(<DueSchedulesBubble />);
+    fireEvent.click(screen.getByRole("link", { name: "1 due today" }));
+    const item = await screen.findByText("Water plants");
+
+    // a touch ends before its click is dispatched
+    fireEvent.touchEnd(item);
+    await waitForTooltipTransition();
+
+    expect(screen.queryByText("Water plants")).not.toBeNull();
+  });
+
+  it("closes the preview when touching outside of it", async () => {
+    canHover.value = false;
+    dueSchedules.dueToday = items("Water plants");
+
+    render(<DueSchedulesBubble />);
+    fireEvent.click(screen.getByRole("link", { name: "1 due today" }));
+    await screen.findByText("Water plants");
+
+    fireEvent.touchEnd(document.body);
+
+    await waitFor(() => expect(screen.queryByText("Water plants")).toBeNull());
   });
 
   it("renders the previewed items as links to the items and closes when one is clicked", async () => {
