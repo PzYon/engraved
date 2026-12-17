@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ClickAwayListener,
@@ -65,9 +65,21 @@ const DueSchedulesCount: React.FC<{
   const theme = useTheme();
   const canHover = useMediaQuery("(hover: hover)");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   return (
-    <ClickAwayListener onClickAway={() => setIsPreviewOpen(false)}>
+    <ClickAwayListener
+      onClickAway={(event) => {
+        // The preview is rendered in a portal, i.e. outside of the bubble, so a
+        // touch on one of its items counts as a click away. Closing on that
+        // touchend would unmount the item before its click could navigate.
+        if (previewRef.current?.contains(event.target as Node)) {
+          return;
+        }
+
+        setIsPreviewOpen(false);
+      }}
+    >
       <Tooltip
         open={isPreviewOpen}
         onOpen={() => setIsPreviewOpen(true)}
@@ -102,6 +114,7 @@ const DueSchedulesCount: React.FC<{
         }}
         title={
           <Preview
+            ref={previewRef}
             items={items}
             journals={journals}
             close={() => setIsPreviewOpen(false)}
@@ -137,15 +150,16 @@ const DueSchedulesCount: React.FC<{
 };
 
 const Preview: React.FC<{
+  ref: React.Ref<HTMLDivElement>;
   items: ISearchResultEntity[];
   journals: IJournal[];
   close: () => void;
-}> = ({ items, journals, close }) => {
+}> = ({ ref, items, journals, close }) => {
   const { user } = useAppContext();
   const hiddenCount = items.length - maxPreviewItems;
 
   return (
-    <PreviewRows>
+    <PreviewRows ref={ref}>
       <SearchResultItemRows
         entities={items.slice(0, maxPreviewItems)}
         journals={journals}
