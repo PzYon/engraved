@@ -35,7 +35,7 @@ import { TagsPage } from "./components/overview/tags/TagsPage";
 import { TagPage } from "./components/overview/tags/TagPage";
 import { GoToPage } from "./components/overview/goto/GoToPage";
 import { QuickAddPage } from "./components/details/scraps/QuickAddPage";
-import { RecentlyViewedLauncher } from "./components/layout/menu/RecentlyViewedLauncher";
+import { RecentlyViewedBubble } from "./components/layout/menu/RecentlyViewedBubble";
 import { DueSchedulesBubble } from "./components/overview/scheduled/DueSchedulesBubble";
 import { LazyLoadSuspender } from "./components/common/LazyLoadSuspender";
 import { validateAppSearch } from "./components/common/actions/searchParamHooks";
@@ -76,7 +76,7 @@ const RootLayout: React.FC = () => (
             </AppContent>
             <FloatingActions>
               <DueSchedulesBubble />
-              <RecentlyViewedLauncher />
+              <RecentlyViewedBubble />
             </FloatingActions>
             <AppFooter />
           </Host>
