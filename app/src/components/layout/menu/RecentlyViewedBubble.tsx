@@ -6,7 +6,7 @@ import { BubblePreview } from "../../common/BubblePreview";
 import { SearchResultItemRows } from "../../common/itemRows/SearchResultItemRows";
 import { useRecentlyViewedJournals } from "./useRecentlyViewedJournals";
 
-const maxPreviewItems = 20;
+const maxPreviewItems = 10;
 
 export const RecentlyViewedBubble: React.FC = () => {
   const matchRoute = useMatchRoute();

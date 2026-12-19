@@ -105,16 +105,16 @@ describe("RecentlyViewedBubble", () => {
     expect(screen.queryByText("Current")).toBeNull();
   });
 
-  it("limits the preview to 20 journals", async () => {
-    recentlyViewed.journals = Array.from({ length: 25 }, (_, i) =>
+  it("limits the preview to 10 journals", async () => {
+    recentlyViewed.journals = Array.from({ length: 15 }, (_, i) =>
       journal(`${i}`, `Journal ${i}`),
     );
 
     render(<RecentlyViewedBubble />);
     fireEvent.mouseOver(screen.getByRole("link", { name: bubbleName }));
 
-    expect(await screen.findByText("Journal 19")).toBeTruthy();
-    expect(screen.queryByText("Journal 20")).toBeNull();
+    expect(await screen.findByText("Journal 9")).toBeTruthy();
+    expect(screen.queryByText("Journal 10")).toBeNull();
   });
 
   it("opens the preview and focuses the most recent journal on the hotkey", async () => {
