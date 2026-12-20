@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "superstatic": "11.1.0"
   }
 }
