@@ -9,6 +9,7 @@ using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Users;
 using Engraved.TestUtils;
 using FluentAssertions;
+using Microsoft.Extensions.Options;
 using NUnit.Framework;
 
 namespace Engraved.Api.Tests.Authentication;
@@ -65,6 +66,31 @@ public class LoginHandlerShould
         _dateService
       )
     );
+  }
+
+  [Test]
+  public async Task LoginForTests_With_UserNameAsAccessToken_And_RefreshToken()
+  {
+    var loginHandler = new LoginHandler(
+      new FakeGoogleTokenValidator("", "", ""),
+      _testRepository,
+      _dateService,
+      _userLoader,
+      new E2ETestsAccessTokenFactory(
+        Options.Create(_authenticationConfig),
+        _dateService
+      ),
+      new RefreshTokenService(
+        _testRepository,
+        _authenticationConfig,
+        _dateService
+      )
+    );
+
+    AuthResult result = await loginHandler.LoginForTests("e2e@tests");
+
+    result.JwtToken.Should().Be("e2e@tests");
+    result.RefreshToken.Should().StartWith(result.User!.Id + ".");
   }
 
   [Test]
