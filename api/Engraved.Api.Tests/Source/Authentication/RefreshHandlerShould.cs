@@ -71,14 +71,67 @@ public class RefreshHandlerShould
   }
 
   [Test]
-  public async Task RejectTheOldToken_AfterRotation()
+  public async Task RejectTheOldToken_AfterTheRotationGracePeriod()
   {
     var refreshToken = await _refreshTokenService.Issue(_user);
 
     await _refreshHandler.Refresh(refreshToken);
 
+    _dateService.UtcNow = _dateService.UtcNow.Add(
+      RefreshTokenService.RotationGracePeriod
+    );
+
     // the original token was rotated away and must no longer be accepted
     (await _refreshHandler.Refresh(refreshToken)).Should().BeNull();
+  }
+
+  [Test]
+  public async Task AcceptTheOldToken_WithinTheRotationGracePeriod()
+  {
+    var refreshToken = await _refreshTokenService.Issue(_user);
+
+    AuthResult? first = await _refreshHandler.Refresh(refreshToken);
+
+    _dateService.UtcNow = _dateService.UtcNow.AddSeconds(5);
+
+    // e.g. a second tab that refreshes right after the first one, with the same cookie
+    AuthResult? second = await _refreshHandler.Refresh(refreshToken);
+
+    second.Should().NotBeNull();
+    second!.RefreshToken.Should().NotBe(first!.RefreshToken);
+    (await _refreshHandler.Refresh(first.RefreshToken)).Should().NotBeNull();
+  }
+
+  [Test]
+  public async Task NotExtendTheOldToken_WhenUsedAgainWithinTheGracePeriod()
+  {
+    var refreshToken = await _refreshTokenService.Issue(_user);
+
+    await _refreshHandler.Refresh(refreshToken);
+    _dateService.UtcNow = _dateService.UtcNow.AddSeconds(20);
+    await _refreshHandler.Refresh(refreshToken);
+    _dateService.UtcNow = _dateService.UtcNow.AddSeconds(10);
+
+    (await _refreshHandler.Refresh(refreshToken)).Should().BeNull();
+  }
+
+  [Test]
+  public async Task Revoke_OnlyTheGivenToken()
+  {
+    var other = await _refreshTokenService.Issue(_user);
+    var current = await _refreshTokenService.Issue(_user);
+
+    await _refreshTokenService.Revoke(current);
+
+    (await _refreshHandler.Refresh(current)).Should().BeNull();
+    (await _refreshHandler.Refresh(other)).Should().NotBeNull();
+  }
+
+  [Test]
+  public async Task Revoke_IgnoresInvalidTokens()
+  {
+    await _refreshTokenService.Revoke(null);
+    await _refreshTokenService.Revoke("does-not-exist");
   }
 
   [Test]

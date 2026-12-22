@@ -23,8 +23,8 @@ export const Bootstrapper: React.FC = () => {
 
   // Starting out with the user of last time puts the app on screen at once,
   // with whatever it has cached for them, instead of the welcome page for as
-  // long as signing in takes. Nothing is requested from the API until that
-  // has completed (see ServerApi.signedIn).
+  // long as restoring the session takes. Nothing is requested from the API
+  // until that has completed (see ServerApi.signedIn).
   const [rememberedUser] = useState(getRememberedUser);
   const [user, setUser] = useState<IUser | undefined>(rememberedUser);
   const googleRef = useRef<HTMLDivElement | null>(null);
@@ -39,12 +39,26 @@ export const Bootstrapper: React.FC = () => {
 
     isInitialized.current = true;
 
-    // The app is on screen already, so the silent prompt is all there is. Should
-    // that not lead anywhere, tryToLoginAgain has the header offer Google's
-    // button after a while.
+    // The app is on screen already. The refresh-token cookie restores the
+    // session with a single request; Google's script loads alongside, so that
+    // its silent prompt is ready should the cookie no longer do (expired,
+    // revoked). Should that not lead anywhere either, tryToLoginAgain has the
+    // header offer Google's button after a while.
     function signInInBackground() {
-      registerGooglePrompt(onSignedIn, null)
-        .then(() => ServerApi.tryToLoginAgain())
+      const googleReady = registerGooglePrompt(onGoogleSignIn, null);
+
+      // Only of interest should the cookie not do, and handled there.
+      googleReady.catch(() => {});
+
+      ServerApi.refreshSession()
+        .then((authResult) => {
+          if (authResult) {
+            onAuthenticated(authResult);
+            return;
+          }
+
+          return googleReady.then(() => ServerApi.tryToLoginAgain());
+        })
         .catch((error) => {
           // Most likely offline, where the cached data is all there is anyway.
           console.warn("Could not sign in yet.", error);
@@ -52,25 +66,27 @@ export const Bootstrapper: React.FC = () => {
         });
     }
 
-    function onSignedIn(response: CredentialResponse) {
+    function onGoogleSignIn(response: CredentialResponse) {
       setIsLoading(true);
 
       ServerApi.authenticate(response.credential)
-        .then((authResult: IAuthResult) => {
-          setLastUser(authResult.user);
-
-          // Somebody else than the one whose data is on screen: start over, so
-          // that nothing of the previous user is left in memory.
-          if (rememberedUser && rememberedUser.id !== authResult.user.id) {
-            window.location.reload();
-            return;
-          }
-
-          setUser(authResult.user);
-        })
+        .then(onAuthenticated)
         .finally(() => {
           setIsLoading(false);
         });
+    }
+
+    function onAuthenticated(authResult: IAuthResult) {
+      setLastUser(authResult.user);
+
+      // Somebody else than the one whose data is on screen: start over, so
+      // that nothing of the previous user is left in memory.
+      if (rememberedUser && rememberedUser.id !== authResult.user.id) {
+        window.location.reload();
+        return;
+      }
+
+      setUser(authResult.user);
     }
 
     const searchParams = new URLSearchParams(window.location.search);
@@ -83,12 +99,16 @@ export const Bootstrapper: React.FC = () => {
       return;
     }
 
-    // In test mode the token is persisted, so restore the session on reloads
-    // (e.g. when a test navigates directly via page.goto) instead of going
-    // through Google, which is not available in the e2e environment.
+    // Tests sign in with the cookie as well, so a reload (e.g. when a test
+    // navigates directly via page.goto) restores the session just like in
+    // production - minus Google, which is not available in e2e tests.
     if (ServerApi.isTestMode()) {
-      ServerApi.restoreTestSession()
-        .then((u) => setUser(u))
+      ServerApi.refreshSession()
+        .then((authResult) => {
+          if (authResult) {
+            setUser(authResult.user);
+          }
+        })
         .finally(() => setIsNotVisible(false));
       return;
     }
@@ -102,11 +122,12 @@ export const Bootstrapper: React.FC = () => {
       return;
     }
 
-    // The token is no longer persisted, so we always (re-)authenticate via
-    // Google. One Tap signs the user in silently when possible and otherwise
-    // renders the sign-in button.
+    // Nobody to remember: One Tap signs the user in silently when possible and
+    // otherwise renders the sign-in button.
     setIsNotVisible(false);
-    registerGooglePrompt(onSignedIn, googleRef.current).catch(console.error);
+    registerGooglePrompt(onGoogleSignIn, googleRef.current).catch(
+      console.error,
+    );
   }, [rememberedUser]);
 
   if (user) {

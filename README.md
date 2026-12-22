@@ -31,7 +31,7 @@ The API is split into these projects:
 - `Engraved.Notifications.OneSignal` — push notifications through OneSignal.
 - `Engraved.TestUtils` — test helpers shared by the `*.Tests` projects.
 
-Authentication: the app gets a Google ID token, the API validates it and issues its own JWT access and refresh tokens.
+Authentication: the app gets a Google ID token, the API validates it and issues its own JWT access and refresh tokens. The access token is short-lived, kept in memory and sent as a bearer header. The refresh token is only ever an httpOnly, `SameSite=Strict` cookie scoped to `/api/auth`, which restores the session after a reload without Google. That is why the API has to be served from the same site as the app (e.g. `api.<app domain>`).
 
 In production the app is hosted on Azure Static Web Apps and the API on Azure App Service, deployed by GitHub Actions on every push to `main` (`.github/workflows/main.yml`).
 
@@ -49,11 +49,7 @@ npm ci
 dotnet tool restore
 ```
 
-The API runs on `https://localhost:7072`, so trust the .NET development certificate once:
-
-```sh
-dotnet dev-certs https --trust
-```
+The app talks to the API on `http://localhost:5072`, just like the e2e tests do. The refresh-token cookie is only sent to the same site, and the browser counts `http://localhost` and `https://localhost` as different sites. The API still listens on `https://localhost:7072` as well, e.g. for Swagger.
 
 ## Configuration
 
@@ -76,6 +72,7 @@ The API reads secrets from `api/Engraved.Api/appsettings.Development.json`, whic
 | `ConnectionStrings:engraved_db`       | yes      | MongoDB connection string. The database is always named `metrix_test`.                                                                      |
 | `Authentication:JwtSecret`            | yes      | Signs the API's access tokens and file ids. HMAC-SHA256, so at least 32 characters.                                                         |
 | `Authentication:GoogleClientId`       | yes      | Needed to sign in. Must be the same client ID the app uses (`app/src/env/envSettings.ts`).                                                  |
+| `Cors:AllowedOrigins`                 | in Azure | The origins the app is served from, allowed to send the refresh-token cookie. `http://localhost:3000` is added in development and e2e mode. |
 | `FileStorage:ConnectionString`        | no       | Defaults to Azurite in development. In Azure, set `FileStorage:BlobEndpoint` instead to use the managed identity; setting both is rejected. |
 | `Notifications:OneSignal:AppId`       | no       | OneSignal app for push notifications. The app's matching ID is `VITE_NOTIFICATIONS_APP_ID` in `app/.env.development`.                       |
 | `Notifications:OneSignal:AppSecret`   | no       | OneSignal REST API key.                                                                                                                     |
@@ -84,7 +81,7 @@ The API reads secrets from `api/Engraved.Api/appsettings.Development.json`, whic
 
 Non-secret defaults (token issuer and lifetimes, blob container name) are in the checked-in `appsettings.json`. In Azure, the same keys are set as App Service configuration, with `__` in place of `:` (e.g. `Authentication__JwtSecret`).
 
-The app needs no local configuration: `app/.env.development` points it at `https://localhost:7072/api`.
+The app needs no local configuration: `app/.env.development` points it at `http://localhost:5072/api`.
 
 ## Running locally
 

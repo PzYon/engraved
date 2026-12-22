@@ -32,6 +32,12 @@
          now saves setting it up then. -->
     <link rel="preconnect" href="https://accounts.google.com" />
 
+    <!-- The same for the API, whose first request restores the session. That
+         one carries the refresh-token cookie, the ones after it don't, and
+         browsers keep separate connections for the two - hence both. -->
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" />
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
+
     <title>engraved.</title>
   </head>
   <body>

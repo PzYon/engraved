@@ -59,11 +59,15 @@ public class LoginHandler(
 
     IUser user = await EnsureUser(userName, userName, null);
 
+    DateTime expiresAt = jwtTokenFactory.GetAccessTokenExpiry();
+
     return new AuthResult
     {
       User = user,
-      JwtToken = userName,
-      ExpiresAt = jwtTokenFactory.GetAccessTokenExpiry(),
+      // E2ETestsAccessTokenFactory in e2e mode, where this is the only way in
+      JwtToken = jwtTokenFactory.CreateAccessToken(userName, expiresAt),
+      ExpiresAt = expiresAt,
+      RefreshToken = await refreshTokenService.Issue(user),
     };
   }
 

@@ -139,19 +139,24 @@ public class UserDataInResponsesShould
   {
     using HttpClient anonymousClient = _factory.CreateClient();
 
-    HttpResponseMessage response = await anonymousClient.PostAsJsonAsync(
-      "/api/auth/refresh",
-      new RefreshPayload { RefreshToken = _ownerRefreshToken }
+    using var request = new HttpRequestMessage(
+      HttpMethod.Post,
+      "/api/auth/refresh"
     );
+    request.Headers.Add(
+      "Cookie",
+      $"{RefreshTokenCookie.Name}={_ownerRefreshToken}"
+    );
+
+    HttpResponseMessage response = await anonymousClient.SendAsync(request);
 
     response.StatusCode.Should().Be(HttpStatusCode.OK);
     JsonElement authResult =
       await response.Content.ReadFromJsonAsync<JsonElement>();
     authResult
-      .GetProperty("refreshToken")
-      .GetString()
+      .TryGetProperty("refreshToken", out _)
       .Should()
-      .NotBeNullOrEmpty();
+      .BeFalse("the refresh token is only handed out as an httpOnly cookie");
     authResult
       .GetProperty("user")
       .TryGetProperty("refreshTokens", out _)

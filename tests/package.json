@@ -15,8 +15,8 @@
     "types:check": "tsc --noEmit"
   },
   "dependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
     "superstatic": "11.1.0"
   }
 }

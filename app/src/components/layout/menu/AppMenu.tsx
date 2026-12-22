@@ -147,9 +147,7 @@ export const AppMenu: React.FC<{ close: () => void }> = ({ close }) => {
   );
 };
 
-export const MenuHost: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+const MenuHost: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const menuRef = useRef<HTMLDivElement>(null);
 
   // focusing the container (instead of an item) keeps the drawer's focus trap
@@ -211,7 +209,7 @@ const AppMenuItem: React.FC<{
   );
 };
 
-export const JournalAppMenuItem: React.FC<{
+const JournalAppMenuItem: React.FC<{
   journal: IJournal;
   close: () => void;
 }> = ({ journal, close }) => {
