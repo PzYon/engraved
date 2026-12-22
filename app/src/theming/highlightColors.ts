@@ -11,7 +11,7 @@ interface IHighlightColors {
 // within the next two days), both in the schedule pills of list items and in
 // the due schedule bubbles.
 export const highlightColors: Record<HighlightColor, IHighlightColors> = {
-  green: { background: "#2bff88", text: "#ffffff" },
+  green: { background: "#2bff88", text: textColor },
   yellow: { background: "#fff200", text: textColor },
   red: { background: "#ff1493", text: "#ffffff" },
 };
