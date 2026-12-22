@@ -142,13 +142,22 @@ AuthenticationRegistration.RegisterAuthentication(
   isE2ETests
 );
 
+// Every request carries an Authorization header and a JSON body, so the browser asks with a
+// preflight first. Without a max age it remembers the answer for a few seconds only (Chrome: 5s),
+// which puts an extra round trip in front of almost every call. Chrome caps the value at 2h.
+TimeSpan preflightMaxAge = TimeSpan.FromHours(2);
+
 builder.Services.AddCors(options =>
 {
   // deliberately wide open: these endpoints are authenticated with a bearer token (not cookies),
   // so a browser can't get a cross-origin request to carry credentials on its own - the client
   // always has to attach the token itself, which a foreign origin doesn't have.
   options.AddDefaultPolicy(policyBuilder =>
-    policyBuilder.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()
+    policyBuilder
+      .AllowAnyHeader()
+      .AllowAnyMethod()
+      .AllowAnyOrigin()
+      .SetPreflightMaxAge(preflightMaxAge)
   );
 
   options.AddPolicy(CorsPolicies.RefreshTokenCookie, policyBuilder =>
@@ -157,6 +166,7 @@ builder.Services.AddCors(options =>
       .AllowAnyHeader()
       .AllowAnyMethod()
       .AllowCredentials()
+      .SetPreflightMaxAge(preflightMaxAge)
   );
 });
 

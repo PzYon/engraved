@@ -223,6 +223,15 @@ public class RefreshTokenCookieShould
       .BeFalse();
   }
 
+  [TestCase("/api/auth/refresh", AllowedOrigin)]
+  [TestCase("/api/journals", "https://anywhere.test")]
+  public async Task Let_Browsers_Cache_Preflights(string url, string origin)
+  {
+    HttpResponseMessage response = await Preflight(url, origin);
+
+    response.Headers.GetValues("Access-Control-Max-Age").Should().Equal("7200");
+  }
+
   private async Task<string> IssueRefreshToken()
   {
     using IServiceScope scope = _factory.Services.CreateScope();
