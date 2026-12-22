@@ -67,7 +67,7 @@ describe("ServerApi", () => {
 
     beforeEach(() => {
       fetchMock.mockReset().mockImplementation(async (request: Request) => {
-        const body = request.url.endsWith("/auth/google")
+        const body = /\/auth\/(google|refresh)$/.test(request.url)
           ? { jwtToken: "the-token", user: { id: "user-id" } }
           : [];
 
@@ -98,6 +98,32 @@ describe("ServerApi", () => {
       expect(journalsRequestConfig.headers).toMatchObject({
         Authorization: "Bearer the-token",
       });
+    });
+
+    it("should restore the session with the refresh-token cookie", async () => {
+      const FreshServerApi = await importFreshServerApi();
+
+      const journals = FreshServerApi.getJournals();
+      const authResult = await FreshServerApi.refreshSession();
+      await journals;
+
+      expect(authResult?.user.id).toBe("user-id");
+      expect(getRequestedPaths()).toEqual(["/auth/refresh", "/journals"]);
+
+      const [[, refreshConfig], [, journalsConfig]] = fetchMock.mock.calls;
+      expect(refreshConfig.credentials).toBe("include");
+      expect(refreshConfig.body).toBeNull();
+      expect(journalsConfig.credentials).toBe("same-origin");
+      expect(journalsConfig.headers).toMatchObject({
+        Authorization: "Bearer the-token",
+      });
+    });
+
+    it("should resolve to null when the cookie cannot restore the session", async () => {
+      const FreshServerApi = await importFreshServerApi();
+      fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
+
+      expect(await FreshServerApi.refreshSession()).toBeNull();
     });
 
     it("should send the warm-up ping without waiting for a session", async () => {

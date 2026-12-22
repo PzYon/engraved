@@ -1,6 +1,6 @@
 import { Page } from "../components/layout/pages/Page";
 import { PageSection } from "../components/layout/pages/PageSection";
-import { Alert, AlertTitle, Button } from "@mui/material";
+import { Alert, AlertTitle, Button, Stack } from "@mui/material";
 import { ServerApi } from "../serverApi/ServerApi";
 import { optInPushNotifications, setUpOneSignal } from "../util/oneSignal";
 import { useAppContext } from "../AppContext";
@@ -8,6 +8,7 @@ import React from "react";
 import { ManageUserTags } from "../components/overview/tags/ManageUserTags";
 import { CleanupUserTags } from "../components/overview/tags/CleanupUserTags";
 import { ExportYourData } from "./ExportYourData";
+import { signOut } from "../serverApi/authentication/signOut";
 
 export const SettingsPage: React.FC = () => {
   const { user, setAppAlert } = useAppContext();
@@ -74,9 +75,14 @@ export const SettingsPage: React.FC = () => {
       </PageSection>
 
       <PageSection title="Devices">
-        <Button variant="outlined" onClick={signOutOtherDevices}>
-          Sign out other devices
-        </Button>
+        <Stack direction="row" spacing={2}>
+          <Button variant="outlined" onClick={signOutThisDevice}>
+            Sign out
+          </Button>
+          <Button variant="outlined" onClick={signOutOtherDevices}>
+            Sign out other devices
+          </Button>
+        </Stack>
       </PageSection>
 
       <PageSection title="System">
@@ -101,6 +107,18 @@ export const SettingsPage: React.FC = () => {
     } catch (e) {
       setAppAlert({
         title: "Failed to clear backend cache",
+        message: (e as Error)?.message,
+        type: "error",
+      });
+    }
+  }
+
+  async function signOutThisDevice() {
+    try {
+      await signOut();
+    } catch (e) {
+      setAppAlert({
+        title: "Failed to sign out",
         message: (e as Error)?.message,
         type: "error",
       });

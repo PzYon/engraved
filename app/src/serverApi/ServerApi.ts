@@ -49,8 +49,18 @@ function toQueryString(params: URLSearchParams): string {
 }
 
 // What may be requested before there is a session: the warm-up ping, and the
-// request that creates the session.
-const urlsNotNeedingASession = ["/wake/me/up", "/auth/google"];
+// requests that create the session.
+const urlsNotNeedingASession = ["/wake/me/up", "/auth/google", "/auth/refresh"];
+
+// The refresh token is an httpOnly cookie that only these endpoints read or
+// write. Cross-origin requests carry cookies only when asked to.
+const urlsUsingTheRefreshTokenCookie = [
+  "/auth/google",
+  "/auth/e2e",
+  "/auth/refresh",
+  "/auth/revoke-refresh-tokens",
+  "/auth/sign-out",
+];
 
 export class ServerApi {
   private static _loginHandler = new LoginHandler(() =>
@@ -83,12 +93,8 @@ export class ServerApi {
 
   private static refreshTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // The refresh token, like the access token, is only kept in memory (never
-  // persisted), so a page reload re-authenticates via Google.
-  private static _refreshToken: string | undefined;
-
   // De-dupes concurrent refreshes (e.g. several requests 401 at once).
-  private static refreshInFlight: Promise<boolean> | null = null;
+  private static refreshInFlight: Promise<IAuthResult | null> | null = null;
 
   // Grace period the silent Google prompt gets before we assume it will never
   // show and ask the user to sign in explicitly.
@@ -151,10 +157,6 @@ export class ServerApi {
 
     ServerApi._isE2eTest = true;
     ServerApi.e2eStorage.setValue("isE2eTest", true);
-    // In test mode the token IS persisted (unlike production) so the session
-    // survives full page reloads, which the e2e tests rely on when navigating
-    // to a URL directly via page.goto without the test-user query param.
-    ServerApi.e2eStorage.setValue("e2eToken", jwtToken);
 
     const authResult = await ServerApi.executeRequest<IAuthResult>(
       "/auth/e2e",
@@ -168,12 +170,6 @@ export class ServerApi {
 
   static isTestMode(): boolean {
     return ServerApi._isE2eTest;
-  }
-
-  static async restoreTestSession(): Promise<IUser> {
-    ServerApi.setToken(ServerApi.e2eStorage.getValue<string>("e2eToken")!);
-
-    return await ServerApi.executeRequest<IUser>("/user");
   }
 
   static async authenticate(token: string): Promise<IAuthResult> {
@@ -194,7 +190,6 @@ export class ServerApi {
 
   private static handleAuthenticated(authResult: IAuthResult) {
     ServerApi.setToken(authResult.jwtToken);
-    ServerApi._refreshToken = authResult.refreshToken;
 
     ServerApi.scheduleTokenRefresh(authResult.expiresAt);
 
@@ -207,15 +202,11 @@ export class ServerApi {
     ServerApi.onAuthenticated = null;
   }
 
-  // Exchanges the in-memory refresh token for a fresh access token (and a
-  // rotated refresh token) via a silent background request - no Google, no UI.
-  // Returns false if there is no refresh token or the server rejects it, so the
-  // caller can fall back to a full Google sign-in.
-  static tryRefresh(): Promise<boolean> {
-    if (!ServerApi._refreshToken) {
-      return Promise.resolve(false);
-    }
-
+  // Exchanges the refresh-token cookie for a fresh access token (and a rotated
+  // cookie) via a silent background request - no Google, no UI. This is also
+  // what restores the session after a reload. Resolves to null if there is no
+  // usable cookie (or no connection), so the caller can fall back to Google.
+  static refreshSession(): Promise<IAuthResult | null> {
     ServerApi.refreshInFlight ??= ServerApi.doRefresh().finally(() => {
       ServerApi.refreshInFlight = null;
     });
@@ -223,22 +214,19 @@ export class ServerApi {
     return ServerApi.refreshInFlight;
   }
 
-  private static async doRefresh(): Promise<boolean> {
+  private static async doRefresh(): Promise<IAuthResult | null> {
     try {
       const authResult = await ServerApi.executeRequest<IAuthResult>(
         "/auth/refresh",
         "POST",
-        { refreshToken: ServerApi._refreshToken },
+        undefined,
         true, // don't run the 401-refresh handler for the refresh call itself
       );
 
       ServerApi.handleAuthenticated(authResult);
-      return true;
+      return authResult;
     } catch {
-      // the refresh token is no longer usable; drop it so we go straight to
-      // Google next time instead of retrying a dead token.
-      ServerApi._refreshToken = undefined;
-      return false;
+      return null;
     }
   }
 
@@ -252,7 +240,7 @@ export class ServerApi {
     }
 
     ServerApi.refreshTimer = setTimeout(() => {
-      void ServerApi.tryRefresh().then((refreshed) => {
+      void ServerApi.refreshSession().then((refreshed) => {
         // Refresh token expired/invalid (e.g. tab open longer than its
         // lifetime): fall back to Google. The reactive 401 handler is a
         // further safety net.
@@ -614,9 +602,12 @@ export class ServerApi {
     return await ServerApi.executeRequest(
       `/auth/revoke-refresh-tokens`,
       "POST",
-      { refreshToken: ServerApi._refreshToken },
-      true,
     );
+  }
+
+  // Revokes this device's refresh token and has the API delete its cookie.
+  static async signOut(): Promise<void> {
+    return await ServerApi.executeRequest(`/auth/sign-out`, "POST");
   }
 
   static async executeRequest<T = void>(
@@ -648,7 +639,7 @@ export class ServerApi {
       if (response.status === 401 && !isRetry) {
         // First try a silent refresh-token exchange; only if that fails fall
         // back to a full Google sign-in.
-        if (await ServerApi.tryRefresh()) {
+        if (await ServerApi.refreshSession()) {
           return ServerApi.executeRequest(url, method, payload, true);
         }
 
@@ -672,6 +663,9 @@ export class ServerApi {
       method: method,
       body: payload ? JSON.stringify(payload) : null,
       headers: this.getHeaders(),
+      credentials: urlsUsingTheRefreshTokenCookie.includes(url)
+        ? "include"
+        : "same-origin",
     };
 
     return await fetch(new Request(this.getBaseUrl() + url), requestConfig);

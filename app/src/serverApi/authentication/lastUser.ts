@@ -16,3 +16,7 @@ export function getLastUser(): IUser | undefined {
 export function setLastUser(user: IUser): void {
   storage.setValue(key, user);
 }
+
+export function clearLastUser(): void {
+  storage.setValue(key, undefined);
+}

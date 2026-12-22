@@ -97,7 +97,16 @@ builder.Services.AddTransient<IDateService, DateService>();
 builder.Services.AddTransient<FileAcceptor>();
 builder.Services.AddTransient<ICurrentUserService, CurrentUserService>();
 builder.Services.AddTransient<IGoogleTokenValidator, GoogleTokenValidator>();
-builder.Services.AddTransient<JwtTokenFactory>();
+if (isE2ETests)
+{
+  builder.Services.AddTransient<JwtTokenFactory, E2ETestsAccessTokenFactory>();
+}
+else
+{
+  builder.Services.AddTransient<JwtTokenFactory>();
+}
+
+builder.Services.AddTransient<RefreshTokenCookie>();
 builder.Services.AddTransient<RefreshTokenService>();
 builder.Services.AddTransient<RefreshHandler>();
 builder.Services.AddTransient<ILoginHandler, LoginHandler>();
@@ -133,6 +142,24 @@ AuthenticationRegistration.RegisterAuthentication(
   isE2ETests
 );
 
+builder.Services.AddCors(options =>
+{
+  // deliberately wide open: these endpoints are authenticated with a bearer token (not cookies),
+  // so a browser can't get a cross-origin request to carry credentials on its own - the client
+  // always has to attach the token itself, which a foreign origin doesn't have.
+  options.AddDefaultPolicy(policyBuilder =>
+    policyBuilder.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()
+  );
+
+  options.AddPolicy(CorsPolicies.RefreshTokenCookie, policyBuilder =>
+    policyBuilder
+      .WithOrigins(GetAppOrigins())
+      .AllowAnyHeader()
+      .AllowAnyMethod()
+      .AllowCredentials()
+  );
+});
+
 builder.Services.AddResponseCompression(options =>
 {
   options.EnableForHttps = true;
@@ -149,14 +176,14 @@ if (app.Environment.IsDevelopment())
   app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// Locally the app talks to the API over http, just like in the e2e tests: the browser only sends
+// the refresh-token cookie to the same site, and http and https count as different sites.
+if (!app.Environment.IsDevelopment())
+{
+  app.UseHttpsRedirection();
+}
 
-// deliberately wide open: auth is bearer-token based (not cookies), so a browser can't get a
-// cross-origin request to carry credentials on its own - the client always has to attach the
-// token itself, which a foreign origin doesn't have.
-app.UseCors(policyBuilder =>
-  policyBuilder.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()
-);
+app.UseCors();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -166,6 +193,20 @@ app.UseResponseCompression();
 app.MapControllers();
 
 app.Run();
+
+// The origins the app is served from. They have to be on the same site as the API, as the browser
+// does not send the refresh-token cookie otherwise.
+string[] GetAppOrigins()
+{
+  var configured = builder
+    .Configuration.GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? [];
+
+  return builder.Environment.IsDevelopment() || isE2ETests
+    ? [.. configured, "http://localhost:3000"]
+    : configured;
+}
 
 // Exposes the implicit entry-point class so WebApplicationFactory<Program> (the startup smoke test)
 // can reference it. Top-level statements otherwise generate an internal Program.

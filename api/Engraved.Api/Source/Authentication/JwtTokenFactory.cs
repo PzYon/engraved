@@ -26,7 +26,7 @@ public class JwtTokenFactory(
     );
   }
 
-  public string CreateAccessToken(string userName, DateTime expiresAt)
+  public virtual string CreateAccessToken(string userName, DateTime expiresAt)
   {
     var tokenDescriptor = new SecurityTokenDescriptor
     {

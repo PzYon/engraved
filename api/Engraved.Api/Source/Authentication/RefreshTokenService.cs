@@ -14,6 +14,10 @@ public class RefreshTokenService(
   IDateService dateService
 )
 {
+  public static readonly TimeSpan RotationGracePeriod = TimeSpan.FromSeconds(
+    30
+  );
+
   public RefreshTokenService(
     IUnrestrictedRepository unrestrictedRepository,
     IOptions<AuthenticationConfig> configuration,
@@ -30,27 +34,23 @@ public class RefreshTokenService(
 
   public async Task<RotatedRefreshToken?> ValidateAndRotate(string refreshToken)
   {
-    if (!TryParse(refreshToken, out var userId, out var secret))
+    (IUser user, RefreshToken token)? found = await FindValid(refreshToken);
+    if (found == null)
     {
       return null;
     }
 
-    IUser? user = await unrestrictedRepository.GetUser(userId);
-    if (user == null)
+    (IUser user, RefreshToken match) = found.Value;
+
+    // All tabs share the token (it is a cookie), and each of them refreshes on its own. Should two
+    // do so at about the same time, the second would present the token the first has just
+    // replaced and be sent back to Google. So the replaced token lives on for a few seconds.
+    DateTime graceEnd = dateService.UtcNow.Add(RotationGracePeriod);
+    if (match.ExpiresAt > graceEnd)
     {
-      return null;
+      match.ExpiresAt = graceEnd;
     }
 
-    var hash = Hash(secret);
-    RefreshToken? match = user.RefreshTokens.FirstOrDefault(t =>
-      t.TokenHash == hash
-    );
-    if (match == null || match.ExpiresAt <= dateService.UtcNow)
-    {
-      return null;
-    }
-
-    user.RefreshTokens.Remove(match);
     var newSecret = AddToken(user);
     await unrestrictedRepository.UpsertUser(user);
 
@@ -59,32 +59,61 @@ public class RefreshTokenService(
 
   public async Task<bool> RevokeOtherTokens(string? refreshToken)
   {
+    (IUser user, RefreshToken token)? found = await FindValid(refreshToken);
+    if (found == null)
+    {
+      return false;
+    }
+
+    (IUser user, RefreshToken current) = found.Value;
+
+    user.RefreshTokens.RemoveAll(t => t.TokenHash != current.TokenHash);
+    await unrestrictedRepository.UpsertUser(user);
+    return true;
+  }
+
+  public async Task Revoke(string? refreshToken)
+  {
+    (IUser user, RefreshToken token)? found = await FindValid(refreshToken);
+    if (found == null)
+    {
+      return;
+    }
+
+    (IUser user, RefreshToken current) = found.Value;
+
+    user.RefreshTokens.Remove(current);
+    await unrestrictedRepository.UpsertUser(user);
+  }
+
+  private async Task<(IUser user, RefreshToken token)?> FindValid(
+    string? refreshToken
+  )
+  {
     if (
       string.IsNullOrEmpty(refreshToken)
       || !TryParse(refreshToken, out var userId, out var secret)
     )
     {
-      return false;
+      return null;
     }
 
     IUser? user = await unrestrictedRepository.GetUser(userId);
     if (user == null)
     {
-      return false;
+      return null;
     }
 
     var hash = Hash(secret);
-    RefreshToken? current = user.RefreshTokens.FirstOrDefault(t =>
+    RefreshToken? token = user.RefreshTokens.FirstOrDefault(t =>
       t.TokenHash == hash
     );
-    if (current == null || current.ExpiresAt <= dateService.UtcNow)
+    if (token == null || token.ExpiresAt <= dateService.UtcNow)
     {
-      return false;
+      return null;
     }
 
-    user.RefreshTokens.RemoveAll(t => t.TokenHash != hash);
-    await unrestrictedRepository.UpsertUser(user);
-    return true;
+    return (user, token);
   }
 
   private string AddToken(IUser user)

@@ -58,7 +58,9 @@ describe("Bootstrapper", () => {
     google.signIn = undefined;
     google.buttonHost = undefined;
 
+    vi.restoreAllMocks();
     vi.spyOn(ServerApi, "tryToLoginAgain").mockResolvedValue();
+    vi.spyOn(ServerApi, "refreshSession").mockResolvedValue(null);
   });
 
   it("shows the welcome page until somebody has signed in", async () => {
@@ -81,6 +83,31 @@ describe("Bootstrapper", () => {
     expect(getLastUser()).toEqual({ id: "user-id", name: "Ada" });
   });
 
+  it("restores the session of the remembered user with the cookie, without Google", async () => {
+    setLastUser({ id: "user-id", name: "Ada" });
+    vi.mocked(ServerApi.refreshSession).mockResolvedValue({
+      user: { id: "user-id", name: "Ada Lovelace" },
+    } as IAuthResult);
+
+    render(<Bootstrapper />);
+    await act(async () => {});
+
+    expect(screen.getByText("app of Ada Lovelace")).toBeTruthy();
+    expect(ServerApi.tryToLoginAgain).not.toHaveBeenCalled();
+  });
+
+  it("restores the session in e2e tests with the cookie as well", async () => {
+    vi.spyOn(ServerApi, "isTestMode").mockReturnValue(true);
+    vi.mocked(ServerApi.refreshSession).mockResolvedValue({
+      user: { id: "user-id", name: "Tester" },
+    } as IAuthResult);
+
+    render(<Bootstrapper />);
+    await act(async () => {});
+
+    expect(screen.getByText("app of Tester")).toBeTruthy();
+  });
+
   it("starts the app for the remembered user without waiting for the sign-in", async () => {
     setLastUser({ id: "user-id", name: "Ada" });
 
@@ -89,9 +116,11 @@ describe("Bootstrapper", () => {
     expect(screen.getByText("app of Ada")).toBeTruthy();
     expect(screen.queryByText("engraved.")).toBeNull();
 
-    // ... which is started nonetheless, silently and without Google's button
+    // ... which is started nonetheless, silently and without Google's button,
+    // once the cookie could not restore the session
     await act(async () => {});
 
+    expect(ServerApi.refreshSession).toHaveBeenCalled();
     expect(google.buttonHost).toBeNull();
     expect(ServerApi.tryToLoginAgain).toHaveBeenCalled();
   });
