@@ -75,9 +75,37 @@ jobs:
         working-directory: app
         run: npx vitest run
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: api/global.json
+          cache: true
+          cache-dependency-path: |
+            api/**/*.csproj
+            api/Directory.Packages.props
+
+      # The app keeps its offline cache across deploys for as long as this hash
+      # stays the same (see ReactQueryProviderWrapper.tsx).
+      - name: Hash OpenAPI document
+        id: openapi
+        shell: bash
+        env:
+          # Generating the document starts the API, which needs configuration to
+          # come up: Development has defaults for all of it. The endpoint is
+          # never called, it only keeps the API from waiting for Azurite.
+          ASPNETCORE_ENVIRONMENT: Development
+          FileStorage__BlobEndpoint: https://localhost
+        run: |
+          dotnet build api/Engraved.Api/Engraved.Api.csproj \
+            -p:OpenApiGenerateDocumentsOnBuild=true \
+            -p:OpenApiDocumentsDirectory="$RUNNER_TEMP/openapi"
+          hash=$(sha256sum "$RUNNER_TEMP/openapi/Engraved.Api.json" | cut -d ' ' -f 1)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+
       - name: Build
         working-directory: app
         env:
+          VITE_API_SCHEMA_HASH: ${{ steps.openapi.outputs.hash }}
           VITE_COMMIT_HASH: ${{ github.sha }}
           VITE_VERSION: ${{ github.run_number }}
           VITE_APP_INSIGHTS_CONNECTING_STRING: ${{ secrets.APP_INSIGHTS_CONNECTING_STRING }}
