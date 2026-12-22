@@ -5,6 +5,7 @@ import React from "react";
 import { buildInfo } from "../../env/buildInfo";
 import { useAppContext } from "../../AppContext";
 import { queryKeysFactory } from "./queryKeysFactory";
+import { getPersistedCacheBuster } from "./getPersistedCacheBuster";
 import { oneDay, persister, queryClient } from "./queryClient";
 
 export const ReactQueryProviderWrapper: React.FC<{
@@ -20,12 +21,7 @@ export const ReactQueryProviderWrapper: React.FC<{
       persistOptions={{
         persister,
         maxAge: oneDay,
-        // Scope the persisted cache to (app version + user). When either
-        // changes, PersistQueryClientProvider discards the stored cache
-        // (removeClient) before restoring - so one user never sees another
-        // user's data restored from IndexedDB, and old-schema caches are still
-        // dropped on deploy.
-        buster: `${buildInfo.version ?? "dev"}:${user?.id ?? "anon"}`,
+        buster: getPersistedCacheBuster(buildInfo, user?.id),
         // The whole cache is serialized and written whenever something in it
         // changes, so it should hold nothing that is of no use after a reload.
         dehydrateOptions: {
