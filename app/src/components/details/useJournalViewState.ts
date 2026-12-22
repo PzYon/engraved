@@ -8,7 +8,7 @@ import {
   getUiSettings,
   isTypeThatCanShowAddEntryRow,
 } from "../../util/journalUtils";
-import { DateFilterConfig } from "./edit/DateFilterConfig";
+import { getDateFilter } from "./filters/getDateFilter";
 
 export const useJournalViewState = () => {
   const { journal } = useJournalContext();
@@ -44,8 +44,7 @@ export const useJournalViewState = () => {
     !!uiSettings?.showGroupTotals,
   );
 
-  const dateFilter: DateFilterConfig =
-    uiSettings.dateFilter ?? journalDefaultUiSettings.dateFilter!;
+  const dateFilter = getDateFilter(journal);
 
   const footerRowMode =
     uiSettings.footerRowMode ?? journalDefaultUiSettings.footerRowMode;

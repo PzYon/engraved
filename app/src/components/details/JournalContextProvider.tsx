@@ -2,24 +2,39 @@ import { useJournalQuery } from "../../serverApi/reactQuery/queries/useJournalQu
 import { useJournalEntriesQuery } from "../../serverApi/reactQuery/queries/useJournalEntriesQuery";
 import { IDateConditions, JournalContext } from "./JournalContext";
 import React, { useMemo, useState } from "react";
+import { createDateConditions } from "./filters/createDateConditions";
+import { getDateFilter } from "./filters/getDateFilter";
 
 export const JournalContextProvider: React.FC<{
   children: React.ReactNode;
   journalId: string;
-}> = ({ children, journalId }) => {
+  needsEntries: boolean;
+}> = ({ children, journalId, needsEntries }) => {
   const [selectedAttributeValues, setSelectedAttributeValues] = useState<{
     [key: string]: string[];
   }>({});
 
   const [searchText, setSearchText] = useState<string>("");
 
-  // undefined until the page being shown has decided what to load, as
-  // loading entries before that would fetch all of them for nothing.
-  const [dateConditions, setDateConditions] = useState<
+  const [selectedDateConditions, setDateConditions] = useState<
     IDateConditions | undefined
   >(undefined);
 
   const journal = useJournalQuery(journalId);
+
+  // Derived while rendering and not set by the page in an effect, so that the
+  // first render with the journal already has (or requests) its entries.
+  // undefined until the journal and with it its date filter is known, as
+  // loading entries before that would fetch all of them for nothing.
+  const initialDateConditions = useMemo(
+    () =>
+      journal && needsEntries
+        ? createDateConditions(getDateFilter(journal), new Date())
+        : undefined,
+    [journal, needsEntries],
+  );
+
+  const dateConditions = selectedDateConditions ?? initialDateConditions;
 
   const entries = useJournalEntriesQuery(
     journalId,
