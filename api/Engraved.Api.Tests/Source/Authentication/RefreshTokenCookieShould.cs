@@ -174,11 +174,13 @@ public class RefreshTokenCookieShould
       .Be(HttpStatusCode.OK);
   }
 
-  [TestCase(AllowedOrigin)]
-  [TestCase("http://localhost:3000")]
-  public async Task Allow_Credentials_For_App_Origins(string origin)
+  [TestCase("/api/auth/refresh", AllowedOrigin)]
+  [TestCase("/api/auth/refresh", "http://localhost:3000")]
+  [TestCase("/api/auth/google", AllowedOrigin)]
+  [TestCase("/api/auth/sign-out", AllowedOrigin)]
+  public async Task Allow_Credentials_For_App_Origins(string url, string origin)
   {
-    HttpResponseMessage response = await Preflight("/api/auth/refresh", origin);
+    HttpResponseMessage response = await Preflight(url, origin);
 
     response
       .Headers.GetValues("Access-Control-Allow-Origin")
