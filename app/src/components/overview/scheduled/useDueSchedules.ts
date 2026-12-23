@@ -2,20 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "../../../AppContext";
 import { useSearchEntitiesQuery } from "../../../serverApi/reactQuery/queries/useSearchEntitiesQuery";
 import { IJournal } from "../../../serverApi/IJournal";
-import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
-import { getDueSchedules } from "./scheduleUtils";
+import { getDueSchedules, IDueSchedules } from "./scheduleUtils";
 
-// Items move from "due today" to "overdue" as time passes, without any data
-// change, so they are re-evaluated periodically.
+// Items become more critical (e.g. "due today" to "overdue") as time passes,
+// without any data change, so they are re-evaluated periodically.
 const reevaluateIntervalMs = 60 * 1000;
 
-export interface IDueSchedules {
-  overdue: ISearchResultEntity[];
-  dueToday: ISearchResultEntity[];
+export interface IDueSchedulesWithJournals extends IDueSchedules {
   journals: IJournal[];
 }
 
-export const useDueSchedules = (): IDueSchedules => {
+export const useDueSchedules = (): IDueSchedulesWithJournals => {
   const { user } = useAppContext();
 
   // Same query as the scheduled page, so both share the cached result and its

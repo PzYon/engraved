@@ -7,6 +7,7 @@ import { IParsedDate } from "../../details/edit/parseDate";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
 import { ScheduledInfo } from "./ScheduledInfo";
 import { getItemActionQueryParams } from "../../common/actions/searchParamHooks";
+import { HighlightColor } from "../../../theming/highlightColors";
 
 export function getScheduleForUser(entity: IEntity, userId: string): ISchedule {
   return entity?.schedules?.[userId] ?? {};
@@ -28,66 +29,66 @@ export function getSchedulePropertyFromSchedule(
     node: () => <ScheduledInfo schedule={schedule} />,
     label: "Scheduled",
     hideWhen: () => !schedule?.nextOccurrence,
-    highlightStyle: () => {
-      const now = new Date();
-
-      if (isOverdue(schedule, now)) {
-        return "red";
-      }
-
-      if (isDueToday(schedule, now)) {
-        return "yellow";
-      }
-
-      if (
-        schedule.nextOccurrence &&
-        isAfter(addDays(now, 2), schedule.nextOccurrence)
-      ) {
-        return "green";
-      }
-
-      return "transparent";
-    },
+    highlightStyle: () =>
+      getScheduleHighlightColor(schedule, new Date()) ?? "transparent",
   };
 }
 
-function isOverdue(schedule: ISchedule, now: Date): boolean {
-  return !!schedule.nextOccurrence && isAfter(now, schedule.nextOccurrence);
+function getScheduleHighlightColor(
+  schedule: ISchedule,
+  now: Date,
+): HighlightColor | undefined {
+  if (!schedule.nextOccurrence) {
+    return undefined;
+  }
+
+  if (isAfter(now, schedule.nextOccurrence)) {
+    return "red";
+  }
+
+  if (isSameDay(now, schedule.nextOccurrence)) {
+    return "yellow";
+  }
+
+  if (isAfter(addDays(now, 2), schedule.nextOccurrence)) {
+    return "green";
+  }
+
+  return undefined;
 }
 
-// Due later today, i.e. not yet overdue.
-function isDueToday(schedule: ISchedule, now: Date): boolean {
-  return (
-    !!schedule.nextOccurrence &&
-    !isOverdue(schedule, now) &&
-    isSameDay(now, schedule.nextOccurrence)
-  );
+export interface IDueSchedules {
+  // All items with a highlight color, earliest first.
+  items: ISearchResultEntity[];
+  mostCritical?: { color: HighlightColor; count: number };
 }
 
-interface IDueSchedules {
-  overdue: ISearchResultEntity[];
-  dueToday: ISearchResultEntity[];
-}
-
-// Both lists are ordered by their next occurrence, earliest first.
 export function getDueSchedules(
   searchResults: ISearchResultEntity[],
   userId: string,
   now: Date,
 ): IDueSchedules {
-  const sorted = [...searchResults].sort((a, b) =>
-    compareAsc(
-      new Date(getScheduleForUser(a.entity, userId).nextOccurrence ?? 0),
-      new Date(getScheduleForUser(b.entity, userId).nextOccurrence ?? 0),
-    ),
-  );
+  const colorOf = (r: ISearchResultEntity) =>
+    getScheduleHighlightColor(getScheduleForUser(r.entity, userId), now);
 
-  const scheduleOf = (r: ISearchResultEntity) =>
-    getScheduleForUser(r.entity, userId);
+  const items = searchResults
+    .filter((r) => colorOf(r))
+    .sort((a, b) =>
+      compareAsc(
+        new Date(getScheduleForUser(a.entity, userId).nextOccurrence ?? 0),
+        new Date(getScheduleForUser(b.entity, userId).nextOccurrence ?? 0),
+      ),
+    );
+
+  // the earlier an item is due the more critical its color, so the first one wins
+  const color = items.length ? colorOf(items[0]) : undefined;
 
   return {
-    overdue: sorted.filter((r) => isOverdue(scheduleOf(r), now)),
-    dueToday: sorted.filter((r) => isDueToday(scheduleOf(r), now)),
+    items,
+    mostCritical: color && {
+      color,
+      count: items.filter((r) => colorOf(r) === color).length,
+    },
   };
 }
 
