@@ -122,6 +122,6 @@ const PreviewRows = styled("div")`
   padding: 4px 6px;
 
   > * + * {
-    border-top: 1px solid ${({ theme }) => theme.palette.divider};
+    border-top: 1px solid ${({ theme }) => theme.palette.background.default};
   }
 `;
