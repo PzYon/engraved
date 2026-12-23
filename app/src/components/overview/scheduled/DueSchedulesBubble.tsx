@@ -15,59 +15,41 @@ import { BubblePreview } from "../../common/BubblePreview";
 
 const maxPreviewItems = 10;
 
-export const DueSchedulesBubble: React.FC = () => {
-  const { overdue, dueToday, journals } = useDueSchedules();
+const labels: Record<HighlightColor, string> = {
+  red: "overdue",
+  yellow: "due today",
+  green: "due soon",
+};
 
-  if (!overdue.length && !dueToday.length) {
+export const DueSchedulesBubble: React.FC = () => {
+  const { items, mostCritical, journals } = useDueSchedules();
+
+  if (!mostCritical) {
     return null;
   }
 
+  const { color, count } = mostCritical;
+
   return (
-    <Host>
-      {overdue.length ? (
-        <DueSchedulesCount
-          color="red"
-          label="overdue"
-          items={overdue}
-          journals={journals}
-        />
-      ) : null}
-      {dueToday.length ? (
-        <DueSchedulesCount
-          color="yellow"
-          label="due today"
-          items={dueToday}
-          journals={journals}
-        />
-      ) : null}
-    </Host>
+    <BubblePreview
+      to="/scheduled"
+      ariaLabel={`${count} ${labels[color]}`}
+      renderPreview={(close) => (
+        <Preview items={items} journals={journals} close={close} />
+      )}
+    >
+      {/* the colors are set on an inner element, as the global link styles would override them */}
+      <Count
+        sx={{
+          backgroundColor: highlightColors[color].background,
+          color: highlightColors[color].text,
+        }}
+      >
+        <Typography component="span">{count}</Typography>
+      </Count>
+    </BubblePreview>
   );
 };
-
-const DueSchedulesCount: React.FC<{
-  color: HighlightColor;
-  label: string;
-  items: ISearchResultEntity[];
-  journals: IJournal[];
-}> = ({ color, label, items, journals }) => (
-  <BubblePreview
-    to="/scheduled"
-    ariaLabel={`${items.length} ${label}`}
-    renderPreview={(close) => (
-      <Preview items={items} journals={journals} close={close} />
-    )}
-  >
-    {/* the colors are set on an inner element, as the global link styles would override them */}
-    <Count
-      sx={{
-        backgroundColor: highlightColors[color].background,
-        color: highlightColors[color].text,
-      }}
-    >
-      <Typography component="span">{items.length}</Typography>
-    </Count>
-  </BubblePreview>
-);
 
 const Preview: React.FC<{
   items: ISearchResultEntity[];
@@ -97,13 +79,6 @@ const Preview: React.FC<{
     </>
   );
 };
-
-const Host = styled("div")`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-`;
 
 const Count = styled("span")`
   display: block;

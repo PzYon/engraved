@@ -123,35 +123,52 @@ describe("getDueSchedules", () => {
   const ids = (results: ISearchResultEntity[]) =>
     results.map((r) => r.entity.id);
 
-  it("returns passed schedules as overdue, including earlier today, earliest first", () => {
+  const overdue = scheduledAt("overdue", new Date(2030, 0, 10, 9, 0, 0));
+  const earlierToday = scheduledAt("earlier", new Date(2030, 0, 15, 8, 0, 0));
+  const laterToday = scheduledAt("later", new Date(2030, 0, 15, 18, 0, 0));
+  const tomorrow = scheduledAt("tomorrow", new Date(2030, 0, 16, 9, 0, 0));
+
+  it("returns the items of all colors, earliest first", () => {
     const result = getDueSchedules(
-      [
-        scheduledAt("today", new Date(2030, 0, 15, 8, 0, 0)),
-        scheduledAt("earlier", new Date(2030, 0, 10, 9, 0, 0)),
-      ],
+      [tomorrow, laterToday, overdue, earlierToday],
       userId,
       now,
     );
 
-    expect(ids(result.overdue)).toEqual(["earlier", "today"]);
-    expect(result.dueToday).toEqual([]);
+    expect(ids(result.items)).toEqual([
+      "overdue",
+      "earlier",
+      "later",
+      "tomorrow",
+    ]);
   });
 
-  it("returns schedules later today as due today", () => {
+  it("only counts overdue items when there are any, including earlier today", () => {
     const result = getDueSchedules(
-      [scheduledAt("later", new Date(2030, 0, 15, 18, 0, 0))],
+      [tomorrow, laterToday, overdue, earlierToday],
       userId,
       now,
     );
 
-    expect(result.overdue).toEqual([]);
-    expect(ids(result.dueToday)).toEqual(["later"]);
+    expect(result.mostCritical).toEqual({ color: "red", count: 2 });
   });
 
-  it("ignores future days, other users' schedules and unscheduled items", () => {
+  it("only counts items due today when nothing is overdue", () => {
+    const result = getDueSchedules([tomorrow, laterToday], userId, now);
+
+    expect(result.mostCritical).toEqual({ color: "yellow", count: 1 });
+  });
+
+  it("counts items due within two days when nothing is more critical", () => {
+    const result = getDueSchedules([tomorrow], userId, now);
+
+    expect(result.mostCritical).toEqual({ color: "green", count: 1 });
+  });
+
+  it("ignores items without a color, other users' schedules and unscheduled items", () => {
     const result = getDueSchedules(
       [
-        scheduledAt("tomorrow", new Date(2030, 0, 16, 9, 0, 0)),
+        scheduledAt("future", new Date(2030, 0, 18, 9, 0, 0)),
         scheduledAt("other", new Date(2030, 0, 10, 9, 0, 0), "other-user"),
         { entityType: "Entry", entity: {} },
       ],
@@ -159,6 +176,6 @@ describe("getDueSchedules", () => {
       now,
     );
 
-    expect(result).toEqual({ overdue: [], dueToday: [] });
+    expect(result).toEqual({ items: [], mostCritical: undefined });
   });
 });
