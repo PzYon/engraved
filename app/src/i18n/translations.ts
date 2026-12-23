@@ -7,6 +7,7 @@ export const translations: ITranslations = {
   journalType_scraps: "Scraps",
   journalType_logBook: "LogBook",
   groupBy_day: "Day",
+  groupBy_week: "Week",
   groupBy_month: "Month",
   columnName_date: "Date",
   columnName_value: "Value",

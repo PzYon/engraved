@@ -5,6 +5,7 @@ export interface ITranslations {
   journalType_scraps: string;
   journalType_logBook: string;
   groupBy_day: string;
+  groupBy_week: string;
   groupBy_month: string;
   columnName_notes: string;
   columnName_value: string;

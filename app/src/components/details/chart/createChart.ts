@@ -18,7 +18,7 @@ import { calculateAverage } from "./calculateAverage";
 import { JournalTypeFactory } from "../../../journalTypes/JournalTypeFactory";
 import { ITransformedEntry } from "./transformation/ITransformedEntry";
 import { JournalType } from "../../../serverApi/JournalType";
-import { format, startOfDay } from "date-fns";
+import { format, lastDayOfISOWeek, startOfDay } from "date-fns";
 import { IJournalType } from "../../../journalTypes/IJournalType";
 import { IChartUiProps } from "./IChartProps";
 import { getUiSettings } from "../../../util/journalUtils";
@@ -158,13 +158,16 @@ function createPieChart(
   };
 }
 
-function getTooltipTitleFormat(groupByTime: GroupByTime) {
+function getTooltipTitle(date: Date, groupByTime: GroupByTime): string {
   switch (groupByTime) {
     case GroupByTime.Day:
-      return "EEE dd.LL.yy";
+      return format(date, "EEE dd.LL.yy");
+    case GroupByTime.Week:
+      return `${format(date, "dd.LL.yy")} - ${format(lastDayOfISOWeek(date), "dd.LL.yy")}`;
     case GroupByTime.Month:
-      return "MMMM yy";
+      return format(date, "MMMM yy");
     default:
+      return format(date, "dd.LL.yy");
   }
 }
 
@@ -241,7 +244,7 @@ function createBarChart(
         x: {
           stacked: true,
           type: "time",
-          time: { minUnit: getTimeUnit(groupByTime) },
+          time: getTimeOptions(groupByTime),
           max: startOfDay(dateConditions?.to ?? new Date()).getTime(),
         },
         y: {
@@ -265,9 +268,9 @@ function createBarChart(
           cornerRadius: 4,
           callbacks: {
             title: (tooltipItems) => {
-              return format(
+              return getTooltipTitle(
                 new Date((tooltipItems[0].raw as ITransformedEntry).x),
-                getTooltipTitleFormat(groupByTime) ?? "dd.LL.yy",
+                groupByTime,
               );
             },
             label: (tooltipItem): string | string[] | void => {
@@ -302,14 +305,27 @@ function createBarChart(
   };
 }
 
-function getTimeUnit(groupByTime: GroupByTime): TimeUnit | undefined {
+function getTimeOptions(groupByTime: GroupByTime): {
+  unit?: TimeUnit;
+  isoWeekday?: boolean;
+  minUnit?: TimeUnit;
+  displayFormats?: { week: string };
+} {
   switch (groupByTime) {
     case GroupByTime.None:
-      return undefined;
+      return {};
     case GroupByTime.Day:
-      return "day";
+      return { minUnit: "day" };
+    case GroupByTime.Week:
+      // chart.js never picks weeks on its own: with "week" as minUnit
+      // it would go straight to months.
+      return {
+        unit: "week",
+        isoWeekday: true,
+        displayFormats: { week: "dd.LL.yy" },
+      };
     case GroupByTime.Month:
-      return "month";
+      return { minUnit: "month" };
   }
 }
 

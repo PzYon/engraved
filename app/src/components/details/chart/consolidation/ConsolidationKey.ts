@@ -1,3 +1,4 @@
+import { startOfISOWeek } from "date-fns";
 import { GroupByTime } from "./GroupByTime";
 
 export class ConsolidationKey {
@@ -19,6 +20,15 @@ export class ConsolidationKey {
     switch (groupByTime) {
       case GroupByTime.Day:
         return new ConsolidationKey(year, month, day);
+      case GroupByTime.Week: {
+        // identified by its first day, as a week can span two months or years
+        const firstDay = startOfISOWeek(date);
+        return new ConsolidationKey(
+          firstDay.getFullYear(),
+          firstDay.getMonth() + 1,
+          firstDay.getDate(),
+        );
+      }
       case GroupByTime.Month:
         return new ConsolidationKey(year, month, 0);
       default:

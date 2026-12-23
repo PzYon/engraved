@@ -18,6 +18,18 @@ describe("fillGaps", () => {
     expect(results[1].entries).toEqual([]);
   });
 
+  it("should insert zero values for missing weeks across year boundary", () => {
+    const results = fillGaps(
+      [getEntry(new Date(2025, 11, 22), 3), getEntry(new Date(2026, 0, 12), 6)],
+      JournalType.Counter,
+      GroupByTime.Week,
+    );
+
+    expect(results.map((r) => r.y)).toEqual([3, 0, 0, 6]);
+    expect(results[1].x).toEqual(new Date(2025, 11, 29));
+    expect(results[2].x).toEqual(new Date(2026, 0, 5));
+  });
+
   it("should insert zero values for missing months across year boundary", () => {
     const results = fillGaps(
       [getEntry(new Date(2025, 10, 1), 3), getEntry(new Date(2026, 1, 1), 6)],

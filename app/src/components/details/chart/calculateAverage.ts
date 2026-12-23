@@ -1,4 +1,8 @@
-import { getNumberOfDays, getNumberOfMonths } from "../../../util/utils";
+import {
+  getNumberOfDays,
+  getNumberOfMonths,
+  getNumberOfWeeks,
+} from "../../../util/utils";
 import { AggregationMode } from "../edit/IJournalUiSettings";
 import { GroupByTime } from "./consolidation/GroupByTime";
 import { ITransformedEntry } from "./transformation/ITransformedEntry";
@@ -27,7 +31,12 @@ function getNumberOfPeriods(
   dates: (Date | string)[],
   groupByTime: GroupByTime,
 ): number {
-  return groupByTime === GroupByTime.Month
-    ? getNumberOfMonths(dates)
-    : getNumberOfDays(dates);
+  switch (groupByTime) {
+    case GroupByTime.Week:
+      return getNumberOfWeeks(dates);
+    case GroupByTime.Month:
+      return getNumberOfMonths(dates);
+    default:
+      return getNumberOfDays(dates);
+  }
 }
