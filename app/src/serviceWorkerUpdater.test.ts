@@ -21,21 +21,57 @@ interface IFakeRegistration {
   waiting: FakeWorker | null;
 }
 
+const reload = vi.fn();
+
+beforeEach(() => {
+  vi.resetModules();
+  reload.mockClear();
+  vi.stubGlobal("location", { reload });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("downloadNewVersion", () => {
+  it("should fetch the new worker without activating it or reloading", async () => {
+    const worker = new FakeWorker("installed");
+    const update = vi.fn(() => Promise.resolve());
+    const { downloadNewVersion } = await loadWith({
+      update,
+      installing: null,
+      waiting: worker,
+    });
+
+    await downloadNewVersion();
+
+    expect(update).toHaveBeenCalledOnce();
+    expect(worker.postMessage).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("should not throw when checking for a new worker fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { downloadNewVersion } = await loadWith({
+      update: () => Promise.reject(new TypeError("Failed to fetch")),
+      installing: null,
+      waiting: null,
+    });
+
+    await expect(downloadNewVersion()).resolves.toBeUndefined();
+  });
+
+  it("should do nothing when service workers are not supported", async () => {
+    vi.stubGlobal("navigator", {});
+    const { downloadNewVersion } = await import("./serviceWorkerUpdater");
+
+    await expect(downloadNewVersion()).resolves.toBeUndefined();
+  });
+});
+
 describe("applyNewVersion", () => {
-  const reload = vi.fn();
-
-  beforeEach(() => {
-    vi.resetModules();
-    reload.mockClear();
-    vi.stubGlobal("location", { reload });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
   it("should reload when service workers are not supported", async () => {
     vi.stubGlobal("navigator", {});
     const { applyNewVersion } = await import("./serviceWorkerUpdater");
@@ -46,7 +82,7 @@ describe("applyNewVersion", () => {
   });
 
   it("should reload when there is no new worker", async () => {
-    const applyNewVersion = await loadWith({
+    const { applyNewVersion } = await loadWith({
       update: () => Promise.resolve(),
       installing: null,
       waiting: null,
@@ -59,7 +95,7 @@ describe("applyNewVersion", () => {
 
   it("should activate a waiting worker before reloading", async () => {
     const worker = new FakeWorker("installed");
-    const applyNewVersion = await loadWith({
+    const { applyNewVersion } = await loadWith({
       update: () => Promise.resolve(),
       installing: null,
       waiting: worker,
@@ -85,7 +121,7 @@ describe("applyNewVersion", () => {
       installing: worker,
       waiting: null,
     };
-    const applyNewVersion = await loadWith(registration);
+    const { applyNewVersion } = await loadWith(registration);
 
     const applied = applyNewVersion();
 
@@ -112,7 +148,7 @@ describe("applyNewVersion", () => {
       installing: worker,
       waiting: null,
     };
-    const applyNewVersion = await loadWith(registration);
+    const { applyNewVersion } = await loadWith(registration);
 
     const applied = applyNewVersion();
 
@@ -128,7 +164,7 @@ describe("applyNewVersion", () => {
 
   it("should reload when checking for a new worker fails", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const applyNewVersion = await loadWith({
+    const { applyNewVersion } = await loadWith({
       update: () => Promise.reject(new TypeError("Failed to fetch")),
       installing: null,
       waiting: null,
@@ -142,7 +178,7 @@ describe("applyNewVersion", () => {
   it("should reload when the new worker never takes over", async () => {
     vi.useFakeTimers();
     const worker = new FakeWorker("installed");
-    const applyNewVersion = await loadWith({
+    const { applyNewVersion } = await loadWith({
       update: () => Promise.resolve(),
       installing: null,
       waiting: worker,
@@ -165,7 +201,7 @@ async function loadWith(registration: IFakeRegistration) {
     serviceWorker: { register: () => Promise.resolve(registration) },
   });
 
-  return (await import("./serviceWorkerUpdater")).applyNewVersion;
+  return import("./serviceWorkerUpdater");
 }
 
 function flushPromises() {

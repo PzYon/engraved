@@ -26,6 +26,20 @@ const registration: Promise<ServiceWorkerRegistration | undefined> =
 const workerSwapTimeoutMs = 20_000;
 
 /**
+ * Starts downloading the deployed version in the background, so that
+ * applyNewVersion() has little left to wait for. The downloaded worker stays in
+ * waiting: the running page is not affected until the user updates.
+ */
+export async function downloadNewVersion(): Promise<void> {
+  try {
+    await (await registration)?.update();
+  } catch (error: unknown) {
+    // applyNewVersion() tries again.
+    console.warn("Could not download the new service worker.", error);
+  }
+}
+
+/**
  * Updates the app to the deployed version by reloading it, after giving the
  * newest service worker the chance to take over first.
  */

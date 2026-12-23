@@ -7,6 +7,7 @@ import { queryKeysFactory } from "./serverApi/reactQuery/queryKeysFactory";
 import { ActionFactory } from "./components/common/actions/ActionFactory";
 import { FadeInContainer } from "./components/common/FadeInContainer";
 import { isNewVersionAvailable } from "./isNewVersionAvailable";
+import { downloadNewVersion } from "./serviceWorkerUpdater";
 import { useApplyNewVersion } from "./useApplyNewVersion";
 
 export const VersionChecker: React.FC = () => {
@@ -30,8 +31,16 @@ const useIsNewVersionAvailableQuery = () => {
   const { data: isNewDataAvailable } = useQuery<boolean>({
     queryKey: queryKeysFactory.appVersion(),
 
-    queryFn: () =>
-      !envSettings.isDev && isNewVersionAvailable(buildInfo.version),
+    queryFn: async () => {
+      const isAvailable =
+        !envSettings.isDev && (await isNewVersionAvailable(buildInfo.version));
+
+      if (isAvailable) {
+        void downloadNewVersion();
+      }
+
+      return isAvailable;
+    },
 
     refetchOnWindowFocus: true,
   });
