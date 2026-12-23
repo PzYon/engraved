@@ -110,9 +110,37 @@ describe("consolidate", () => {
     assertGroupKey(secondGroupedEntry.groupKey, 2020, 6, 3);
   });
 
+  it("should group by week, from sunday to saturday", () => {
+    const entries: IGaugeEntry[] = [
+      { value: 1, dateTime: new Date(2026, 9, 3, 23, 59).toISOString() },
+      { value: 2, dateTime: new Date(2026, 9, 4).toISOString() },
+      { value: 3, dateTime: new Date(2026, 9, 10, 23, 59).toISOString() },
+      { value: 4, dateTime: new Date(2026, 9, 11).toISOString() },
+    ];
+
+    const grouped = consolidate(entries, GroupByTime.Week);
+
+    expect(grouped.map((g) => g.value)).toEqual([1, 5, 4]);
+    assertGroupKey(grouped[0].groupKey, 2026, 9, 27);
+    assertGroupKey(grouped[1].groupKey, 2026, 10, 4);
+    assertGroupKey(grouped[2].groupKey, 2026, 10, 11);
+  });
+
+  it("should group by week across year boundary", () => {
+    const entries: IGaugeEntry[] = [
+      { value: 20, dateTime: new Date(2025, 11, 31).toISOString() },
+      { value: 10, dateTime: new Date(2026, 0, 1).toISOString() },
+    ];
+
+    const grouped = consolidate(entries, GroupByTime.Week);
+
+    expect(grouped.length).toBe(1);
+    expect(grouped[0].value).toBe(30);
+    assertGroupKey(grouped[0].groupKey, 2025, 12, 28);
+  });
+
   // todo:
   // - add test for same days in different months (e.g. 1st july vs 1st aug)
-  // - add GroupBy.Week
 });
 
 function createDate(year: number, month: number, day: number): string {

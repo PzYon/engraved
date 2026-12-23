@@ -1,4 +1,4 @@
-import { addDays, addMonths, isBefore } from "date-fns";
+import { addDays, addMonths, addWeeks, isBefore } from "date-fns";
 import { ITransformedEntry } from "../transformation/ITransformedEntry";
 import { GroupByTime } from "../consolidation/GroupByTime";
 import { JournalType } from "../../../../serverApi/JournalType";
@@ -43,7 +43,12 @@ export function fillGaps(
 }
 
 function addPeriod(date: Date, groupByTime: GroupByTime): Date {
-  return groupByTime === GroupByTime.Day
-    ? addDays(date, 1)
-    : addMonths(date, 1);
+  switch (groupByTime) {
+    case GroupByTime.Week:
+      return addWeeks(date, 1);
+    case GroupByTime.Month:
+      return addMonths(date, 1);
+    default:
+      return addDays(date, 1);
+  }
 }

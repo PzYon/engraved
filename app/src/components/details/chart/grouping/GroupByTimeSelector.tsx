@@ -31,6 +31,9 @@ export const GroupByTimeSelector: React.FC<{
         }}
       >
         <MenuItem value={GroupByTime.Day}>{translations.groupBy_day}</MenuItem>
+        <MenuItem value={GroupByTime.Week}>
+          {translations.groupBy_week}
+        </MenuItem>
         <MenuItem value={GroupByTime.Month}>
           {translations.groupBy_month}
         </MenuItem>
