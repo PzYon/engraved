@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { envSettings } from "./env/envSettings";
 import { buildInfo } from "./env/buildInfo";
 import { ActionIconButton } from "./components/common/actions/ActionIconButton";
@@ -13,6 +13,12 @@ import { useApplyNewVersion } from "./useApplyNewVersion";
 export const VersionChecker: React.FC = () => {
   const isNewVersionAvailable = useIsNewVersionAvailableQuery();
   const { isApplying, apply } = useApplyNewVersion();
+
+  useEffect(() => {
+    if (isNewVersionAvailable) {
+      void downloadNewVersion();
+    }
+  }, [isNewVersionAvailable]);
 
   if (!isNewVersionAvailable) {
     return null;
@@ -31,16 +37,8 @@ const useIsNewVersionAvailableQuery = () => {
   const { data: isNewDataAvailable } = useQuery<boolean>({
     queryKey: queryKeysFactory.appVersion(),
 
-    queryFn: async () => {
-      const isAvailable =
-        !envSettings.isDev && (await isNewVersionAvailable(buildInfo.version));
-
-      if (isAvailable) {
-        void downloadNewVersion();
-      }
-
-      return isAvailable;
-    },
+    queryFn: () =>
+      !envSettings.isDev && isNewVersionAvailable(buildInfo.version),
 
     refetchOnWindowFocus: true,
   });
