@@ -110,20 +110,20 @@ describe("consolidate", () => {
     assertGroupKey(secondGroupedEntry.groupKey, 2020, 6, 3);
   });
 
-  it("should group by week, from sunday to saturday", () => {
+  it("should group by week, from monday to sunday", () => {
     const entries: IGaugeEntry[] = [
-      { value: 1, dateTime: new Date(2026, 9, 3, 23, 59).toISOString() },
-      { value: 2, dateTime: new Date(2026, 9, 4).toISOString() },
-      { value: 3, dateTime: new Date(2026, 9, 10, 23, 59).toISOString() },
-      { value: 4, dateTime: new Date(2026, 9, 11).toISOString() },
+      { value: 1, dateTime: new Date(2026, 9, 4, 23, 59).toISOString() },
+      { value: 2, dateTime: new Date(2026, 9, 5).toISOString() },
+      { value: 3, dateTime: new Date(2026, 9, 11, 23, 59).toISOString() },
+      { value: 4, dateTime: new Date(2026, 9, 12).toISOString() },
     ];
 
     const grouped = consolidate(entries, GroupByTime.Week);
 
     expect(grouped.map((g) => g.value)).toEqual([1, 5, 4]);
-    assertGroupKey(grouped[0].groupKey, 2026, 9, 27);
-    assertGroupKey(grouped[1].groupKey, 2026, 10, 4);
-    assertGroupKey(grouped[2].groupKey, 2026, 10, 11);
+    assertGroupKey(grouped[0].groupKey, 2026, 9, 28);
+    assertGroupKey(grouped[1].groupKey, 2026, 10, 5);
+    assertGroupKey(grouped[2].groupKey, 2026, 10, 12);
   });
 
   it("should group by week across year boundary", () => {
@@ -136,7 +136,7 @@ describe("consolidate", () => {
 
     expect(grouped.length).toBe(1);
     expect(grouped[0].value).toBe(30);
-    assertGroupKey(grouped[0].groupKey, 2025, 12, 28);
+    assertGroupKey(grouped[0].groupKey, 2025, 12, 29);
   });
 
   // todo:

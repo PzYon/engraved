@@ -73,7 +73,7 @@ describe("createNextDateConditions", () => {
       value: DateRange.Week,
     };
 
-    const sundayToSaturday = createDateConditions(
+    const mondayToSunday = createDateConditions(
       weekConfig,
       new Date(2026, 9, 6),
     );
@@ -82,12 +82,12 @@ describe("createNextDateConditions", () => {
       const result = createNextDateConditions(
         "next",
         weekConfig,
-        sundayToSaturday,
+        mondayToSunday,
       );
 
       expect(result).toEqual({
-        from: new Date(2026, 9, 11),
-        to: new Date(2026, 9, 17),
+        from: new Date(2026, 9, 12),
+        to: new Date(2026, 9, 18),
       });
     });
 
@@ -95,12 +95,12 @@ describe("createNextDateConditions", () => {
       const result = createNextDateConditions(
         "previous",
         weekConfig,
-        sundayToSaturday,
+        mondayToSunday,
       );
 
       expect(result).toEqual({
-        from: new Date(2026, 8, 27),
-        to: new Date(2026, 9, 3),
+        from: new Date(2026, 8, 28),
+        to: new Date(2026, 9, 4),
       });
     });
   });
@@ -247,15 +247,19 @@ describe("createDateConditions", () => {
     );
   });
 
-  it("should cover the week from sunday to saturday", () => {
+  it.each([
+    ["monday", new Date(2026, 9, 5)],
+    ["tuesday", date],
+    ["sunday", new Date(2026, 9, 11, 23, 59)],
+  ])("should cover the week from monday to sunday on a %s", (_, day) => {
     const result = createDateConditions(
       { dateType: "range", value: DateRange.Week },
-      date,
+      day,
     );
 
     expect(result).toEqual({
-      from: new Date(2026, 9, 4),
-      to: new Date(2026, 9, 10),
+      from: new Date(2026, 9, 5),
+      to: new Date(2026, 9, 11),
     });
   });
 

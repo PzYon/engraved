@@ -4,11 +4,11 @@ import {
   addMonths,
   differenceInCalendarDays,
   lastDayOfMonth,
-  lastDayOfWeek,
+  lastDayOfISOWeek,
   lastDayOfYear,
   startOfDay,
   startOfMonth,
-  startOfWeek,
+  startOfISOWeek,
   startOfYear,
   subDays,
 } from "date-fns";
@@ -38,8 +38,8 @@ export const createDateConditions = (
   switch (dateFilterConfig.value as DateRange) {
     case DateRange.Week:
       return {
-        from: startOfWeek(date),
-        to: lastDayOfWeek(date),
+        from: startOfISOWeek(date),
+        to: lastDayOfISOWeek(date),
       };
 
     case DateRange.Month:
@@ -105,7 +105,7 @@ export function createNextDateConditions(
 
     case DateRange.Week:
     case DateRange.Custom: {
-      // "to" is an inclusive day, so a range from Sunday to Saturday spans
+      // "to" is an inclusive day, so a range from Monday to Sunday spans
       // seven days although the two dates are only six days apart.
       const numberOfDays =
         differenceInCalendarDays(

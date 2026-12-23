@@ -1,7 +1,7 @@
 import { lighten } from "@mui/material";
 import {
   differenceInCalendarMonths,
-  differenceInCalendarWeeks,
+  differenceInCalendarISOWeeks,
   differenceInDays,
   format,
   startOfDay,
@@ -86,7 +86,7 @@ export function getNumberOfWeeks(
 ) {
   const { earliest, latest } = getDateRange(allDates, overrides);
 
-  return differenceInCalendarWeeks(latest, earliest) + 1;
+  return differenceInCalendarISOWeeks(latest, earliest) + 1;
 }
 
 export function getNumberOfMonths(

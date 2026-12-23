@@ -18,7 +18,7 @@ import { calculateAverage } from "./calculateAverage";
 import { JournalTypeFactory } from "../../../journalTypes/JournalTypeFactory";
 import { ITransformedEntry } from "./transformation/ITransformedEntry";
 import { JournalType } from "../../../serverApi/JournalType";
-import { format, lastDayOfWeek, startOfDay } from "date-fns";
+import { format, lastDayOfISOWeek, startOfDay } from "date-fns";
 import { IJournalType } from "../../../journalTypes/IJournalType";
 import { IChartUiProps } from "./IChartProps";
 import { getUiSettings } from "../../../util/journalUtils";
@@ -163,7 +163,7 @@ function getTooltipTitle(date: Date, groupByTime: GroupByTime): string {
     case GroupByTime.Day:
       return format(date, "EEE dd.LL.yy");
     case GroupByTime.Week:
-      return `${format(date, "dd.LL.yy")} - ${format(lastDayOfWeek(date), "dd.LL.yy")}`;
+      return `${format(date, "dd.LL.yy")} - ${format(lastDayOfISOWeek(date), "dd.LL.yy")}`;
     case GroupByTime.Month:
       return format(date, "MMMM yy");
     default:
@@ -307,6 +307,7 @@ function createBarChart(
 
 function getTimeOptions(groupByTime: GroupByTime): {
   unit?: TimeUnit;
+  isoWeekday?: boolean;
   minUnit?: TimeUnit;
   displayFormats?: { week: string };
 } {
@@ -318,7 +319,11 @@ function getTimeOptions(groupByTime: GroupByTime): {
     case GroupByTime.Week:
       // chart.js never picks weeks on its own: with "week" as minUnit
       // it would go straight to months.
-      return { unit: "week", displayFormats: { week: "dd.LL.yy" } };
+      return {
+        unit: "week",
+        isoWeekday: true,
+        displayFormats: { week: "dd.LL.yy" },
+      };
     case GroupByTime.Month:
       return { minUnit: "month" };
   }

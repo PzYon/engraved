@@ -47,11 +47,11 @@ describe("calculateAverage", () => {
 
   it("should be per week when grouped by week", () => {
     const values = [
-      createValue(new Date(2026, 8, 13), 30),
-      createValue(new Date(2026, 9, 4), 10),
+      createValue(new Date(2026, 8, 14), 30),
+      createValue(new Date(2026, 9, 5), 10),
     ];
 
-    // 13.09., 20.09., 27.09. and 04.10. are 4 weeks, of which two are without entries
+    // 14.09., 21.09., 28.09. and 05.10. are 4 weeks, of which two are without entries
     expect(calculateAverage(values, "sum", GroupByTime.Week)).toBe(10);
   });
 
