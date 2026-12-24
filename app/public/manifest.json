@@ -33,20 +33,68 @@
   ],
   "shortcuts": [
     {
-      "name": "Go to",
-      "url": "/go-to"
+      "name": "Quick add",
+      "url": "/quick-add",
+      "icons": [
+        {
+          "src": "icons/shortcut-quick-add-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "icons/shortcut-quick-add-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Quick add",
-      "url": "/quick-add"
+      "name": "Go to",
+      "url": "/go-to",
+      "icons": [
+        {
+          "src": "icons/shortcut-go-to-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "icons/shortcut-go-to-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Scratchpad",
-      "url": "/scratchpad"
+      "url": "/scratchpad",
+      "icons": [
+        {
+          "src": "icons/shortcut-scratchpad-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "icons/shortcut-scratchpad-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Scheduled",
-      "url": "/scheduled"
+      "url": "/scheduled",
+      "icons": [
+        {
+          "src": "icons/shortcut-scheduled-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "icons/shortcut-scheduled-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "share_target": {
