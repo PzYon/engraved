@@ -1,4 +1,5 @@
 {
+  "entry": ["app/public/pushServiceWorker.js"],
   "ignoreDependencies": ["@emotion/styled"],
   "rules": {
     "complexity-crap": "warn",

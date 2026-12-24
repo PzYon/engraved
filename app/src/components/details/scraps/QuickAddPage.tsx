@@ -14,12 +14,19 @@ import { FilterMode } from "../../layout/pages/PageContext";
 import { Page } from "../../layout/pages/Page";
 import PlaylistAddOutlined from "@mui/icons-material/PlaylistAddOutlined";
 import { PageSection } from "../../layout/pages/PageSection";
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 
 export const QuickAddPage: React.FC = () => {
   const { user } = useAppContext();
 
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   const [journalId, setJournalId] = useState<string | undefined>(undefined);
 
@@ -28,16 +35,17 @@ export const QuickAddPage: React.FC = () => {
   });
   const searchParams = new URLSearchParams(searchString);
 
+  // named as in the share_target of public/manifest.json
   const title = searchParams.get("title");
-  const notes = searchParams.get("text");
-  const link = searchParams.get("link");
+  const text = searchParams.get("text");
+  const url = searchParams.get("url");
 
   const scrap = ScrapsJournalType.createBlank(
     true,
     journalId ?? "",
     ScrapType.Markdown,
     title ?? undefined,
-    [notes, link].filter((i) => !!i).join("\n"),
+    getNotes(text, url),
   );
 
   return (
@@ -83,13 +91,30 @@ export const QuickAddPage: React.FC = () => {
             isQuickAdd={true}
             hasFocus={true}
             changeTypeWithoutConfirmation={true}
-            onCancelEditing={() => window.history.back()}
+            onCancelEditing={cancel}
           />
         </ScrapContainer>
       </PageSection>
     </Page>
   );
+
+  function cancel() {
+    if (canGoBack) {
+      router.history.back();
+      return;
+    }
+
+    // Opened by sharing or from a shortcut, so there is nothing to go back to.
+    navigate({ to: "/", replace: true });
+  }
 };
+
+// Many Android apps share a link as text, some as text and as URL.
+function getNotes(text: string | null, url: string | null): string {
+  return [text, url && text?.includes(url) ? null : url]
+    .filter((i) => !!i)
+    .join("\n");
+}
 
 const ScrapContainer = styled("div")`
   padding-top: ${(p) => p.theme.spacing(2)};

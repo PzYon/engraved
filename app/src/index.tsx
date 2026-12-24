@@ -7,6 +7,7 @@ import { Bootstrapper } from "./Bootstrapper";
 import { createRoot } from "react-dom/client";
 import { ThemeAndStylesProvider } from "./theming/ThemeAndStylesProvider";
 import { ServerApi } from "./serverApi/ServerApi";
+import { runWhenIdle } from "./util/runWhenIdle";
 // side-effect import: registers the service worker at startup
 import "./serviceWorkerUpdater";
 
@@ -33,18 +34,11 @@ function wakeUpApi() {
 // Telemetry is not needed to show anything, so loading and starting it must
 // not compete with getting the app on screen.
 function setUpAppInsightsWhenIdle() {
-  const setUp = () => {
+  runWhenIdle(() => {
     import("./util/appInsights").then((appInsights) => {
       appInsights.setUpAppInsights();
     });
-  };
-
-  if (window.requestIdleCallback) {
-    window.requestIdleCallback(setUp, { timeout: 10_000 });
-  } else {
-    // Safari does not know requestIdleCallback.
-    window.setTimeout(setUp, 3_000);
-  }
+  });
 }
 
 function getInitialJsx() {

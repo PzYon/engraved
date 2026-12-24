@@ -40,6 +40,8 @@ import { DueSchedulesBubble } from "./components/overview/scheduled/DueSchedules
 import { LazyLoadSuspender } from "./components/common/LazyLoadSuspender";
 import { validateAppSearch } from "./components/common/actions/searchParamHooks";
 import { AdminPage } from "./components/admin/AdminPage";
+import { resumePushNotifications } from "./util/pushNotifications";
+import { runWhenIdle } from "./util/runWhenIdle";
 import { ScratchpadPage } from "./components/scratchpad/ScratchpadPage";
 
 // Defined before RootLayout so the component reference is available
@@ -227,6 +229,12 @@ export const App: React.FC<{ user: IUser }> = ({ user }) => {
   useEffect(() => {
     import("./components/details/scraps/markdown/LazyMarkdown");
   }, []);
+
+  const { globalUniqueId } = user;
+
+  useEffect(() => {
+    runWhenIdle(() => resumePushNotifications(globalUniqueId));
+  }, [globalUniqueId]);
 
   return (
     <AppContextProvider user={user}>

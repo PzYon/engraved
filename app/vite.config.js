@@ -57,15 +57,16 @@ export default ({ mode }) => {
           // this worker (see src/util/oneSignal.ts) and the standalone
           // public/OneSignalSDKWorker.js has been removed. Two workers can't
           // both control scope "/" (the last to register wins), hence the merge.
-          importScripts: [
-            "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js",
-          ],
+          // The SDK is imported by way of our own file, which survives the CDN
+          // being unreachable.
+          importScripts: ["/pushServiceWorker.js"],
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,ttf}"],
           // The un-hashed envSettings chunk must never be served cache-first or
           // it would outlive the deployment it belongs to, so we exclude it
           // from the precache and fetch it network-first below (falling back to
-          // cache only when offline).
-          globIgnores: ["**/envSettings.js"],
+          // cache only when offline). The push script is part of the worker,
+          // the browser stores it along with it.
+          globIgnores: ["**/envSettings.js", "pushServiceWorker.js"],
           // index.html is precached for offline use only. Both options below
           // would answer navigations from that precache, which pins the app to
           // the version the worker was installed with: a reload could then
