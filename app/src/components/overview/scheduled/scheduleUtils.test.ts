@@ -165,6 +165,13 @@ describe("getDueSchedules", () => {
     expect(result.mostCritical).toEqual({ color: "green", count: 1 });
   });
 
+  it("counts what is overdue and due today, but not what is due soon", () => {
+    expect(
+      getDueSchedules([tomorrow, laterToday, overdue], userId, now).dueCount,
+    ).toBe(2);
+    expect(getDueSchedules([tomorrow], userId, now).dueCount).toBe(0);
+  });
+
   it("ignores items without a color, other users' schedules and unscheduled items", () => {
     const result = getDueSchedules(
       [
@@ -176,6 +183,6 @@ describe("getDueSchedules", () => {
       now,
     );
 
-    expect(result).toEqual({ items: [], mostCritical: undefined });
+    expect(result).toEqual({ items: [], mostCritical: undefined, dueCount: 0 });
   });
 });

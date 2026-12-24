@@ -10,6 +10,7 @@ const reevaluateIntervalMs = 60 * 1000;
 
 export interface IDueSchedulesWithJournals extends IDueSchedules {
   journals: IJournal[];
+  isLoaded: boolean;
 }
 
 export const useDueSchedules = (): IDueSchedulesWithJournals => {
@@ -33,6 +34,7 @@ export const useDueSchedules = (): IDueSchedulesWithJournals => {
     () => ({
       ...getDueSchedules(data?.entities ?? [], user.id ?? "", now),
       journals: data?.journals ?? [],
+      isLoaded: !!data,
     }),
     [data, user.id, now],
   );

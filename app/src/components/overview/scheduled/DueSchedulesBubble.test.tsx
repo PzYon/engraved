@@ -27,7 +27,13 @@ const dueSchedules = vi.hoisted((): IDueSchedulesWithJournals => ({
   items: [],
   mostCritical: undefined,
   journals: [],
+  dueCount: 0,
+  isLoaded: true,
 }));
+
+const setAppBadge = vi.hoisted(() => vi.fn());
+
+vi.mock("../../../pwa/appBadge", () => ({ setAppBadge }));
 
 vi.mock("./useDueSchedules", () => ({
   useDueSchedules: () => dueSchedules,
@@ -73,6 +79,19 @@ describe("DueSchedulesBubble", () => {
     dueSchedules.mostCritical = undefined;
     dueSchedules.journals = [];
     canHover.value = true;
+    setAppBadge.mockClear();
+  });
+
+  it("puts the due count on the app icon, once it is known", () => {
+    dueSchedules.dueCount = 0;
+    dueSchedules.isLoaded = false;
+    const { rerender } = render(<DueSchedulesBubble />);
+    expect(setAppBadge).not.toHaveBeenCalled();
+
+    dueSchedules.dueCount = 2;
+    dueSchedules.isLoaded = true;
+    rerender(<DueSchedulesBubble />);
+    expect(setAppBadge).toHaveBeenCalledExactlyOnceWith(2);
   });
 
   it("renders nothing when nothing is due", () => {
