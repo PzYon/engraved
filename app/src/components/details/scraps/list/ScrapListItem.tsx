@@ -40,20 +40,17 @@ export const ScrapListItem: React.FC<{
             return;
           }
 
-          const el = ref.current;
-          setTimeout(() => {
-            if (typeof cursorPosition === "string") {
-              if (cursorPosition === "beginning") {
-                el.setSelectionRange(0, 0);
-              } else {
-                el.setSelectionRange(el.value.length, el.value.length);
-              }
-            }
+          // Right away and not in a timeout: a key pressed before that ran would
+          // act on wherever the browser has put the cursor on focus.
+          const { length } = ref.current.value;
+          const position =
+            cursorPosition === "beginning"
+              ? 0
+              : cursorPosition === "end"
+                ? length
+                : cursorPosition;
 
-            if (typeof cursorPosition === "number" && cursorPosition >= 0) {
-              el.setSelectionRange(cursorPosition, cursorPosition);
-            }
-          });
+          ref.current.setSelectionRange(position, position);
         },
       ),
     [listItemsCollection, index],
@@ -81,6 +78,8 @@ export const ScrapListItem: React.FC<{
   function keyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     switch (e.key) {
       case "ArrowUp": {
+        // the browser would move the cursor in the newly focused item
+        e.preventDefault();
         if (e.altKey && e.ctrlKey) {
           listItemsCollection.moveItemUp(index);
         } else {
@@ -89,6 +88,8 @@ export const ScrapListItem: React.FC<{
         break;
       }
       case "ArrowDown": {
+        // the browser would move the cursor in the newly focused item
+        e.preventDefault();
         if (e.altKey && e.ctrlKey) {
           listItemsCollection.moveItemDown(index);
         } else {
