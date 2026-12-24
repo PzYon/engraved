@@ -39,10 +39,33 @@
     <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
 
     <title>engraved.</title>
+
+    <!-- What is on screen until the app has rendered: the background and the bar
+         of the header, so that the start is neither blank nor does it flash.
+         The colors are those of src/theming/engravedTheme.ts, the bar is that of
+         AppHeader.tsx (see startupPlaceholder.test.ts). -->
+    <style>
+      html {
+        background: #d4e3eb;
+      }
+
+      body {
+        margin: 0;
+        overflow-y: scroll;
+      }
+
+      #startup-header {
+        height: 64px;
+        background: linear-gradient(50deg, #444444 0%, #2a7b9b 80%);
+      }
+    </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!-- React replaces this with the app -->
+      <div id="startup-header"></div>
+    </div>
   </body>
   <script type="module" src="/src/index.tsx"></script>
 </html>
