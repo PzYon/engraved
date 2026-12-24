@@ -65,8 +65,13 @@ export default ({ mode }) => {
           // it would outlive the deployment it belongs to, so we exclude it
           // from the precache and fetch it network-first below (falling back to
           // cache only when offline). The push script is part of the worker,
-          // the browser stores it along with it.
-          globIgnores: ["**/envSettings.js", "pushServiceWorker.js"],
+          // the browser stores it along with it. The shortcut icons are only
+          // used by the operating system, never by the app itself.
+          globIgnores: [
+            "**/envSettings.js",
+            "pushServiceWorker.js",
+            "icons/shortcut-*.png",
+          ],
           // index.html is precached for offline use only. Both options below
           // would answer navigations from that precache, which pins the app to
           // the version the worker was installed with: a reload could then
