@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { styled, Typography } from "@mui/material";
 import { useDueSchedules } from "./useDueSchedules";
 import {
@@ -12,6 +12,7 @@ import { Properties } from "../../common/Properties";
 import { useAppContext } from "../../../AppContext";
 import { getScheduleProperty } from "./scheduleUtils";
 import { BubblePreview } from "../../common/BubblePreview";
+import { setAppBadge } from "../../../pwa/appBadge";
 
 const maxPreviewItems = 10;
 
@@ -22,7 +23,15 @@ const labels: Record<HighlightColor, string> = {
 };
 
 export const DueSchedulesBubble: React.FC = () => {
-  const { items, mostCritical, journals } = useDueSchedules();
+  const { items, mostCritical, journals, dueCount, isLoaded } =
+    useDueSchedules();
+
+  useEffect(() => {
+    // Until it is known what is due, the badge of last time is the best guess.
+    if (isLoaded) {
+      setAppBadge(dueCount);
+    }
+  }, [dueCount, isLoaded]);
 
   if (!mostCritical) {
     return null;

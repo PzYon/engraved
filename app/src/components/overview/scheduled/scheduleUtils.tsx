@@ -61,6 +61,8 @@ export interface IDueSchedules {
   // All items with a highlight color, earliest first.
   items: ISearchResultEntity[];
   mostCritical?: { color: HighlightColor; count: number };
+  // Overdue and due today, without the ones that are only due soon.
+  dueCount: number;
 }
 
 export function getDueSchedules(
@@ -89,6 +91,7 @@ export function getDueSchedules(
       color,
       count: items.filter((r) => colorOf(r) === color).length,
     },
+    dueCount: items.filter((r) => colorOf(r) !== "green").length,
   };
 }
 
