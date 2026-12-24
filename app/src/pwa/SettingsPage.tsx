@@ -2,7 +2,7 @@ import { Page } from "../components/layout/pages/Page";
 import { PageSection } from "../components/layout/pages/PageSection";
 import { Alert, AlertTitle, Button, Stack } from "@mui/material";
 import { ServerApi } from "../serverApi/ServerApi";
-import { optInPushNotifications, setUpOneSignal } from "../util/oneSignal";
+import { PushNotificationsToggle } from "./PushNotificationsToggle";
 import { useAppContext } from "../AppContext";
 import React from "react";
 import { ManageUserTags } from "../components/overview/tags/ManageUserTags";
@@ -11,7 +11,7 @@ import { ExportYourData } from "./ExportYourData";
 import { signOut } from "../serverApi/authentication/signOut";
 
 export const SettingsPage: React.FC = () => {
-  const { user, setAppAlert } = useAppContext();
+  const { setAppAlert } = useAppContext();
 
   return (
     <Page title="Settings" documentTitle="Settings" actions={[]}>
@@ -24,27 +24,7 @@ export const SettingsPage: React.FC = () => {
       </PageSection>
 
       <PageSection title="PWA Notifications">
-        <p>
-          <Button
-            variant="outlined"
-            onClick={() => {
-              setUpOneSignal(user.globalUniqueId ?? "");
-            }}
-          >
-            Setup OneSignal
-          </Button>
-        </p>
-
-        <p>
-          <Button
-            variant="outlined"
-            onClick={() => {
-              optInPushNotifications();
-            }}
-          >
-            Enable push notifications
-          </Button>
-        </p>
+        <PushNotificationsToggle />
 
         <p>
           <Button
