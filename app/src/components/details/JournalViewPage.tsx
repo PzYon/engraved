@@ -90,7 +90,7 @@ export const JournalViewPage: React.FC = () => {
     >
       {showNotes ? (
         <PageSection>
-          <JournalNotes journal={journal} />
+          <JournalNotes journal={journal} close={() => setShowNotes(false)} />
         </PageSection>
       ) : null}
 
