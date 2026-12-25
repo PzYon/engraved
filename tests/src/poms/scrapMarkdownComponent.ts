@@ -62,6 +62,10 @@ export class ScrapMarkdownComponent {
     await expect(this.getEditor()).toHaveText(text);
   }
 
+  async expectEditorToHaveFocus() {
+    await expect(this.getEditor()).toBeFocused();
+  }
+
   async expectTitleEditorContent(text: string) {
     await expect(this.getTitleEditor()).toHaveText(text);
   }
