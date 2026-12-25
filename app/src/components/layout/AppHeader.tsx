@@ -17,7 +17,7 @@ import { OfflineIndicator } from "../../OfflineIndicator";
 import { SessionExpiredIndicator } from "../../serverApi/authentication/SessionExpiredIndicator";
 import { Titles } from "./Titles";
 import { ActionFactory } from "../common/actions/ActionFactory";
-import { IAction } from "../common/actions/IAction";
+import { ActionOrSeparator } from "../common/actions/actionSeparator";
 import { ActionLink } from "../common/actions/ActionLink";
 import { PageTabs } from "./tabs/PageTabs";
 import { useDisplayModeContext } from "../overview/overviewList/DisplayModeContext";
@@ -143,8 +143,8 @@ function getPageActions(
   filterMode: FilterMode,
   showFilters: boolean,
   setShowFilters: (showFilters: boolean) => void,
-  pageActionsFromContext: IAction[],
-): IAction[] {
+  pageActionsFromContext: ActionOrSeparator[],
+): ActionOrSeparator[] {
   return filterMode
     ? [
         ActionFactory.toggleFilters(showFilters, setShowFilters, true),

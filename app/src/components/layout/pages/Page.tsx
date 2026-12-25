@@ -1,12 +1,12 @@
 import React, { memo, useEffect, useRef } from "react";
 import { FilterMode, usePageContext } from "./PageContext";
 import { FadeInContainer } from "../../common/FadeInContainer";
-import { IAction } from "../../common/actions/IAction";
+import { ActionOrSeparator } from "../../common/actions/actionSeparator";
 import { IPageTab } from "../tabs/IPageTab";
 
 export const Page: React.FC<{
   children: React.ReactNode;
-  actions?: IAction[];
+  actions?: ActionOrSeparator[];
   hideActions?: boolean;
   title?: React.ReactNode;
   subTitle?: React.ReactNode;

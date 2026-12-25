@@ -1,6 +1,6 @@
 import React, { createContext, useContext } from "react";
 import { JournalType } from "../../../serverApi/JournalType";
-import { IAction } from "../../common/actions/IAction";
+import { ActionOrSeparator } from "../../common/actions/actionSeparator";
 import { IPageTab } from "../tabs/IPageTab";
 
 export enum FilterMode {
@@ -17,8 +17,8 @@ interface IPageContext {
   setTitle: (title: React.ReactNode) => void;
   subTitle: React.ReactNode;
   setSubTitle: (subTitle: React.ReactNode) => void;
-  pageActions: IAction[];
-  setPageActions: (actions: IAction[]) => void;
+  pageActions: ActionOrSeparator[];
+  setPageActions: (actions: ActionOrSeparator[]) => void;
   pageActionRoutes: React.ReactElement | null;
   setPageActionRoutes: (el: React.ReactElement | null) => void;
   hideActions: boolean;
