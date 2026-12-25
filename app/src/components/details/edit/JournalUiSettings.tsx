@@ -181,13 +181,13 @@ export const JournalUiSettings: React.FC<{
           <TextField
             label="Scales Y-min"
             type="number"
-            value={uiSettings.fixedScales?.min}
+            value={uiSettings.fixedScales?.min ?? ""}
             onChange={(x) => {
               onChange({
                 ...uiSettings,
                 fixedScales: {
                   ...uiSettings.fixedScales,
-                  min: Number(x.target.value),
+                  min: parseOptionalNumber(x.target.value),
                 },
               });
             }}
@@ -195,13 +195,13 @@ export const JournalUiSettings: React.FC<{
           <TextField
             label="Scales Y-max"
             type="number"
-            value={uiSettings.fixedScales?.max}
+            value={uiSettings.fixedScales?.max ?? ""}
             onChange={(x) => {
               onChange({
                 ...uiSettings,
                 fixedScales: {
                   ...uiSettings.fixedScales,
-                  max: Number(x.target.value),
+                  max: parseOptionalNumber(x.target.value),
                 },
               });
             }}
@@ -262,3 +262,7 @@ export const JournalUiSettings: React.FC<{
 };
 
 const Host = styled("div")``;
+
+function parseOptionalNumber(value: string): number | undefined {
+  return value === "" ? undefined : Number(value);
+}
