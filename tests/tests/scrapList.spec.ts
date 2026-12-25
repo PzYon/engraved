@@ -162,6 +162,9 @@ test("leaves the focus where the user moved it when an auto-save comes back", as
   const note = new ScrapMarkdownComponent(page);
   await note.dblClickToEdit();
 
+  // the response can be faster than the editor, and what is typed before the
+  // editor has the focus is lost.
+  await note.expectEditorToHaveFocus();
   await autoSaved;
 
   // typed without clicking into the note again, so that this goes wherever the
