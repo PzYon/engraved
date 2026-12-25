@@ -94,15 +94,38 @@ export default ({ mode }) => {
                     // ("force-cache") with the index.html of an older
                     // deployment, whose chunks may be gone by now.
                     // redirect: "manual" is what a navigation uses anyway.
-                    requestWillFetch: async ({ request }) =>
-                      new Request(request.url, {
+                    //
+                    // Give up after three seconds: on a slow connection the
+                    // screen would otherwise stay blank until the server has
+                    // answered, although all it takes to start is cached.
+                    // The timeout is done by hand, as workbox-build accepts
+                    // networkTimeoutSeconds for NetworkFirst only. That one
+                    // keeps waiting for the network when its own cache is
+                    // empty instead of using the precache.
+                    requestWillFetch: async ({ request, state }) => {
+                      const controller = new AbortController();
+                      state.timeout = setTimeout(
+                        () => controller.abort(),
+                        3_000,
+                      );
+
+                      return new Request(request.url, {
                         cache: "no-cache",
                         redirect: "manual",
-                      }),
+                        signal: controller.signal,
+                      });
+                    },
+                    // The server has answered: aborting from here on would cut
+                    // off the page while it is loading.
+                    fetchDidSucceed: async ({ response, state }) => {
+                      clearTimeout(state.timeout);
+                      return response;
+                    },
                   },
                 ],
-                // Offline: start the app from the precache, where index.html
-                // and the chunks it refers to are of the same version.
+                // Offline or too slow: start the app from the precache, where
+                // index.html and the chunks it refers to are of the same
+                // version.
                 precacheFallback: { fallbackURL: "/index.html" },
               },
             },
@@ -112,6 +135,7 @@ export default ({ mode }) => {
               handler: "NetworkFirst",
               options: {
                 cacheName: "engraved-env-settings",
+                networkTimeoutSeconds: 3,
                 expiration: { maxEntries: 2 },
               },
             },
