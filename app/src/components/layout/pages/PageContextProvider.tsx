@@ -1,4 +1,4 @@
-import { IAction } from "../../common/actions/IAction";
+import { ActionOrSeparator } from "../../common/actions/actionSeparator";
 import { IPageTab } from "../tabs/IPageTab";
 import { FilterMode, PageContext } from "./PageContext";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -20,7 +20,7 @@ export const PageContextProvider: React.FC<{
   const [subTitle, setSubTitle] = useState<React.ReactNode>(undefined);
   const [documentTitle, setDocumentTitle] = useState<string>("");
   const [hideActions, setHideActions] = useState(false);
-  const [pageActions, setPageActions] = useState<IAction[]>([]);
+  const [pageActions, setPageActions] = useState<ActionOrSeparator[]>([]);
   const [pageActionRoutes, setPageActionRoutes] =
     useState<React.ReactElement | null>(null);
   const [showFilters, setShowFilters] = useState(false);

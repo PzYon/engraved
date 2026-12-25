@@ -2,13 +2,14 @@ import React, { Suspense } from "react";
 import { ActionIconButton } from "./ActionIconButton";
 import { css, styled, useTheme } from "@mui/material";
 import { IAction } from "./IAction";
+import { ActionOrSeparator, actionSeparator } from "./actionSeparator";
 import { AppSearch, useSearchSelection } from "./searchParamHooks";
 import { Triangle } from "../Triangle";
 import { StickTo } from "../StickTo";
 import { Position } from "./Position";
 
 export const ActionIconButtonGroup: React.FC<{
-  actions: IAction[];
+  actions: ActionOrSeparator[];
   testId?: string;
   backgroundColor?: string;
   alignToPosition?: Position;
@@ -27,7 +28,9 @@ export const ActionIconButtonGroup: React.FC<{
   // whenever any action is opened or closed otherwise.
   const activeActionKey = useSearchSelection(
     (search) =>
-      actions?.find((action) => action && isActionActive(action, search))?.key,
+      actions
+        ?.filter((action) => action !== actionSeparator)
+        .find((action) => isActionActive(action, search))?.key,
   );
 
   if (!actions?.length) {
@@ -57,22 +60,26 @@ export const ActionIconButtonGroup: React.FC<{
               sx={{ backgroundColor: finalBackgroundColor }}
               isStuck={isStuck}
             >
-              {actions
-                .filter((a) => a !== undefined)
-                .map((action) => {
-                  if (!action) {
-                    return <SeparatorElement key={"separator"} />;
-                  }
-
-                  const isActive = action.key === activeActionKey;
-
+              {actions.map((action, index) => {
+                if (action === actionSeparator) {
                   return (
-                    <span key={action.key} style={{ position: "relative" }}>
-                      <ActionIconButton action={action} isActive={isActive} />
-                      {isActive ? <Triangle /> : null}
-                    </span>
+                    <SeparatorElement
+                      key={`separator-${index}`}
+                      role="separator"
+                      aria-orientation="vertical"
+                    />
                   );
-                })}
+                }
+
+                const isActive = action.key === activeActionKey;
+
+                return (
+                  <span key={action.key} style={{ position: "relative" }}>
+                    <ActionIconButton action={action} isActive={isActive} />
+                    {isActive ? <Triangle /> : null}
+                  </span>
+                );
+              })}
             </ButtonContainer>
             <RadiusSpacer
               backgroundColor={finalBackgroundColor}

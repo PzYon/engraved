@@ -5,6 +5,7 @@ import { Page } from "../../layout/pages/Page";
 import { IScrapEntry } from "../../../serverApi/IScrapEntry";
 import { ScrapToc } from "./ScrapToc";
 import { ListOfScraps } from "./ListOfScraps";
+import { actionSeparator } from "../../common/actions/actionSeparator";
 import { ActionFactory } from "../../common/actions/ActionFactory";
 import { JournalSubRoutes } from "../../overview/journals/JournalSubRoutes";
 import { useJournalViewState } from "./useJournalViewState";
@@ -25,6 +26,7 @@ export const ScrapsViewPage: React.FC = () => {
       documentTitle={journal.name ?? ""}
       actions={[
         ActionFactory.getToc(() => setShowToc(!showToc), !showToc),
+        actionSeparator,
         ...getCommonJournalActions(journal, !activeItemId, user),
       ]}
       pageActionRoutes={<JournalSubRoutes journal={journal} />}

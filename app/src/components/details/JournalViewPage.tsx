@@ -12,7 +12,10 @@ import { JournalPageTitle } from "./JournalPageTitle";
 import { createDateConditions } from "./filters/createDateConditions";
 import { useIsOffline } from "../common/useIsOffline";
 import { ActionFactory } from "../common/actions/ActionFactory";
-import { IAction } from "../common/actions/IAction";
+import {
+  ActionOrSeparator,
+  actionSeparator,
+} from "../common/actions/actionSeparator";
 import { DeviceWidth, useDeviceWidth } from "../common/useDeviceWidth";
 import { JournalViewChart } from "./JournalViewChart";
 import { useAppContext } from "../../AppContext";
@@ -141,7 +144,7 @@ export const JournalViewPage: React.FC = () => {
     </Page>
   );
 
-  function getTitleActions() {
+  function getTitleActions(): ActionOrSeparator[] {
     return [
       ActionFactory.toggleAgendaView(showAgenda, setShowAgenda),
       deviceWidth !== DeviceWidth.Small
@@ -157,7 +160,8 @@ export const JournalViewPage: React.FC = () => {
       Object.keys(journal.thresholds ?? {}).length
         ? ActionFactory.toggleThresholds(showThresholds, setShowThresholds)
         : undefined,
+      actionSeparator,
       ...getCommonJournalActions(journal, true, user, isTimerRunning),
-    ].filter((a): a is IAction => a != null);
+    ].filter((a) => a !== undefined);
   }
 };
