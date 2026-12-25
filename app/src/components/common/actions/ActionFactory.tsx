@@ -19,6 +19,7 @@ import MessageOutlined from "@mui/icons-material/MessageOutlined";
 import PanToolOutlined from "@mui/icons-material/PanToolOutlined";
 import PlaylistAdd from "@mui/icons-material/PlaylistAdd";
 import PlaylistAddOutlined from "@mui/icons-material/PlaylistAddOutlined";
+import PlayArrowOutlined from "@mui/icons-material/PlayArrowOutlined";
 import Redo from "@mui/icons-material/Redo";
 import RefreshOutlined from "@mui/icons-material/RefreshOutlined";
 import SaveOutlined from "@mui/icons-material/SaveOutlined";
@@ -26,8 +27,11 @@ import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import ShareOutlined from "@mui/icons-material/ShareOutlined";
 import Shortcut from "@mui/icons-material/Shortcut";
 import ShowChartOutlined from "@mui/icons-material/ShowChartOutlined";
+import StopOutlined from "@mui/icons-material/StopOutlined";
 import SwitchAccessShortcutOutlined from "@mui/icons-material/SwitchAccessShortcutOutlined";
+import TimerOutlined from "@mui/icons-material/TimerOutlined";
 import Toc from "@mui/icons-material/Toc";
+import { JournalType } from "../../../serverApi/JournalType";
 import { IJournal } from "../../../serverApi/IJournal";
 import { IDialogProps } from "../../layout/dialogs/DialogContext";
 import { IScrapEntry } from "../../../serverApi/IScrapEntry";
@@ -43,6 +47,27 @@ import {
 import AirplanemodeActive from "@mui/icons-material/AirplanemodeActive";
 import { IAppAlert } from "../../errorHandling/IAppAlert";
 import { translations } from "../../../i18n/translations";
+
+function getAddEntryAppearance(
+  journalType: JournalType,
+  isTimerRunning: boolean | undefined,
+): Pick<IAction, "label" | "icon"> {
+  if (journalType !== JournalType.Timer) {
+    return { label: "Add entry", icon: <AddOutlined fontSize="small" /> };
+  }
+
+  // Lists of journals do not know about entries, hence neither about running timers.
+  if (isTimerRunning === undefined) {
+    return {
+      label: "Start or stop timer",
+      icon: <TimerOutlined fontSize="small" />,
+    };
+  }
+
+  return isTimerRunning
+    ? { label: "Stop timer", icon: <StopOutlined fontSize="small" /> }
+    : { label: "Start timer", icon: <PlayArrowOutlined fontSize="small" /> };
+}
 
 export class ActionFactory {
   static cancel(onClick: () => void): IAction {
@@ -170,12 +195,12 @@ export class ActionFactory {
     enableHotkey: boolean,
     additionalOnClick?: () => void,
     navigateToJournal?: boolean,
+    isTimerRunning?: boolean,
   ): IAction {
     return {
       hotkey: enableHotkey ? "alt+a" : undefined,
       key: "add_entry",
-      label: "Add entry",
-      icon: <AddOutlined fontSize="small" />,
+      ...getAddEntryAppearance(journal.type, isTimerRunning),
       href: navigateToJournal ? `/journals/details/${journal.id}` : undefined,
       search: getItemActionQueryParams("add-entry", journal.id),
       onClick: () => additionalOnClick?.(),

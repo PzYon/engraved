@@ -9,18 +9,24 @@ export class TimerJournalPage extends JournalPage {
       .getByRole("row");
   }
 
-  async startEntry() {
-    await this.clickPageAction("Add entry");
-    await this.page.getByRole("button", { name: "Add entry" }).click();
+  private get runningChip() {
+    return this.tableRows.getByText("running", { exact: true });
+  }
 
-    await expect(this.page.getByText("Added entry")).toBeVisible();
+  async startEntry() {
+    await this.clickPageAction("Start timer");
+    await this.page.getByRole("button", { name: "Start", exact: true }).click();
+
+    await expect(this.page.getByText("Started timer")).toBeVisible();
+    await expect(this.runningChip).toBeVisible();
   }
 
   async stopEntry() {
-    await this.clickPageAction("Add entry");
-    await this.page.getByRole("button", { name: "Update entry" }).click();
+    await this.clickPageAction("Stop timer");
+    await this.page.getByRole("button", { name: "Stop", exact: true }).click();
 
-    await expect(this.page.getByText("Updated entry")).toBeVisible();
+    await expect(this.page.getByText("Stopped timer")).toBeVisible();
+    await expect(this.runningChip).toBeHidden();
   }
 
   async resetEndDateToNow(index: number) {
@@ -38,7 +44,7 @@ export class TimerJournalPage extends JournalPage {
   }
 
   async openAddEntryFullForm() {
-    await this.clickPageAction("Add entry");
+    await this.clickPageAction("Start timer");
     await this.page.getByLabel("Show full form").click();
   }
 

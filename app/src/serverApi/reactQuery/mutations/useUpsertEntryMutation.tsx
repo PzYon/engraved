@@ -17,6 +17,7 @@ import { getErrorAlert } from "./getErrorAlert";
 
 interface IUpsertEntryCommandVariables {
   command: IUpsertEntryCommand;
+  successTitle?: string;
 }
 
 export const useUpsertEntryMutation = (
@@ -106,7 +107,8 @@ export const useUpsertEntryMutation = (
       );
 
       setAppAlert({
-        title: `${entryId ? "Updated" : "Added"} entry`,
+        title:
+          variables.successTitle ?? (entryId ? "Updated entry" : "Added entry"),
         message: !isOnJournalPage ? (
           <>
             <StyledLink

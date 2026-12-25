@@ -19,6 +19,7 @@ import { useAppContext } from "../../AppContext";
 import { JournalSubRoutes } from "../overview/journals/JournalSubRoutes";
 import { isEntryFilterApplied } from "./filters/isEntryFilterApplied";
 import { useToday } from "../common/useNow";
+import { useIsTimerRunningQuery } from "../../serverApi/reactQuery/queries/useIsTimerRunningQuery";
 
 export const JournalViewPage: React.FC = () => {
   const deviceWidth = useDeviceWidth();
@@ -61,6 +62,8 @@ export const JournalViewPage: React.FC = () => {
     dateFilter,
     footerRowMode,
   } = useJournalViewState();
+
+  const isTimerRunning = useIsTimerRunningQuery(journal);
 
   const showStreak = !isEntryFilterApplied(
     dateConditions,
@@ -154,7 +157,7 @@ export const JournalViewPage: React.FC = () => {
       Object.keys(journal.thresholds ?? {}).length
         ? ActionFactory.toggleThresholds(showThresholds, setShowThresholds)
         : undefined,
-      ...getCommonJournalActions(journal, true, user),
+      ...getCommonJournalActions(journal, true, user, isTimerRunning),
     ].filter((a): a is IAction => a != null);
   }
 };

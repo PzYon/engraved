@@ -34,6 +34,7 @@ import { ScrapsJournalType } from "../../../journalTypes/ScrapsJournalType";
 import { IScrapEntry, ScrapType } from "../../../serverApi/IScrapEntry";
 import { useItemAction } from "../../common/actions/searchParamHooks";
 import { LogBookJournalType } from "../../../journalTypes/LogBookJournalType";
+import { getSubmitTexts } from "./getSubmitTexts";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 export const UpsertEntryAction: React.FC<{
@@ -59,7 +60,12 @@ export const UpsertEntryAction: React.FC<{
   }
 
   return (
-    <UpsertEntryActionInternal journal={journal} entry={entry ?? undefined} />
+    <UpsertEntryActionInternal
+      // the form takes its initial values from the entry
+      key={entry?.id}
+      journal={journal}
+      entry={entry ?? undefined}
+    />
   );
 
   function createNewEntry(): IScrapEntry {
@@ -119,6 +125,8 @@ const UpsertEntryActionInternal: React.FC<{
     journal,
     entry?.id,
   );
+
+  const submitTexts = getSubmitTexts(journal.type, entry, startDate, endDate);
 
   return (
     <FormControl sx={{ width: "100%" }}>
@@ -217,12 +225,13 @@ const UpsertEntryActionInternal: React.FC<{
           onClick={async () => {
             await upsertEntryMutation.mutate({
               command: createCommand(),
+              successTitle: submitTexts.successTitle,
             });
 
             closeAction();
           }}
         >
-          {entry?.id ? "Update entry" : "Add entry"}
+          {submitTexts.label}
         </Button>
       </DialogFormButtonContainer>
     </FormControl>
