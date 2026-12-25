@@ -225,7 +225,7 @@ export const ScrapContextProvider: React.FC<{
       ),
       type: "info",
       hideDurationSec: 2,
-      title: "Scrap has changed...",
+      title: "Entry has changed...",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialScrap]);

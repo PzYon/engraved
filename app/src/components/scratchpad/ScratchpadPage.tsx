@@ -120,7 +120,13 @@ export const ScratchpadPage: React.FC = () => {
                     ]
                   : [
                       copyAction,
-                      ActionFactory.editScrap(() => setIsEditMode(true), true),
+                      {
+                        ...ActionFactory.editScrap(
+                          () => setIsEditMode(true),
+                          true,
+                        ),
+                        label: "Edit",
+                      },
                       deleteAction,
                     ]
               }

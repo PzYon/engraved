@@ -2,12 +2,6 @@ import React, { useState } from "react";
 import { DialogFormButtonContainer } from "./FormButtonContainer";
 import { Button, styled, TextField, Typography } from "@mui/material";
 
-const entityLabels: Record<"journal" | "entry" | "user", string> = {
-  journal: "journal",
-  entry: "scrap",
-  user: "user",
-};
-
 export const DeleteButtons: React.FC<{
   onDelete: () => void;
   onCancel: () => void;
@@ -56,8 +50,8 @@ export const DeleteButtons: React.FC<{
       {isFirstYes ? (
         <ExtraContainer>
           <Typography>
-            You want to delete a <b>{entityLabels[entityType]}</b>. Just to be
-            really sure, please type &quot;{confirmationValue}&quot; to confirm.
+            You want to delete a <b>{entityType}</b>. Just to be really sure,
+            please type &quot;{confirmationValue}&quot; to confirm.
           </Typography>
           <TextField
             autoFocus={true}

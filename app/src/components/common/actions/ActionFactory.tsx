@@ -278,16 +278,16 @@ export class ActionFactory {
     return {
       hotkey: enableHotkey ? "alt+e" : undefined,
       key: "edit",
-      label: "Edit scrap",
+      label: "Edit entry",
       icon: <EditOutlined fontSize="small" />,
       onClick: onEdit,
     };
   }
 
-  static moveToAnotherScrap(scrap: IScrapEntry): IAction {
+  static moveToAnotherJournal(scrap: IScrapEntry): IAction {
     return {
-      key: "move-to-other-scrap",
-      label: "Move to another scrap",
+      key: "move-to-other-journal",
+      label: "Move to another journal",
       icon: <Redo fontSize="small" />,
       search: getItemActionQueryParams("move", scrap.id),
     };
