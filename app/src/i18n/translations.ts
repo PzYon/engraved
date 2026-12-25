@@ -5,7 +5,7 @@ export const translations: ITranslations = {
   journalType_gauge: "Value",
   journalType_timer: "Timer",
   journalType_scraps: "Scraps",
-  journalType_logBook: "LogBook",
+  journalType_logBook: "Log Book",
   groupBy_day: "Day",
   groupBy_week: "Week",
   groupBy_month: "Month",

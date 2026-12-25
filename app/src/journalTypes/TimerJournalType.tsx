@@ -12,6 +12,7 @@ import { IJournal } from "../serverApi/IJournal";
 import React from "react";
 import { EntryWithValue } from "../components/common/entries/EntryWithValue";
 import { Typography } from "@mui/material";
+import { RunningTimerChip } from "../components/common/RunningTimerChip";
 import { FormatDate } from "../components/common/FormatDate";
 import { GroupedValue } from "../components/details/entriesTable/GroupValue";
 
@@ -38,7 +39,7 @@ export class TimerJournalType implements IJournalType {
             <FormatDate
               value={(entry as ITimerEntry).endDate}
               dateFormat={DateFormat.timeOnly}
-              fallbackValue={"now"}
+              fallbackValue={<RunningTimerChip />}
             />{" "}
             <Typography component={"span"} sx={{ fontWeight: "lighter" }}>
               (duration: {this.getFormatDuration(entry)})
@@ -70,8 +71,13 @@ export class TimerJournalType implements IJournalType {
           <FormatDate
             value={(entry as ITimerEntry).endDate}
             dateFormat={DateFormat.timeOnly}
+            fallbackValue={<RunningTimerChip />}
           />
         ),
+        getGroupReactNode: (group) =>
+          group.entries.some((e) => !(e as ITimerEntry).endDate) ? (
+            <RunningTimerChip />
+          ) : null,
       },
       {
         key: "_duration",

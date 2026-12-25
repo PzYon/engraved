@@ -2,7 +2,7 @@ import React from "react";
 import { IEntry } from "../../../serverApi/IEntry";
 import { JournalTypeFactory } from "../../../journalTypes/JournalTypeFactory";
 import { IJournal } from "../../../serverApi/IJournal";
-import { Chip, Paper, Typography } from "@mui/material";
+import { Box, Chip, Paper, Typography } from "@mui/material";
 import { FormatDate } from "../../common/FormatDate";
 import { JournalType } from "../../../serverApi/JournalType";
 import { EntrySubRoutes } from "../../common/entries/EntrySubRoutes";
@@ -11,6 +11,8 @@ import { ActionFactory } from "../../common/actions/ActionFactory";
 import { getDurationAsHhMmSsFromSeconds } from "../../../util/getDurationAsHhMmSs";
 import { Streak } from "../entriesTable/Streak";
 import { OverviewList } from "../../overview/overviewList/OverviewList";
+import { ITimerEntry } from "../../../serverApi/ITimerEntry";
+import { RunningTimerChip } from "../../common/RunningTimerChip";
 
 export const EntriesAgenda: React.FC<{
   journal: IJournal;
@@ -62,6 +64,13 @@ export const EntriesAgenda: React.FC<{
                     }}
                   ></Chip>
                 )}
+
+                {journal.type === JournalType.Timer &&
+                !(entry as ITimerEntry).endDate ? (
+                  <Box component="span" sx={{ mr: 2 }}>
+                    <RunningTimerChip />
+                  </Box>
+                ) : null}
 
                 <Typography style={{ flexGrow: 1 }}>
                   <FormatDate value={entry.dateTime} />

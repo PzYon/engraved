@@ -21,9 +21,8 @@ export const DeleteEntryAction: React.FC<{
   return (
     <>
       <Typography>
-        Are you sure you want to delete this{" "}
-        <b>{isScrapJournal ? "scrap" : "entry"}</b>? You will not be able to
-        recover it.
+        Are you sure you want to delete this <b>entry</b>? You will not be able
+        to recover it.
       </Typography>
       <DeleteButtons
         entityType={"entry"}

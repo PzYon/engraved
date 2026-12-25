@@ -19,7 +19,7 @@ export const Favorite: React.FC<{ journalId: string }> = ({ journalId }) => {
         <ActionIconButton
           action={{
             icon: <Star fontSize="small" />,
-            label: "Unlike",
+            label: "Remove from favorites",
             key: "unlike",
             onClick: () => removeMutation.mutate(),
           }}
@@ -33,7 +33,7 @@ export const Favorite: React.FC<{ journalId: string }> = ({ journalId }) => {
       <ActionIconButton
         action={{
           icon: <StarBorder fontSize="small" />,
-          label: "Like",
+          label: "Add to favorites",
           key: "like",
           onClick: () => addMutation.mutate(),
         }}

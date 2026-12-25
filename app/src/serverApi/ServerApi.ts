@@ -285,7 +285,7 @@ export class ServerApi {
     return await ServerApi.executeRequest(`/journals/${journalId}`);
   }
 
-  static async getActiveEntry(journalId: string): Promise<IEntry> {
+  static async getActiveEntry(journalId: string): Promise<IEntry | null> {
     return await ServerApi.executeRequest(
       `/entries/journal/${journalId}/active`,
     );

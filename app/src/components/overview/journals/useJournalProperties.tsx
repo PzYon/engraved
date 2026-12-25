@@ -46,7 +46,7 @@ export const useJournalProperties = (
       ? [
           {
             key: "user-role",
-            label: "Your are",
+            label: "You are",
             node: () => journalPermissions.userRole,
           },
           {
