@@ -79,7 +79,7 @@ export const ScheduleActions: React.FC<{
           variant="outlined"
           onClick={removeSchedule}
         >
-          Clear schedule
+          Remove schedule
         </Button>
       ) : null}
     </MainButtons>

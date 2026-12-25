@@ -53,12 +53,12 @@ describe("ScheduleActions", () => {
     mutate.mockClear();
   });
 
-  it("offers to clear the schedule of a due recurring entry", () => {
+  it("offers to remove the schedule of a due recurring entry", () => {
     renderActions(true, true);
 
     expect(screen.getByRole("button", { name: /Reschedule/ })).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear schedule" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove schedule" }));
 
     expect(mutate).toHaveBeenCalledWith({
       nextOccurrence: null,
@@ -73,7 +73,9 @@ describe("ScheduleActions", () => {
     expect(
       screen.getByRole("button", { name: "Mark entry as done" }),
     ).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Clear schedule" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Remove schedule" }),
+    ).toBeNull();
   });
 
   it("only offers to remove the schedule of an upcoming recurring entry", () => {
@@ -82,6 +84,6 @@ describe("ScheduleActions", () => {
     expect(
       screen.getByRole("button", { name: "Remove schedule" }),
     ).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Clear schedule" })).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
   });
 });

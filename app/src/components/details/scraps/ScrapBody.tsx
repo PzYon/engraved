@@ -53,7 +53,7 @@ export const ScrapBody: React.FC<{
     return [
       ...actions,
       addFileAction,
-      ActionFactory.moveToAnotherScrap(scrapToRender),
+      ActionFactory.moveToAnotherJournal(scrapToRender),
       ...getScheduleActions(),
       saveAction,
       cancelEditingAction,

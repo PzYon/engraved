@@ -8,6 +8,7 @@ export function getCommonJournalActions(
   journal: IJournal,
   enableHotkeys: boolean,
   user: IUser,
+  isTimerRunning?: boolean,
 ): IAction[] {
   if (!journal) {
     return [];
@@ -16,7 +17,13 @@ export function getCommonJournalActions(
   const journalId = journal.id ?? "";
 
   return [
-    ActionFactory.addEntry(journal, enableHotkeys),
+    ActionFactory.addEntry(
+      journal,
+      enableHotkeys,
+      undefined,
+      undefined,
+      isTimerRunning,
+    ),
     ActionFactory.editJournalPermissions(journalId),
     ActionFactory.editJournalSchedule(
       journalId,

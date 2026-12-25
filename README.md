@@ -8,7 +8,7 @@ Track what you want. Remember what you must. All Engraved in one place.
 
 engraved is a personal tracking app, installable as a PWA. You keep _journals_ and add _entries_ to them:
 
-- **Counter**, **Gauge** and **Timer** journals track numbers and durations and chart them over time.
+- **Counter**, **Value** and **Timer** journals track numbers and durations and chart them over time.
 - **Scraps** journals hold notes and lists in rich text, with attached files.
 - **Log Book** journals hold dated notes, optionally started from a template.
 

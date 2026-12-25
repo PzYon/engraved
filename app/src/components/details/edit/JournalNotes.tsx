@@ -7,7 +7,8 @@ import { ActionFactory } from "../../common/actions/ActionFactory";
 
 export const JournalNotes: React.FC<{
   journal: IJournal;
-}> = ({ journal }) => {
+  close: () => void;
+}> = ({ journal, close }) => {
   const editJournalMutation = useEditJournalMutation(journal.id ?? "");
   const [isEditMode, setIsEditMode] = useState(!journal.notes);
   const [notes, setNotes] = useState(journal.notes ?? "");
@@ -28,14 +29,14 @@ export const JournalNotes: React.FC<{
                   notes,
                 },
               });
-              setIsEditMode(false);
+              leaveEditMode(notes);
             },
             false,
             false,
           ),
           ActionFactory.cancel(() => {
             setNotes(journal.notes ?? "");
-            setIsEditMode(false);
+            leaveEditMode(journal.notes);
           }),
         ]}
       />
@@ -53,4 +54,14 @@ export const JournalNotes: React.FC<{
       <Markdown value={notes} />
     </div>
   );
+
+  // Without notes there is nothing to view, only an empty box.
+  function leaveEditMode(currentNotes: string | undefined) {
+    if (!currentNotes?.trim()) {
+      close();
+      return;
+    }
+
+    setIsEditMode(false);
+  }
 };

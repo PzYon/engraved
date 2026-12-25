@@ -83,6 +83,10 @@ export const queryKeysFactory = {
     ];
   },
 
+  activeEntry(journalId: string) {
+    return [journals, journalId, "active-entry"];
+  },
+
   updateEntries(journalId: string, entryId: string) {
     return [journals, journalId, "entry", "update", entryId];
   },
