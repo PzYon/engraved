@@ -1,9 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { IJournal } from "../../IJournal";
 import { queryKeysFactory } from "../queryKeysFactory";
 import { ServerApi } from "../../ServerApi";
 import { JournalType } from "../../JournalType";
-import { useEffect } from "react";
 
 export const useJournalsQuery = (
   searchText?: string,
@@ -27,13 +26,7 @@ export const useJournalsQueryWithState = (
   journalIds?: string[],
   enabled = true,
 ): { journals: IJournal[]; isLoading: boolean } => {
-  const queryClient = useQueryClient();
-
-  const {
-    data: journals,
-    isSuccess,
-    isLoading,
-  } = useQuery<IJournal[]>({
+  const { data: journals, isLoading } = useQuery<IJournal[]>({
     enabled: enabled,
 
     queryKey: queryKeysFactory.journals(
@@ -51,19 +44,6 @@ export const useJournalsQueryWithState = (
         journalIds,
       ),
   });
-
-  useEffect(() => {
-    if (!isSuccess || !journals) {
-      return;
-    }
-
-    for (const loadedJournal of journals) {
-      queryClient.setQueryData(
-        queryKeysFactory.journal(loadedJournal.id),
-        () => loadedJournal,
-      );
-    }
-  }, [isSuccess, journals, queryClient]);
 
   return { journals: journals ?? [], isLoading };
 };

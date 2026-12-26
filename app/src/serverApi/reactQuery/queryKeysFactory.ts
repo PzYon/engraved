@@ -13,7 +13,10 @@ const shortLivedKeys = [search, file, appVersion];
 
 export const queryKeysFactory = {
   prefixes: {
+    // Everything about journals: the lists, each journal and its entries.
     journals: () => [journals],
+    // The lists of journals only, whatever they are filtered by.
+    journalLists: () => [journals, "all"],
     entities: () => [search, "entities"],
   },
 

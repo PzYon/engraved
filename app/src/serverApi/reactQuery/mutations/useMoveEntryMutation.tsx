@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
 import { queryKeysFactory } from "../queryKeysFactory";
+import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { StyledLink } from "./StyledLink";
 import { knownQueryParams } from "../../../components/common/actions/searchParamHooks";
 import { getErrorAlert } from "./getErrorAlert";
@@ -37,17 +38,7 @@ export const useMoveEntryMutation = (
         relatedEntityId: entryId,
       });
 
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.journal(variables.targetJournalId),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.journal(journalId),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.journals(),
-        }),
-      ]);
+      await invalidateJournalsAndEntities(queryClient);
 
       onSaved?.();
     },

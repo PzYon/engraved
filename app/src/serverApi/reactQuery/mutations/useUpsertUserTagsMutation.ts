@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeysFactory } from "../queryKeysFactory";
 import { ServerApi } from "../../ServerApi";
+import { useAppContext } from "../../../AppContext";
+import { getErrorAlert } from "./getErrorAlert";
 import { useReloadUser } from "./useReloadUser";
 
 export const useUpdateUserTagsMutation = () => {
+  const { setAppAlert } = useAppContext();
   const queryClient = useQueryClient();
   const reloadUser = useReloadUser();
 
@@ -17,9 +20,12 @@ export const useUpdateUserTagsMutation = () => {
       await Promise.all([
         reloadUser(),
         queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.journals(),
+          queryKey: queryKeysFactory.prefixes.journalLists(),
         }),
       ]);
     },
+
+    onError: (error) =>
+      setAppAlert(getErrorAlert("Failed to update tags", error)),
   });
 };

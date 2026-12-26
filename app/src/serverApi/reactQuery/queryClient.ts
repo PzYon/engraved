@@ -12,13 +12,17 @@ export const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: true,
       refetchOnReconnect: false,
-      throwOnError: true,
+      // Throwing replaces what is on screen, so not when there is still
+      // something cached to show.
+      throwOnError: (_, query) => query.state.data === undefined,
       staleTime: 0,
       gcTime: oneDay,
       placeholderData: (d: unknown) => d,
     },
     mutations: {
-      throwOnError: true,
+      // What was entered stays on screen, so it can be tried again. The
+      // mutations report their errors themselves (see getErrorAlert).
+      throwOnError: false,
     },
   },
 });
