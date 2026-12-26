@@ -42,11 +42,12 @@ public static class PersistenceRegistration
     // (executors, Dispatcher, QueryCache, controllers). Deliberately uses the plain (unguarded)
     // user repository: the current-user lookup is what bootstraps user restriction, so it cannot
     // go through the user-restricted IUserRepository (whose write guard depends on Lazy<IUser>).
+    services.AddScoped<CurrentUserLoader>(provider => new CurrentUserLoader(
+      new MongoUserRepository(GetMongoDatabaseClient(provider)),
+      provider.GetRequiredService<ICurrentUserService>()
+    ));
     services.AddScoped<Lazy<IUser>>(provider =>
-      CurrentUserLoader.CreateCurrentUserLazy(
-        new MongoUserRepository(GetMongoDatabaseClient(provider)),
-        provider.GetRequiredService<ICurrentUserService>()
-      )
+      provider.GetRequiredService<CurrentUserLoader>().CreateLazy()
     );
 
     // The role-based persistence interfaces resolve to the user-restricted decorators (reads shaped

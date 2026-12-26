@@ -38,10 +38,10 @@ public class TestUserRestrictedMongoRepository
     ICurrentUserService currentUserService
   )
   {
-    CurrentUser = CurrentUserLoader.CreateCurrentUserLazy(
+    CurrentUser = new CurrentUserLoader(
       new MongoUserRepository(mongoDatabaseClient),
       currentUserService
-    );
+    ).CreateLazy();
 
     var journalRepository = new MongoJournalRepository(
       mongoDatabaseClient,
