@@ -8,7 +8,6 @@ import { IEntry } from "../../IEntry";
 import { ICommandResult } from "../../ICommandResult";
 import { IJournalAttributeValues } from "../../IJournalAttributeValues";
 import { IJournalAttributes } from "../../IJournalAttributes";
-import { useEditJournalMutation } from "./useEditJournalMutation";
 import { JournalType } from "../../JournalType";
 import { IJournal } from "../../IJournal";
 import { useRouter } from "@tanstack/react-router";
@@ -36,8 +35,6 @@ export const useUpsertEntryMutation = (
   // and as this mutation exists once per scrap on screen, every one of them
   // would re-render on each navigation.
   const router = useRouter();
-
-  const editJournalMutation = useEditJournalMutation(journalId);
 
   // Shows the change right away, without waiting for the entries to be loaded
   // again. In every list of the journal's entries: there is one per filter,
@@ -81,9 +78,9 @@ export const useUpsertEntryMutation = (
         : null;
 
       if (journalWithNewValues) {
-        await editJournalMutation.mutateAsync({
-          journal: journalWithNewValues,
-        });
+        // Not useEditJournalMutation, as that loads everything again before the
+        // entry is even saved. This is done once, when both are (see onSuccess).
+        await ServerApi.editJournal(journalId, journalWithNewValues);
       }
 
       return await ServerApi.upsertEntry(

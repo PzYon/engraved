@@ -14,6 +14,9 @@ import { JournalType } from "../../JournalType";
 import { ServerApi } from "../../ServerApi";
 import { queryKeysFactory } from "../queryKeysFactory";
 import { IEntry } from "../../IEntry";
+import { IJournal } from "../../IJournal";
+import { IUpsertEntryCommand } from "../../commands/IUpsertEntryCommand";
+import { useJournalQuery } from "../queries/useJournalQuery";
 
 const { setAppAlert } = vi.hoisted(() => ({ setAppAlert: vi.fn() }));
 
@@ -123,5 +126,68 @@ describe("useUpsertEntryMutation", () => {
     expect(getNotes(thisMonth)).toEqual(["after", "untouched"]);
     expect(getNotes(unfiltered)).toEqual(["untouched", "after"]);
     expect(getNotes(ofOtherJournal)).toEqual(["before"]);
+  });
+
+  it("loads the journal again only once when an attribute value is added", async () => {
+    const queryClient = new QueryClient();
+    const requests: string[] = [];
+
+    const journal = {
+      id: "journal-id",
+      type: JournalType.Gauge,
+      attributes: { color: { name: "Color", values: { red: "red" } } },
+    } as unknown as IJournal;
+
+    vi.spyOn(ServerApi, "getJournal").mockImplementation(async () => {
+      requests.push("load journal");
+      return journal;
+    });
+    const editJournal = vi
+      .spyOn(ServerApi, "editJournal")
+      .mockImplementation(async () => {
+        requests.push("edit journal");
+        return { entityId: "journal-id" };
+      });
+    vi.spyOn(ServerApi, "upsertEntry").mockImplementation(async () => {
+      requests.push("save entry");
+      return { entityId: "entry-id" };
+    });
+
+    let mutation: ReturnType<typeof useUpsertEntryMutation> | undefined;
+
+    const EntryEditor = () => {
+      const loadedJournal = useJournalQuery("journal-id");
+      mutation = useUpsertEntryMutation(
+        "journal-id",
+        JournalType.Gauge,
+        journal,
+      );
+
+      return loadedJournal ? <div>entry editor</div> : null;
+    };
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={createTestRouter(EntryEditor)} />
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText("entry editor");
+    requests.length = 0;
+
+    await act(() =>
+      mutation!.mutateAsync({
+        command: {
+          journalId: "journal-id",
+          journalAttributeValues: { color: ["blue"] },
+        } as IUpsertEntryCommand,
+      }),
+    );
+
+    expect(requests).toEqual(["edit journal", "save entry", "load journal"]);
+    expect(editJournal.mock.calls[0][1].attributes?.color.values).toEqual({
+      red: "red",
+      blue: "blue",
+    });
   });
 });

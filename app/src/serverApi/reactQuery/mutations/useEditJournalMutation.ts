@@ -20,21 +20,11 @@ export const useEditJournalMutation = (journalId: string) => {
       tagIds?: string[];
       onSuccess?: () => void;
     }) => {
-      const journal = variables.journal;
-
       await Promise.all([
         variables.tagIds
           ? ServerApi.updateJournalUserTags(journalId, variables.tagIds)
           : Promise.resolve(),
-        ServerApi.editJournal(
-          journalId,
-          journal.name,
-          journal.description,
-          journal.notes,
-          journal.attributes,
-          journal.thresholds,
-          journal.customProps,
-        ),
+        ServerApi.editJournal(journalId, variables.journal),
       ]);
     },
 
