@@ -1,11 +1,8 @@
-﻿using System.Threading.Tasks;
 using Engraved.Core.Application.CurrentUser;
-using Engraved.Core.Application.Persistence;
-using Engraved.Core.Domain.Users;
 
 namespace Engraved.TestUtils;
 
-public class MockCurrentUserService(string userId) : ICurrentUserService
+public class MockCurrentUserService : ICurrentUserService
 {
   private string? _userName;
 
@@ -17,15 +14,5 @@ public class MockCurrentUserService(string userId) : ICurrentUserService
   public void SetUserName(string userName)
   {
     _userName = userName;
-  }
-
-  public Task<IUser> LoadUser()
-  {
-    if (string.IsNullOrEmpty(_userName))
-    {
-      throw new NotAllowedOperationException("Username is not available");
-    }
-
-    return Task.FromResult<IUser>(new User { Name = _userName, Id = userId });
   }
 }

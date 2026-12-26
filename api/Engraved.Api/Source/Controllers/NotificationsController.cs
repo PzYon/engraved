@@ -1,5 +1,4 @@
 ﻿using Engraved.Core.Application;
-using Engraved.Core.Application.CurrentUser;
 using Engraved.Core.Domain.Notifications;
 using Engraved.Core.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +10,7 @@ namespace Engraved.Api.Controllers;
 [Route("api/notifications")]
 [Authorize]
 public class NotificationsController(
-  ICurrentUserService currentUserService,
+  Lazy<IUser> currentUser,
   INotificationService notificationService
 ) : ControllerBase
 {
@@ -19,8 +18,7 @@ public class NotificationsController(
   [Route("send_test")]
   public async Task SendNotification()
   {
-    IUser user = await currentUserService.LoadUser();
-    await SendNotificationToUser(user.GlobalUniqueId);
+    await SendNotificationToUser(currentUser.Value.GlobalUniqueId);
   }
 
   private async Task SendNotificationToUser(Guid? uniqueUserId)

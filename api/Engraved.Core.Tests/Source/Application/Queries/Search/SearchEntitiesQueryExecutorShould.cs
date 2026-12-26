@@ -36,8 +36,6 @@ public class SearchEntitiesQueryExecutorShould
 
     await _repo.UpsertUser(new User { Id = userId, Name = userId });
 
-    var fakeCurrentUserService = new FakeCurrentUserService(userId);
-
     _dateService = new FakeDateService();
 
     _searchExecutor = new SearchEntitiesQueryExecutor(
@@ -51,7 +49,7 @@ public class SearchEntitiesQueryExecutorShould
           _repo.CurrentUser
         )
       ),
-      fakeCurrentUserService
+      _repo.CurrentUser
     );
   }
 
