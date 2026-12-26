@@ -112,7 +112,6 @@ builder.Services.AddTransient<RefreshTokenCookie>();
 builder.Services.AddTransient<RefreshTokenService>();
 builder.Services.AddTransient<RefreshHandler>();
 builder.Services.AddTransient<ILoginHandler, LoginHandler>();
-builder.Services.AddSingleton<UserLoader>();
 builder.Services.AddSingleton<DeleteUserConfirmationStore>();
 builder.Services.AddHostedService<ScheduledNotificationJob>();
 

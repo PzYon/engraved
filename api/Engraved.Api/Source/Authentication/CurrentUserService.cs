@@ -1,14 +1,9 @@
-﻿using Engraved.Core.Application;
-using Engraved.Core.Application.CurrentUser;
-using Engraved.Core.Application.Persistence;
-using Engraved.Core.Domain.Users;
+﻿using Engraved.Core.Application.CurrentUser;
 
 namespace Engraved.Api.Authentication;
 
-public class CurrentUserService(
-  IHttpContextAccessor httpContextAccessor,
-  UserLoader userLoader
-) : ICurrentUserService
+public class CurrentUserService(IHttpContextAccessor httpContextAccessor)
+  : ICurrentUserService
 {
   private const string Key = "AuthenticatedUserId";
 
@@ -30,17 +25,5 @@ public class CurrentUserService(
     }
 
     httpContextAccessor.HttpContext.Items[Key] = userName;
-  }
-
-  public async Task<IUser> LoadUser()
-  {
-    var name = GetUserName();
-
-    if (string.IsNullOrEmpty(name))
-    {
-      throw new NotAllowedOperationException("Username is not available");
-    }
-
-    return await userLoader.GetUser(name);
   }
 }

@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Engraved.Api.Filters;
 using Engraved.Core.Application.CurrentUser;
-using Engraved.Core.Application.Persistence;
 using Engraved.Core.Domain.Users;
 using Engraved.TestUtils;
 using FluentAssertions;
@@ -17,38 +17,56 @@ namespace Engraved.Api.Tests;
 
 public class CurrentUserFilterShould
 {
+  private MockCurrentUserService _currentUserService = null!;
+  private CurrentUserLoader _loader = null!;
+  private TestMongoRepository _repo = null!;
+
+  [SetUp]
+  public async Task SetUp()
+  {
+    _repo = await Util.CreateMongoRepository();
+    _currentUserService = new MockCurrentUserService();
+    _loader = new CurrentUserLoader(_repo, _currentUserService);
+  }
+
   [Test]
   public async Task LoadUser_BeforeActionRuns()
   {
-    var service = new CountingCurrentUserService("me", true);
+    await _repo.UpsertUser(new User { Id = TestIds.UserId, Name = "me" });
+    _currentUserService.SetUserName("me");
+    IUser? userInAction = null;
 
-    var loadCountInAction = await Execute(service);
+    await Execute(async () =>
+    {
+      // the user can only still be available if it was loaded before
+      await _repo.DeleteUser(TestIds.UserId);
+      userInAction = _loader.CreateLazy().Value;
+    });
 
-    loadCountInAction.Should().Be(1);
+    userInAction!.Id.Should().Be(TestIds.UserId);
   }
 
-  [Test]
-  public async Task RunAction_WhenUserDoesNotExist()
+  [TestCase("nobody")]
+  [TestCase(null)]
+  public async Task RunAction_WithoutUser(string? userName)
   {
-    var service = new CountingCurrentUserService("me", false);
+    if (userName != null)
+    {
+      _currentUserService.SetUserName(userName);
+    }
 
-    var loadCountInAction = await Execute(service);
+    var hasActionRun = false;
 
-    loadCountInAction.Should().Be(1);
+    await Execute(() =>
+    {
+      hasActionRun = true;
+      return Task.CompletedTask;
+    });
+
+    hasActionRun.Should().BeTrue();
   }
 
-  [Test]
-  public async Task NotLoadUser_ForAnonymousRequests()
-  {
-    var service = new CountingCurrentUserService(null, false);
-
-    var loadCountInAction = await Execute(service);
-
-    loadCountInAction.Should().Be(0);
-  }
-
-  // returns how often the user had been loaded when the action ran, null if it did not run
-  private static async Task<int?> Execute(CountingCurrentUserService service)
+  private async Task Execute(Func<Task> action)
   {
     var actionContext = new ActionContext(
       new DefaultHttpContext(),
@@ -56,11 +74,10 @@ public class CurrentUserFilterShould
       new ActionDescriptor()
     );
     var filters = new List<IFilterMetadata>();
-    int? loadCountInAction = null;
 
     await new CurrentUserFilter(
-      new CurrentUserLoader(await Util.CreateMongoRepository(), service),
-      service
+      _loader,
+      _currentUserService
     ).OnActionExecutionAsync(
       new ActionExecutingContext(
         actionContext,
@@ -68,36 +85,11 @@ public class CurrentUserFilterShould
         new Dictionary<string, object?>(),
         new object()
       ),
-      () =>
+      async () =>
       {
-        loadCountInAction = service.LoadCount;
-        return Task.FromResult(
-          new ActionExecutedContext(actionContext, filters, new object())
-        );
+        await action();
+        return new ActionExecutedContext(actionContext, filters, new object());
       }
     );
-
-    return loadCountInAction;
-  }
-
-  private class CountingCurrentUserService(string? userName, bool userExists)
-    : ICurrentUserService
-  {
-    public int LoadCount { get; private set; }
-
-    public string? GetUserName()
-    {
-      return userName;
-    }
-
-    public void SetUserName(string name) { }
-
-    public Task<IUser> LoadUser()
-    {
-      LoadCount++;
-      return userExists
-        ? Task.FromResult<IUser>(new User { Name = userName! })
-        : throw new NotAllowedOperationException("User does not exist.");
-    }
   }
 }

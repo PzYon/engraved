@@ -24,7 +24,6 @@ public class ArchitectureShould
       "PersistenceRegistration", // composition root: wires the seam up via DI
       "RootController", // health endpoint, runs before any user context
       "WakeMeUpController", // keep-alive, runs without a user
-      "UserLoader", // authentication, runs before a user context exists
       "LoginHandler", // login, runs before a user context exists
       "RefreshTokenService", // token refresh, runs before a user context exists
     ];

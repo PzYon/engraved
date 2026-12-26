@@ -1,4 +1,3 @@
-using Engraved.Core.Application.CurrentUser;
 using Engraved.Core.Application.Queries.Entries.Search;
 using Engraved.Core.Application.Queries.Journals.GetAll;
 using Engraved.Core.Domain.Journals;
@@ -8,7 +7,7 @@ namespace Engraved.Core.Application.Queries.Search.Entities;
 
 public class SearchEntitiesQueryExecutor(
   Dispatcher dispatcher,
-  ICurrentUserService currentUserService
+  Lazy<IUser> currentUser
 ) : IQueryExecutor<SearchEntitiesResult, SearchEntitiesQuery>
 {
   public bool DisableCache => false;
@@ -56,12 +55,12 @@ public class SearchEntitiesQueryExecutor(
 
     return new SearchEntitiesResult
     {
-      Entities = await GetSortedResults(query, searchResultEntities),
+      Entities = GetSortedResults(query, searchResultEntities),
       Journals = entriesTask.Result.Journals,
     };
   }
 
-  private async Task<SearchResultEntity[]> GetSortedResults(
+  private SearchResultEntity[] GetSortedResults(
     SearchEntitiesQuery query,
     SearchResultEntity[] searchResultEntities
   )
@@ -73,7 +72,7 @@ public class SearchEntitiesQueryExecutor(
         .ToArray();
     }
 
-    IUser user = await currentUserService.LoadUser();
+    IUser user = currentUser.Value;
     return searchResultEntities
       .OrderBy(e =>
         e.Entity.Schedules.ContainsKey(user.Id ?? "")

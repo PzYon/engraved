@@ -60,10 +60,7 @@ public static class Util
       await DropDatabase();
     }
 
-    var userService = new MockCurrentUserService(userId);
-    userService.SetUserName(userName);
-
-    return new TestUserRestrictedMongoRepository(Client, userService);
+    return new TestUserRestrictedMongoRepository(Client, userName, userId);
   }
 
   private static async Task DropDatabase()

@@ -28,7 +28,7 @@ public class CurrentUserLoaderShould
       }
     );
 
-    _currentUserService = new MockCurrentUserService(TestIds.UserId);
+    _currentUserService = new MockCurrentUserService();
     _loader = new CurrentUserLoader(_repo, _currentUserService);
   }
 
@@ -50,6 +50,14 @@ public class CurrentUserLoaderShould
     _currentUserService.SetUserName("me");
 
     _loader.CreateLazy().Value.DisplayName.Should().Be("Stored");
+  }
+
+  [Test]
+  public void Throw_WhenUserDoesNotExist()
+  {
+    _currentUserService.SetUserName("nobody");
+
+    Assert.ThrowsAsync<NotAllowedOperationException>(() => _loader.Load());
   }
 
   [Test]

@@ -11,7 +11,6 @@ public class LoginHandler(
   IGoogleTokenValidator tokenValidator,
   IUnrestrictedRepository unrestrictedRepository,
   IDateService dateService,
-  UserLoader userLoader,
   JwtTokenFactory jwtTokenFactory,
   RefreshTokenService refreshTokenService
 ) : ILoginHandler
@@ -30,8 +29,6 @@ public class LoginHandler(
       parsedToken.UserDisplayName,
       parsedToken.ImageUrl
     );
-
-    userLoader.SetUser(user);
 
     DateTime expiresAt = jwtTokenFactory.GetAccessTokenExpiry();
 

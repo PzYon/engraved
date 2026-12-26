@@ -30,14 +30,11 @@ public class LoginHandlerShould
   private IDateService _dateService = null!;
   private LoginHandler _loginHandler = null!;
   private TestMongoRepository _testRepository = null!;
-  private UserLoader _userLoader = null!;
 
   [SetUp]
   public async Task SetUp()
   {
     _testRepository = await Util.CreateMongoRepository();
-
-    _userLoader = new UserLoader(_testRepository);
 
     _dateService = new FakeDateService();
 
@@ -46,19 +43,12 @@ public class LoginHandlerShould
     );
   }
 
-  [TearDown]
-  public void TearDown()
-  {
-    _userLoader.Dispose();
-  }
-
   private LoginHandler CreateLoginHandler(IGoogleTokenValidator tokenValidator)
   {
     return new LoginHandler(
       tokenValidator,
       _testRepository,
       _dateService,
-      _userLoader,
       new JwtTokenFactory(_authenticationConfig, _dateService),
       new RefreshTokenService(
         _testRepository,
@@ -75,7 +65,6 @@ public class LoginHandlerShould
       new FakeGoogleTokenValidator("", "", ""),
       _testRepository,
       _dateService,
-      _userLoader,
       new E2ETestsAccessTokenFactory(
         Options.Create(_authenticationConfig),
         _dateService

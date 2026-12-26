@@ -29,12 +29,15 @@ public class CurrentUserLoader(
 
   private async Task<IUser> LoadFromDatabase()
   {
-    IUser user = await currentUserService.LoadUser();
-    if (string.IsNullOrEmpty(user.Name))
+    var name = currentUserService.GetUserName();
+    if (string.IsNullOrEmpty(name))
     {
       throw new NotAllowedOperationException("Current user is not available.");
     }
 
-    return await userRepository.GetUser(user.Id ?? user.Name) ?? user;
+    return await userRepository.GetUser(name)
+      ?? throw new NotAllowedOperationException(
+        $"Current user '{name}' does not exist."
+      );
   }
 }

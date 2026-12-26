@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Engraved.Core.Application.CurrentUser;
 using Engraved.Core.Application.Persistence;
 using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
@@ -35,13 +34,18 @@ public class TestUserRestrictedMongoRepository
 
   public TestUserRestrictedMongoRepository(
     MongoDatabaseClient mongoDatabaseClient,
-    ICurrentUserService currentUserService
+    string userName,
+    string userId
   )
   {
-    CurrentUser = new CurrentUserLoader(
-      new MongoUserRepository(mongoDatabaseClient),
-      currentUserService
-    ).CreateLazy();
+    // many tests do not store the current user, hence the fallback
+    CurrentUser = new Lazy<IUser>(() =>
+      new MongoUserRepository(mongoDatabaseClient)
+        .GetUser(userId)
+        .GetAwaiter()
+        .GetResult()
+      ?? new User { Id = userId, Name = userName }
+    );
 
     var journalRepository = new MongoJournalRepository(
       mongoDatabaseClient,
