@@ -604,4 +604,36 @@ public class UnrestrictedMongoRepository_SearchEntries_Should
     results.Length.Should().Be(1);
     ((ScrapsEntry)results[0]).Title.Should().Be("Pending");
   }
+
+  [Test]
+  public async Task Return_OnlyEntriesWithSchedules_WhenAnySchedule()
+  {
+    var journalId = ObjectId.GenerateNewId().ToString();
+
+    await _repository.UpsertEntry(
+      new ScrapsEntry { ParentId = journalId, Title = "WithoutSchedule" }
+    );
+    await _repository.UpsertEntry(
+      new ScrapsEntry
+      {
+        ParentId = journalId,
+        Title = "WithSchedule",
+        Schedules =
+        {
+          {
+            ObjectId.GenerateNewId().ToString(),
+            new Schedule { NextOccurrence = DateTime.Now.AddDays(3) }
+          },
+        },
+      }
+    );
+
+    var results = await _repository.SearchEntries(
+      null,
+      ScheduleMode.AnySchedule
+    );
+
+    results.Length.Should().Be(1);
+    ((ScrapsEntry)results[0]).Title.Should().Be("WithSchedule");
+  }
 }

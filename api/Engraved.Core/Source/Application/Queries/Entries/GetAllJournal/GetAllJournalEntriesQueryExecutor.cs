@@ -40,8 +40,8 @@ public class GetAllJournalEntriesQueryExecutor(
         ? SortEntriesBy.EditedOn
         : SortEntriesBy.DateTime;
 
-    return await entryRepository.GetEntriesForJournal(
-      query.JournalId,
+    return await entryRepository.GetEntriesForAccessibleJournal(
+      journal,
       query.FromDate,
       query.ToDate,
       query.AttributeValues,

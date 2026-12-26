@@ -100,6 +100,69 @@ public class QueryCacheShould
     result.Should().Be("fresh-value");
   }
 
+  [Test]
+  public void KeepResultsOfSameQueryWithDifferentParameters()
+  {
+    using var memoryCache = new MemoryCache(new MemoryCacheOptions());
+    QueryCache cache = CreateCache(memoryCache);
+
+    var queryA = new FakeCacheQuery { Token = "a" };
+    var queryB = new FakeCacheQuery { Token = "b" };
+
+    cache.Set(queryA, "value-a", cache.GetGenerationId());
+    cache.Set(queryB, "value-b", cache.GetGenerationId());
+
+    cache.TryGetValue(queryA, out string? resultA).Should().BeTrue();
+    resultA.Should().Be("value-a");
+    cache.TryGetValue(queryB, out string? resultB).Should().BeTrue();
+    resultB.Should().Be("value-b");
+
+    cache.Invalidate(["user"]);
+
+    cache.TryGetValue(queryA, out resultA).Should().BeFalse();
+    cache.TryGetValue(queryB, out resultB).Should().BeFalse();
+  }
+
+  [Test]
+  public void LimitNumberOfItemsPerUser()
+  {
+    using var memoryCache = new MemoryCache(new MemoryCacheOptions());
+    QueryCache cache = CreateCache(memoryCache);
+    var bookkeepingItems = CountItemsAfterFirstSet() - 1;
+
+    for (var i = 0; i < QueryCache.MaxItemsPerUser * 3; i++)
+    {
+      cache.Set(
+        new FakeCacheQuery { Token = i.ToString() },
+        "value",
+        cache.GetGenerationId()
+      );
+
+      (memoryCache.Count - bookkeepingItems)
+        .Should()
+        .BeLessThanOrEqualTo(QueryCache.MaxItemsPerUser);
+    }
+
+    int CountItemsAfterFirstSet()
+    {
+      cache.Set(
+        new FakeCacheQuery { Token = "0" },
+        "value",
+        cache.GetGenerationId()
+      );
+      return memoryCache.Count;
+    }
+  }
+
+  private static QueryCache CreateCache(IMemoryCache memoryCache)
+  {
+    return new QueryCache(
+      NullLogger<QueryCache>.Instance,
+      memoryCache,
+      new Lazy<IUser>(() => new User { Id = "user", Name = "user" })
+    );
+  }
+
   private class FakeCacheQuery : IQuery
   {
     public string Token { get; set; } = string.Empty;

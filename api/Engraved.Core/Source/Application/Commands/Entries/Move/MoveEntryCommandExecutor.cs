@@ -1,6 +1,7 @@
 ﻿using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
 
 namespace Engraved.Core.Application.Commands.Entries.Move;
 
@@ -47,9 +48,9 @@ public class MoveEntryCommandExecutor(
 
     // use the source journal loaded above: entry.ParentId already points to the target here,
     // so re-loading via the entry would wrongly derive both sides from the target journal.
-    var affectedUserIds = targetJournal
-      .Permissions.GetUserIdsWithAccess()
-      .Union(sourceJournal.Permissions.GetUserIdsWithAccess())
+    var affectedUserIds = JournalAccessPolicy
+      .GetUserIdsWithAccess(targetJournal)
+      .Union(JournalAccessPolicy.GetUserIdsWithAccess(sourceJournal))
       .ToArray();
 
     return new CommandResult(command.EntryId, affectedUserIds);

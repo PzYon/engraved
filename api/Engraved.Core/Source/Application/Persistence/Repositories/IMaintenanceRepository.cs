@@ -6,6 +6,7 @@ public interface IMaintenanceRepository
 {
   Task WakeMeUp();
 
+  // The counts are estimates based on collection metadata, as an exact count scans the collection.
   Task<long> CountAllUsers();
 
   Task<long> CountAllJournals();

@@ -70,7 +70,7 @@ public class MongoJournalRepository(
 
     if (scheduleMode == ScheduleMode.AnySchedule)
     {
-      filters.Add(Builders<JournalDocument>.Filter.Exists(d => d.Schedules));
+      filters.Add(ScheduleFilters.HasAnySchedule<JournalDocument>());
     }
 
     if (scheduleMode == ScheduleMode.CurrentUserOnly)

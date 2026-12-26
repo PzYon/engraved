@@ -13,6 +13,10 @@ public class QueryCache(
   Lazy<IUser> currentUser
 )
 {
+  // Every distinct set of query parameters gets its own item (e.g. each search text), so the number
+  // of items has to be bounded.
+  public const int MaxItemsPerUser = 50;
+
   private const string KeysByUserId = "___keysByUserId";
   private const string GenerationIdsByUserId = "___generationsByUserId";
 
@@ -74,12 +78,7 @@ public class QueryCache(
 
     memoryCache.Set(
       key,
-      new CacheItem<TValue>
-      {
-        Value = value,
-        ConfigToken = GetConfigToken(query),
-        GenerationId = generationId,
-      },
+      new CacheItem<TValue> { Value = value, GenerationId = generationId },
       new MemoryCacheEntryOptions().SetAbsoluteExpiration(
         TimeSpan.FromMinutes(10)
       )
@@ -90,10 +89,11 @@ public class QueryCache(
     where TQuery : IQuery
   {
     var key = GetKey(query);
+    var keyForLog = SanitizeForLog(key);
 
     if (!memoryCache.TryGetValue(key, out CacheItem<TValue>? cacheItem))
     {
-      logger.LogInformation("{Key}: Cache miss (not available)", key);
+      logger.LogInformation("{Key}: Cache miss (not available)", keyForLog);
       value = default;
       return false;
     }
@@ -102,24 +102,12 @@ public class QueryCache(
     {
       // The cache was invalidated after this item's underlying data was read,
       // so the item may be stale and must not be served.
-      logger.LogInformation("{Key}: Cache miss (stale generation)", key);
+      logger.LogInformation("{Key}: Cache miss (stale generation)", keyForLog);
       value = default!;
       return false;
     }
 
-    var configToken = GetConfigToken(query);
-    if (cacheItem.ConfigToken != configToken)
-    {
-      logger.LogInformation(
-        "{Key}: Cache miss (different token): {ConfigToken}",
-        key,
-        SanitizeForLog(configToken)
-      );
-      value = default!;
-      return false;
-    }
-
-    logger.LogInformation("{Key}: Cache hit", key);
+    logger.LogInformation("{Key}: Cache hit", keyForLog);
     value = cacheItem.Value;
     return true;
   }
@@ -165,20 +153,26 @@ public class QueryCache(
       keys.Count
     );
 
+    RemoveItems(keys);
+  }
+
+  private void RemoveItems(ConcurrentDictionary<string, byte> keys)
+  {
     foreach (var key in keys.Keys)
     {
       memoryCache.Remove(key);
+      keys.TryRemove(key, out _);
     }
   }
 
   private string GetKey(IQuery query)
   {
-    return query.GetType().Name + "_" + currentUser.Value.Id;
-  }
-
-  private static string GetConfigToken(IQuery query)
-  {
-    return JsonConvert.SerializeObject(query);
+    return string.Join(
+      "_",
+      query.GetType().Name,
+      currentUser.Value.Id,
+      JsonConvert.SerializeObject(query)
+    );
   }
 
   private static string SanitizeForLog(string value)
@@ -188,9 +182,19 @@ public class QueryCache(
 
   private void RememberQueryKeyForUser(string queryKey)
   {
-    QueryKeysByUser
-      .GetOrAdd(GetUserId(), _ => new ConcurrentDictionary<string, byte>())
-      .TryAdd(queryKey, 0);
+    var keys = QueryKeysByUser.GetOrAdd(
+      GetUserId(),
+      _ => new ConcurrentDictionary<string, byte>()
+    );
+
+    // Starting over is cruder than evicting the oldest item, but needs no bookkeeping, and items are
+    // short-lived anyway.
+    if (keys.Count >= MaxItemsPerUser && !keys.ContainsKey(queryKey))
+    {
+      RemoveItems(keys);
+    }
+
+    keys.TryAdd(queryKey, 0);
   }
 
   private string GetUserId()
@@ -207,8 +211,6 @@ public class QueryCache(
   private class CacheItem<TResult>
   {
     public TResult Value { get; set; } = default!;
-
-    public string ConfigToken { get; set; } = null!;
 
     public long GenerationId { get; set; }
   }

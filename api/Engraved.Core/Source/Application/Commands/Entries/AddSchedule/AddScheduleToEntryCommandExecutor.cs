@@ -1,6 +1,7 @@
 ﻿using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
 using Engraved.Core.Domain.Schedules;
 using Engraved.Core.Domain.Users;
 
@@ -41,9 +42,7 @@ public class AddScheduleToEntryCommandExecutor(
     await entryRepository.UpsertEntry(entry);
 
     IJournal journal = (await journalRepository.GetJournal(entry.ParentId))!;
-    var userIdsWithAccess = journal
-      .Permissions.GetUserIdsWithAccess()
-      .ToArray();
+    var userIdsWithAccess = JournalAccessPolicy.GetUserIdsWithAccess(journal);
 
     return new CommandResult(command.EntryId, userIdsWithAccess);
   }

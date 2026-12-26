@@ -124,6 +124,25 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
     );
   }
 
+  public Task<IEntry[]> GetEntriesForAccessibleJournal(
+    IJournal journal,
+    DateTime? fromDate = null,
+    DateTime? toDate = null,
+    IDictionary<string, string[]>? attributeValues = null,
+    string? searchText = null,
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+  )
+  {
+    return _entryRepository.GetEntriesForAccessibleJournal(
+      journal,
+      fromDate,
+      toDate,
+      attributeValues,
+      searchText,
+      sortOrder
+    );
+  }
+
   public Task<IEntry[]> SearchEntries(
     string? searchText,
     ScheduleMode? scheduleMode = null,
@@ -187,26 +206,17 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
 
   public async Task<long> CountAllUsers()
   {
-    return await _mongoDatabaseClient.UsersCollection.CountDocumentsAsync(
-      Builders<UserDocument>.Filter.Empty,
-      new CountOptions { Hint = "_id_" }
-    );
+    return await _mongoDatabaseClient.UsersCollection.EstimatedDocumentCountAsync();
   }
 
   public async Task<long> CountAllEntries()
   {
-    return await _mongoDatabaseClient.EntriesCollection.CountDocumentsAsync(
-      Builders<EntryDocument>.Filter.Empty,
-      new CountOptions { Hint = "_id_" }
-    );
+    return await _mongoDatabaseClient.EntriesCollection.EstimatedDocumentCountAsync();
   }
 
   public async Task<long> CountAllJournals()
   {
-    return await _mongoDatabaseClient.JournalsCollection.CountDocumentsAsync(
-      Builders<JournalDocument>.Filter.Empty,
-      new CountOptions { Hint = "_id_" }
-    );
+    return await _mongoDatabaseClient.JournalsCollection.EstimatedDocumentCountAsync();
   }
 
   public async Task<long> CountJournalsForUser(string userId)

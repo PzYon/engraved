@@ -14,6 +14,18 @@ public interface IEntryRepository
     SortEntriesBy sortOrder = SortEntriesBy.DateTime
   );
 
+  // Same as GetEntriesForJournal, for callers that have already loaded the journal. An unscoped
+  // primitive: the journal must come from the scoped IJournalRepository, as that is what enforces
+  // read access.
+  Task<IEntry[]> GetEntriesForAccessibleJournal(
+    IJournal journal,
+    DateTime? fromDate = null,
+    DateTime? toDate = null,
+    IDictionary<string, string[]>? attributeValues = null,
+    string? searchText = null,
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+  );
+
   Task<IEntry[]> SearchEntries(
     string? searchText = null,
     ScheduleMode? scheduleMode = null,

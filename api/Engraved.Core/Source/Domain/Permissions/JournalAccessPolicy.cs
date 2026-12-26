@@ -34,4 +34,16 @@ public static class JournalAccessPolicy
       )
       && definition.Kind >= required;
   }
+
+  // The owner is not part of the stored permissions, so looking at those alone would miss them.
+  public static string[] GetUserIdsWithAccess(IJournal journal)
+  {
+    var userIds = journal
+      .Permissions.Where(p => p.Value.Kind != PermissionKind.None)
+      .Select(p => p.Key);
+
+    return string.IsNullOrEmpty(journal.UserId)
+      ? userIds.ToArray()
+      : userIds.Union([journal.UserId]).ToArray();
+  }
 }

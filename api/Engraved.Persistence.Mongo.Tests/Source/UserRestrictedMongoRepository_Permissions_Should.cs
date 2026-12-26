@@ -513,4 +513,36 @@ public class UserRestrictedMongoRepository_Permissions_Should
 
     await _repository.UpsertJournal(journal);
   }
+
+  [Test]
+  public async Task GetEntriesForAccessibleJournal_IsUnscoped_TrustsCallerProvidedJournal()
+  {
+    var journalId = await CreateJournalForOtherUser();
+    await _repository.UpsertEntry(new CounterEntry { ParentId = journalId });
+    IJournal journal = (await _repository.GetJournal(journalId))!;
+
+    var entries =
+      await _userRestrictedRepository.GetEntriesForAccessibleJournal(journal);
+
+    entries.Length.Should().Be(1);
+  }
+
+  [Test]
+  public async Task UpsertJournal_Update_NotPossible_WhenGrantingMyselfPermissions()
+  {
+    var journalId = await CreateJournalForOtherUser();
+    IJournal journal = (await _repository.GetJournal(journalId))!;
+    var myId = _userRestrictedRepository.CurrentUser.Value.Id!;
+
+    journal.UserId = myId;
+    journal.Permissions[myId] = new PermissionDefinition
+    {
+      Kind = PermissionKind.Write,
+    };
+
+    Assert.ThrowsAsync<NotAllowedOperationException>(async () =>
+    {
+      await _userRestrictedRepository.UpsertJournal(journal);
+    });
+  }
 }

@@ -16,11 +16,17 @@ public class GetSystemInfoQueryExecutor(
   {
     var segments = GetInformationalAssemblyVersion().Split("+");
 
+    var journalsCountTask = maintenanceRepository.CountAllJournals();
+    var entriesCountTask = maintenanceRepository.CountAllEntries();
+    var usersCountTask = maintenanceRepository.CountAllUsers();
+
+    await Task.WhenAll(journalsCountTask, entriesCountTask, usersCountTask);
+
     var systemInfo = new SystemInfo
     {
-      JournalsCount = await maintenanceRepository.CountAllJournals(),
-      EntriesCount = await maintenanceRepository.CountAllEntries(),
-      UsersCount = await maintenanceRepository.CountAllUsers(),
+      JournalsCount = journalsCountTask.Result,
+      EntriesCount = entriesCountTask.Result,
+      UsersCount = usersCountTask.Result,
     };
 
     if (segments.Length == 4)
