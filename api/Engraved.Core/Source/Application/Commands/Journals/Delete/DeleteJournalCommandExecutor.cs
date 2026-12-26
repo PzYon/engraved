@@ -1,6 +1,7 @@
 using Engraved.Core.Application.Files;
 using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
 
 namespace Engraved.Core.Application.Commands.Journals.Delete;
 
@@ -36,7 +37,7 @@ public class DeleteJournalCommandExecutor(
 
     return new CommandResult(
       command.JournalId,
-      journal.Permissions.GetUserIdsWithAccess()
+      JournalAccessPolicy.GetUserIdsWithAccess(journal)
     );
   }
 }

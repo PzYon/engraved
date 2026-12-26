@@ -2,6 +2,7 @@ using Engraved.Core.Application.Persistence;
 using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
 
 namespace Engraved.Core.Application.Commands.Journals.Edit;
 
@@ -58,7 +59,7 @@ public class EditJournalCommandExecutor(
 
     return new CommandResult(
       result.EntityId,
-      journal.Permissions.GetUserIdsWithAccess()
+      JournalAccessPolicy.GetUserIdsWithAccess(journal)
     );
   }
 

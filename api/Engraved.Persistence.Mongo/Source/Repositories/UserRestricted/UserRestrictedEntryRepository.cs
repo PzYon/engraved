@@ -8,8 +8,9 @@ namespace Engraved.Persistence.Mongo.Repositories.UserRestricted;
 
 // Decorator adding the write guards for the current user on top of the entry repository (entry
 // writes require write permission on the parent journal). Reads pass through: GetEntriesForJournal
-// is scoped via the inner repository's journal access, while SearchEntries and GetEntry are
-// unscoped primitives whose callers enforce access (see the comments in MongoEntryRepository).
+// is scoped via the inner repository's journal access, while GetEntriesForAccessibleJournal,
+// SearchEntries and GetEntry are unscoped primitives whose callers enforce access (see the comments
+// in MongoEntryRepository).
 public class UserRestrictedEntryRepository(
   MongoEntryRepository entryRepository,
   JournalWriteGuard writeGuard
@@ -26,6 +27,25 @@ public class UserRestrictedEntryRepository(
   {
     return entryRepository.GetEntriesForJournal(
       journalId,
+      fromDate,
+      toDate,
+      attributeValues,
+      searchText,
+      sortOrder
+    );
+  }
+
+  public Task<IEntry[]> GetEntriesForAccessibleJournal(
+    IJournal journal,
+    DateTime? fromDate = null,
+    DateTime? toDate = null,
+    IDictionary<string, string[]>? attributeValues = null,
+    string? searchText = null,
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+  )
+  {
+    return entryRepository.GetEntriesForAccessibleJournal(
+      journal,
       fromDate,
       toDate,
       attributeValues,

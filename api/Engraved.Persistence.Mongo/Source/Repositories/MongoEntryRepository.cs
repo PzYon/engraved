@@ -11,8 +11,8 @@ namespace Engraved.Persistence.Mongo.Repositories;
 
 // Entry data access. Note that this repository takes no IReadScope: entry read-scoping is derived
 // entirely from journal permissions, so GetEntriesForJournal delegates the permission decision to
-// the (scoped) journal repository, while SearchEntries and GetEntry are unscoped primitives whose
-// callers enforce access themselves (see the comments on those methods).
+// the (scoped) journal repository, while GetEntriesForAccessibleJournal, SearchEntries and GetEntry
+// are unscoped primitives whose callers enforce access themselves (see the comments on those methods).
 public class MongoEntryRepository(
   MongoDatabaseClient mongoDatabaseClient,
   MongoJournalRepository journalRepository
@@ -38,9 +38,32 @@ public class MongoEntryRepository(
       return [];
     }
 
+    return await GetEntriesForAccessibleJournal(
+      journal,
+      fromDate,
+      toDate,
+      attributeValues,
+      searchText,
+      sortOrder
+    );
+  }
+
+  // Unscoped primitive: this method does NOT enforce journal read-permission. It trusts the caller to
+  // pass a journal that was loaded through the scoped journal repository, which spares loading it a
+  // second time. Pinned by
+  // UserRestrictedMongoRepository_Permissions_Should.GetEntriesForAccessibleJournal_IsUnscoped_TrustsCallerProvidedJournal.
+  public async Task<IEntry[]> GetEntriesForAccessibleJournal(
+    IJournal journal,
+    DateTime? fromDate = null,
+    DateTime? toDate = null,
+    IDictionary<string, string[]>? attributeValues = null,
+    string? searchText = null,
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+  )
+  {
     var filters = new List<FilterDefinition<EntryDocument>>
     {
-      Builders<EntryDocument>.Filter.Where(d => d.ParentId == journalId),
+      Builders<EntryDocument>.Filter.Where(d => d.ParentId == journal.Id),
     };
 
     if (!string.IsNullOrEmpty(searchText))
@@ -144,7 +167,7 @@ public class MongoEntryRepository(
 
     if (scheduleMode == ScheduleMode.AnySchedule)
     {
-      filters.Add(Builders<EntryDocument>.Filter.Exists(d => d.Schedules));
+      filters.Add(ScheduleFilters.HasAnySchedule<EntryDocument>());
     }
     else if (scheduleMode == ScheduleMode.CurrentUserOnly)
     {

@@ -5,6 +5,7 @@ using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Files;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
 
 namespace Engraved.Core.Application.Commands.Entries.Upsert;
 
@@ -42,7 +43,7 @@ public abstract class BaseUpsertEntryCommandExecutor<
 
     return new CommandResult(
       result.EntityId,
-      journal.Permissions.GetUserIdsWithAccess()
+      JournalAccessPolicy.GetUserIdsWithAccess(journal)
     );
   }
 

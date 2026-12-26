@@ -31,7 +31,8 @@ public class EditJournalPermissionsCommandExecutor(
     // reject, but checking up front keeps PermissionsEnsurer from creating user records on behalf
     // of a caller that is not allowed to grant anything.
     if (
-      !JournalAccessPolicy.HasAccess(
+      journal == null
+      || !JournalAccessPolicy.HasAccess(
         journal,
         currentUser.Value.Id,
         PermissionKind.Write
@@ -43,7 +44,7 @@ public class EditJournalPermissionsCommandExecutor(
       );
     }
 
-    var userIdsBefore = journal!.Permissions.GetUserIdsWithAccess();
+    var userIdsBefore = JournalAccessPolicy.GetUserIdsWithAccess(journal);
 
     if (command.Permissions?.Count > 0)
     {
@@ -55,7 +56,7 @@ public class EditJournalPermissionsCommandExecutor(
 
     // users are affected that have permissions before or after
     var userIdsWithAccess = userIdsBefore
-      .Union(journal.Permissions.GetUserIdsWithAccess())
+      .Union(JournalAccessPolicy.GetUserIdsWithAccess(journal))
       .Distinct()
       .ToArray();
 

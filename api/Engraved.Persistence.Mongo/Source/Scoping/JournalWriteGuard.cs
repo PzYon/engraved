@@ -18,24 +18,29 @@ public class JournalWriteGuard(
 {
   public async Task EnsureUserHasWritePermission(string? journalId)
   {
-    if (!string.IsNullOrEmpty(journalId))
-    {
-      IJournal? journal = await journalRepository.GetJournalUnscoped(journalId);
-      if (
-        JournalAccessPolicy.HasAccess(
-          journal,
-          currentUser.Value.Id,
-          PermissionKind.Write
-        )
-      )
-      {
-        return;
-      }
-    }
+    IJournal? journal = string.IsNullOrEmpty(journalId)
+      ? null
+      : await journalRepository.GetJournalUnscoped(journalId);
 
-    throw new NotAllowedOperationException(
-      "Journal doesn't exist or you do not have permissions."
-    );
+    EnsureUserHasWritePermission(journal);
+  }
+
+  // For callers that already hold the journal. It must be the one stored in the database: checking a
+  // client-provided journal would let the client grant itself the permission.
+  public void EnsureUserHasWritePermission(IJournal? storedJournal)
+  {
+    if (
+      !JournalAccessPolicy.HasAccess(
+        storedJournal,
+        currentUser.Value.Id,
+        PermissionKind.Write
+      )
+    )
+    {
+      throw new NotAllowedOperationException(
+        "Journal doesn't exist or you do not have permissions."
+      );
+    }
   }
 
   public void EnsureUserId(IUserOwned entity)

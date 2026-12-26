@@ -197,4 +197,30 @@ public class UnrestrictedMongoRepository_GetAllJournals_Should
     // only the journal with a pending occurrence counts as "scheduled"
     results.Length.Should().Be(1);
   }
+
+  [Test]
+  public async Task Return_OnlyJournalsWithSchedules_WhenAnySchedule()
+  {
+    await _repository.UpsertJournal(
+      new GaugeJournal
+      {
+        Name = "Scheduled",
+        Schedules = new Dictionary<string, Schedule>
+        {
+          {
+            "max",
+            new Schedule { NextOccurrence = DateTime.Now.AddDays(3) }
+          },
+        },
+      }
+    );
+
+    var results = await _repository.GetAllJournals(
+      null,
+      ScheduleMode.AnySchedule
+    );
+
+    results.Length.Should().Be(1);
+    results[0].Name.Should().Be("Scheduled");
+  }
 }

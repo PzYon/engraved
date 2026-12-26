@@ -49,7 +49,7 @@ public class UserRestrictedJournalRepository(
 
       if (existingJournal != null)
       {
-        await writeGuard.EnsureUserHasWritePermission(journal.Id);
+        writeGuard.EnsureUserHasWritePermission(existingJournal);
 
         // ensure we don't accidentally change the owner if it's an update
         journal.UserId = existingJournal.UserId;

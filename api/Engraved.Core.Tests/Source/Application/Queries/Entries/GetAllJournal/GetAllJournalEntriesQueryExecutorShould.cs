@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Engraved.Core.Application.Persistence;
+using Engraved.Core.Application.Queries;
 using Engraved.Core.Application.Queries.Entries.GetAllJournal;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
@@ -78,6 +79,29 @@ public class GetAllJournalEntriesQueryExecutorShould
     entries.Length.Should().Be(2);
     entries[0].Id.Should().Be(newerButEditedLongAgoId);
     entries[1].Id.Should().Be(olderButRecentlyEditedId);
+  }
+
+  [Test]
+  public async Task Throw_WhenJournalIsNotAccessible()
+  {
+    UpsertResult journal = await _repo.UpsertJournal(
+      new CounterJournal { Name = "Not mine", UserId = TestIds.OtherUserId }
+    );
+    await AddCounterEntry(journal.EntityId, DateTime.Now, DateTime.Now);
+
+    TestUserRestrictedMongoRepository restrictedRepo =
+      await Util.CreateUserRestrictedMongoRepository(
+        "me",
+        TestIds.UserId,
+        true
+      );
+
+    Assert.ThrowsAsync<InvalidQueryException>(async () =>
+      await new GetAllJournalEntriesQueryExecutor(
+        restrictedRepo,
+        restrictedRepo
+      ).Execute(new GetAllJournalEntriesQuery { JournalId = journal.EntityId })
+    );
   }
 
   private async Task<string> AddScrap(

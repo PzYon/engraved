@@ -82,6 +82,25 @@ public class TestUserRestrictedMongoRepository
     );
   }
 
+  public Task<IEntry[]> GetEntriesForAccessibleJournal(
+    IJournal journal,
+    DateTime? fromDate = null,
+    DateTime? toDate = null,
+    IDictionary<string, string[]>? attributeValues = null,
+    string? searchText = null,
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+  )
+  {
+    return _entryRepository.GetEntriesForAccessibleJournal(
+      journal,
+      fromDate,
+      toDate,
+      attributeValues,
+      searchText,
+      sortOrder
+    );
+  }
+
   public Task<IEntry[]> SearchEntries(
     string? searchText,
     ScheduleMode? scheduleMode = null,
