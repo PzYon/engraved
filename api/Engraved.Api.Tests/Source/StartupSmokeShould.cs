@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Engraved.Core.Application.Commands;
 using Engraved.Core.Application.Commands.Journals.EditPermissions;
 using Engraved.Core.Application.Persistence.Repositories;
+using Engraved.Core.Domain.Users;
 using Engraved.Persistence.Mongo.Repositories;
 using Engraved.Persistence.Mongo.Repositories.UserRestricted;
 using Engraved.TestUtils;
@@ -135,6 +136,28 @@ public class StartupSmokeShould
   }
 
   [Test]
+  public async Task Return_CurrentUser_For_ValidToken()
+  {
+    var repository =
+      _factory.Services.GetRequiredService<IUnrestrictedRepository>();
+    var userName = $"{Guid.NewGuid()}@doe.ch";
+    await repository.UpsertUser(new User { Name = userName });
+
+    HttpResponseMessage response = await GetCurrentUser(userName);
+
+    response.StatusCode.Should().Be(HttpStatusCode.OK);
+    (await response.Content.ReadAsStringAsync()).Should().Contain(userName);
+  }
+
+  [Test]
+  public async Task Return_Forbidden_When_UserDoesNotExist()
+  {
+    HttpResponseMessage response = await GetCurrentUser("nobody@nowhere.ch");
+
+    response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+  }
+
+  [Test]
   public async Task Include_ActionDuration_Header_On_Responses()
   {
     HttpClient client = _factory.CreateClient();
@@ -144,12 +167,28 @@ public class StartupSmokeShould
     response.Headers.Contains("server-action-duration").Should().BeTrue();
   }
 
+  private async Task<HttpResponseMessage> GetCurrentUser(string userName)
+  {
+    HttpClient client = _factory.CreateClient();
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+      "Bearer",
+      CreateToken(new Claim(ClaimTypes.NameIdentifier, userName))
+    );
+
+    return await client.GetAsync("/api/user");
+  }
+
   private static string CreateTokenWithoutNameIdClaim()
+  {
+    return CreateToken(new Claim(ClaimTypes.Name, "someone"));
+  }
+
+  private static string CreateToken(Claim claim)
   {
     var tokenHandler = new JwtSecurityTokenHandler();
     var tokenDescriptor = new SecurityTokenDescriptor
     {
-      Subject = new ClaimsIdentity([new Claim(ClaimTypes.Name, "someone")]),
+      Subject = new ClaimsIdentity([claim]),
       Expires = DateTime.UtcNow.AddMinutes(5),
       SigningCredentials = new SigningCredentials(
         new SymmetricSecurityKey(Encoding.ASCII.GetBytes(JwtSecret)),

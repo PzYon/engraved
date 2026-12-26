@@ -32,6 +32,8 @@ builder
   {
     options.Filters.Add<PerfFilter>();
     options.Filters.Add<HttpExceptionFilter>();
+    // after HttpExceptionFilter, so that a failure to load the user is handled by it
+    options.Filters.Add<CurrentUserFilter>();
   })
   .AddJsonOptions(options =>
   {

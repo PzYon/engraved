@@ -4,29 +4,37 @@ using Engraved.Core.Domain.Users;
 
 namespace Engraved.Core.Application.CurrentUser;
 
-// Creates the Lazy<IUser> representing the current user. The lazy is shared (one instance per
-// request scope) by the UserReadScope, the JournalWriteGuard and all consumers, so the user is
-// loaded from the database at most once per request - and not at all for requests that never
-// touch user-scoped data.
-public static class CurrentUserLoader
+// Loads the current user from the database, at most once per instance (one per request scope).
+public class CurrentUserLoader(
+  IUserRepository userRepository,
+  ICurrentUserService currentUserService
+)
 {
-  public static Lazy<IUser> CreateCurrentUserLazy(
-    IUserRepository userRepository,
-    ICurrentUserService currentUserService
-  )
-  {
-    return new Lazy<IUser>(() =>
-    {
-      IUser user = currentUserService.LoadUser().Result;
-      if (string.IsNullOrEmpty(user.Name))
-      {
-        throw new NotAllowedOperationException(
-          "Current user is not available."
-        );
-      }
+  private IUser? _user;
 
-      IUser? dbUser = userRepository.GetUser(user.Id ?? user.Name).Result;
-      return dbUser ?? user;
-    });
+  // Only a loaded user is remembered, not a failure: the user may be created later in the same
+  // request (see TestDataController).
+  public async Task<IUser> Load()
+  {
+    return _user ??= await LoadFromDatabase();
+  }
+
+  // The Lazy<IUser> is shared by the UserReadScope, the JournalWriteGuard and all consumers. It can
+  // only wait synchronously, so Load should have been awaited before: CurrentUserFilter does that
+  // for every authenticated request.
+  public Lazy<IUser> CreateLazy()
+  {
+    return new Lazy<IUser>(() => Load().GetAwaiter().GetResult());
+  }
+
+  private async Task<IUser> LoadFromDatabase()
+  {
+    IUser user = await currentUserService.LoadUser();
+    if (string.IsNullOrEmpty(user.Name))
+    {
+      throw new NotAllowedOperationException("Current user is not available.");
+    }
+
+    return await userRepository.GetUser(user.Id ?? user.Name) ?? user;
   }
 }
