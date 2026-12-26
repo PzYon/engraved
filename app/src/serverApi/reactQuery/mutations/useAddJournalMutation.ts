@@ -22,7 +22,7 @@ export const useAddJournalMutation = (
       await onAdded(result);
 
       await queryClient.invalidateQueries({
-        queryKey: queryKeysFactory.journals(),
+        queryKey: queryKeysFactory.prefixes.journalLists(),
       });
 
       setAppAlert({

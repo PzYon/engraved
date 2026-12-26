@@ -1,6 +1,7 @@
 import { ServerApi } from "../../ServerApi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeysFactory } from "../queryKeysFactory";
+import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { useAppContext } from "../../../AppContext";
 import { getErrorAlert } from "./getErrorAlert";
 import { DateFormat, formatDate } from "../../../components/common/dateTypes";
@@ -31,14 +32,7 @@ export const useModifyScheduleMutation = (
         type: "success",
       });
 
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.prefixes.journals(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.prefixes.entities(),
-        }),
-      ]);
+      await invalidateJournalsAndEntities(queryClient);
     },
 
     onError: (error) =>

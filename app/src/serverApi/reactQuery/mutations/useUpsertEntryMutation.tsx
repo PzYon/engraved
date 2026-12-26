@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeysFactory } from "../queryKeysFactory";
+import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { IUpsertEntryCommand } from "../../commands/IUpsertEntryCommand";
 import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
@@ -71,8 +72,6 @@ export const useUpsertEntryMutation = (
   return useMutation({
     mutationKey: queryKeysFactory.updateEntries(journalId, entryId ?? ""),
 
-    throwOnError: false,
-
     mutationFn: async (variables: IUpsertEntryCommandVariables) => {
       const journalWithNewValues = journal
         ? getJournalWithNewAttributeValues(
@@ -131,14 +130,7 @@ export const useUpsertEntryMutation = (
         updateExistingEntryInCache(variables.command);
       }
 
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.prefixes.journals(),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeysFactory.prefixes.entities(),
-        }),
-      ]);
+      await invalidateJournalsAndEntities(queryClient);
     },
 
     onError: (error) => {
