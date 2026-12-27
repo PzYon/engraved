@@ -12,11 +12,11 @@ export const useGoToNavigationItems = (
   const { journals: viewedJournals } = useRecentlyViewedJournals();
 
   const { data: result, isFetching } = useSearchEntitiesQuery(
-    searchText,
-    false,
-    [JournalType.Scraps],
-    false,
-    true,
+    {
+      searchText,
+      onlyEntriesOfTypes: [JournalType.Scraps],
+      onlyConsiderTitle: true,
+    },
     (
       previousData: ISearchEntitiesResult | undefined,
     ): ISearchEntitiesResult | undefined =>

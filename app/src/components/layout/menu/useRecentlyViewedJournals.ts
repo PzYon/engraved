@@ -28,12 +28,7 @@ export const useRecentlyViewedJournals = (): {
 } => {
   const journalIds = getJournalIdsFromStorage();
 
-  const { journals, isLoading } = useJournalsQueryWithState(
-    undefined,
-    undefined,
-    false,
-    journalIds,
-  );
+  const { journals, isLoading } = useJournalsQueryWithState({ journalIds });
 
   return {
     journals: journalIds

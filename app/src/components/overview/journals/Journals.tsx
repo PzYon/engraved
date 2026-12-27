@@ -15,12 +15,12 @@ export const Journals: React.FC<{
   const { searchText, journalTypes } = usePageContext();
   const isOffline = useIsOffline();
 
-  const journals = useJournalsQuery(
+  const journals = useJournalsQuery({
     searchText,
     journalTypes,
     favoritesOnly,
     journalIds,
-  );
+  });
 
   if (!journals) {
     return null;

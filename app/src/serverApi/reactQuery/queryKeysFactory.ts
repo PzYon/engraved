@@ -1,6 +1,22 @@
 import { IDateConditions } from "../../components/details/JournalContext";
 import { JournalType } from "../JournalType";
 
+export interface IJournalsParams {
+  searchText?: string;
+  journalTypes?: JournalType[];
+  favoritesOnly?: boolean;
+  journalIds?: string[];
+}
+
+export interface ISearchEntitiesParams {
+  searchText?: string;
+  scheduledOnly?: boolean;
+  onlyEntriesOfTypes?: JournalType[];
+  // Otherwise nothing is searched for as long as there is no text.
+  executeWithoutConditions?: boolean;
+  onlyConsiderTitle?: boolean;
+}
+
 const journals = "journals";
 const search = "search";
 const file = "file";
@@ -30,12 +46,12 @@ export const queryKeysFactory = {
     return [file, fileId, "url"];
   },
 
-  journals(
-    searchText?: string,
-    journalTypes?: JournalType[],
-    favoritesOnly?: boolean,
-    journalIds?: string[],
-  ) {
+  journals({
+    searchText,
+    journalTypes,
+    favoritesOnly,
+    journalIds,
+  }: IJournalsParams = {}) {
     return [
       journals,
       "all",
@@ -82,19 +98,19 @@ export const queryKeysFactory = {
     return [search, "related", entityType, entityId];
   },
 
-  entities(
+  entities({
     searchText = "",
     scheduledOnly = false,
-    onlyEntriesOfTypes: JournalType[] = [],
+    onlyEntriesOfTypes = [],
     executeWithoutConditions = false,
     onlyConsiderTitle = false,
-  ) {
+  }: ISearchEntitiesParams) {
     return [
       search,
       "entities",
       searchText,
       scheduledOnly,
-      onlyEntriesOfTypes?.join(","),
+      onlyEntriesOfTypes.join(","),
       executeWithoutConditions,
       onlyConsiderTitle,
     ];

@@ -37,8 +37,8 @@ describe("cache consistency", () => {
   describe("invalidation", () => {
     const journalLists = {
       "all journals": queryKeysFactory.journals(),
-      favorites: queryKeysFactory.journals(undefined, [], true),
-      "searched journals": queryKeysFactory.journals("text"),
+      favorites: queryKeysFactory.journals({ favoritesOnly: true }),
+      "searched journals": queryKeysFactory.journals({ searchText: "text" }),
     };
 
     const everything = {
@@ -52,7 +52,10 @@ describe("cache consistency", () => {
       ),
       "all entries": queryKeysFactory.entries(),
       "searched entries": queryKeysFactory.entries("text"),
-      scheduled: queryKeysFactory.entities("", true, [], true),
+      scheduled: queryKeysFactory.entities({
+        scheduledOnly: true,
+        executeWithoutConditions: true,
+      }),
     };
 
     async function getInvalidatedBy(
@@ -164,7 +167,10 @@ describe("cache consistency", () => {
     const listed = { id: journalId, name: "listed" } as IJournal;
 
     beforeEach(() => {
-      queryClient.setQueryData(queryKeysFactory.journals("text"), [listed]);
+      queryClient.setQueryData(
+        queryKeysFactory.journals({ searchText: "text" }),
+        [listed],
+      );
       // never answers, so only what is cached can be seen
       vi.spyOn(ServerApi, "getJournal").mockReturnValue(new Promise(() => {}));
       vi.spyOn(ServerApi, "getJournals").mockReturnValue(new Promise(() => {}));
@@ -184,7 +190,7 @@ describe("cache consistency", () => {
 
       const { result } = renderHook(
         () => {
-          useJournalsQuery("text");
+          useJournalsQuery({ searchText: "text" });
           return useJournalQuery(journalId);
         },
         { wrapper },

@@ -20,7 +20,7 @@ export const JournalSelector: React.FC<{
 
   const { user } = useAppContext();
 
-  const journals = useJournalsQuery("", [JournalType.Scraps]);
+  const journals = useJournalsQuery({ journalTypes: [JournalType.Scraps] });
 
   const [selectedJournalId, setSelectedJournalId] = useState<string>(
     () =>

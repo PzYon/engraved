@@ -18,7 +18,10 @@ export const useDueSchedules = (): IDueSchedulesWithJournals => {
 
   // Same query as the scheduled page, so both share the cached result and its
   // invalidation on entry/schedule mutations.
-  const { data } = useSearchEntitiesQuery(undefined, true, undefined, true);
+  const { data } = useSearchEntitiesQuery({
+    scheduledOnly: true,
+    executeWithoutConditions: true,
+  });
 
   const [now, setNow] = useState(() => new Date());
 
