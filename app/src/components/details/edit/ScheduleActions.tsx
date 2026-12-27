@@ -4,7 +4,7 @@ import { ISchedule } from "../../../serverApi/ISchedule";
 import { IEntry } from "../../../serverApi/IEntry";
 import { IJournal } from "../../../serverApi/IJournal";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
-import { parseDate } from "./parseDate";
+import { getNextRecurrence } from "./getNextRecurrence";
 import {
   getItemActionQueryParams,
   useItemAction,
@@ -17,7 +17,6 @@ import { ICommandResult } from "../../../serverApi/ICommandResult";
 export const ScheduleActions: React.FC<{
   hasSchedule: boolean;
   isRecurring: boolean;
-  isInPast: boolean;
   schedule?: ISchedule;
   entry?: IEntry;
   journal?: IJournal;
@@ -30,56 +29,51 @@ export const ScheduleActions: React.FC<{
 }> = ({
   hasSchedule,
   isRecurring,
-  isInPast,
   schedule,
   entry,
   journal,
   modifyScheduleMutation,
 }) => {
-  const { closeAction } = useItemAction();
+  const { closeAction, openAction } = useItemAction();
   const overviewListContext = useOverviewListContext();
 
   if (!hasSchedule) return null;
 
-  const isUpcomingRecurrence = isRecurring && !isInPast;
-
   return (
     <MainButtons>
-      {isUpcomingRecurrence ? (
-        <Button
-          sx={{ width: "100%" }}
-          variant="contained"
-          onClick={removeSchedule}
-        >
-          Remove schedule
-        </Button>
-      ) : (
-        <Button
-          sx={{ width: "100%" }}
-          variant="contained"
-          onClick={completeSchedule}
-        >
-          {isRecurring ? (
-            <>
-              Reschedule&nbsp;
-              <ScheduledInfo
-                schedule={schedule!}
-                showNextIfPassed={true}
-                showRecurrenceInfo={true}
-              />
-            </>
-          ) : (
-            <>Mark {entry ? "entry" : "journal"} as done</>
-          )}
-        </Button>
-      )}
-      {isRecurring && isInPast ? (
+      <Button
+        sx={{ width: "100%", flexDirection: "column" }}
+        variant="contained"
+        onClick={completeSchedule}
+      >
+        Mark {entry ? "entry" : "journal"} as done
+        {isRecurring ? (
+          <NextRecurrence>
+            Next:&nbsp;
+            <ScheduledInfo
+              schedule={schedule!}
+              showNextRecurrence={true}
+              showRecurrenceInfo={true}
+            />
+          </NextRecurrence>
+        ) : null}
+      </Button>
+      {isRecurring ? (
         <Button
           sx={{ width: "100%" }}
           variant="outlined"
           onClick={removeSchedule}
         >
           Remove schedule
+        </Button>
+      ) : null}
+      {entry ? (
+        <Button
+          sx={{ width: "100%" }}
+          variant="outlined"
+          onClick={() => openAction("delete", entry.id)}
+        >
+          Delete entry
         </Button>
       ) : null}
     </MainButtons>
@@ -97,7 +91,7 @@ export const ScheduleActions: React.FC<{
 
     modifyScheduleMutation.mutate({
       nextOccurrence: isRecurring
-        ? (parseDate(schedule?.recurrence?.dateString ?? "").date ?? null)
+        ? (getNextRecurrence(schedule!) ?? null)
         : null,
       recurrence: schedule?.recurrence,
       onClickUrl: `${location.origin}/journals/details/${journalId}/?${new URLSearchParams(getItemActionQueryParams("schedule", itemId)).toString()}`,
@@ -113,4 +107,10 @@ const MainButtons = styled("div")`
   flex-direction: column;
   gap: 10px;
   margin-top: ${(p) => p.theme.spacing(2)};
+`;
+
+const NextRecurrence = styled("span")`
+  display: flex;
+  font-size: smaller;
+  text-transform: none;
 `;
