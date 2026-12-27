@@ -28,21 +28,52 @@ import { IUpsertTimerEntryCommand } from "../../../serverApi/commands/IUpsertTim
 import { useUpsertEntryMutation } from "../../../serverApi/reactQuery/mutations/useUpsertEntryMutation";
 import { DialogFormButtonContainer } from "../../common/FormButtonContainer";
 import { IGaugeEntry } from "../../../serverApi/IGaugeEntry";
-import { ServerApi } from "../../../serverApi/ServerApi";
 import { Scrap } from "../scraps/Scrap";
 import { ScrapsJournalType } from "../../../journalTypes/ScrapsJournalType";
 import { IScrapEntry, ScrapType } from "../../../serverApi/IScrapEntry";
 import { useItemAction } from "../../common/actions/searchParamHooks";
 import { LogBookJournalType } from "../../../journalTypes/LogBookJournalType";
 import { getSubmitTexts } from "./getSubmitTexts";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useJournalQuery } from "../../../serverApi/reactQuery/queries/useJournalQuery";
+import { useActiveEntryQuery } from "../../../serverApi/reactQuery/queries/useActiveEntryQuery";
 
 export const UpsertEntryAction: React.FC<{
   journal?: IJournal;
   entry?: IEntry;
-}> = ({ journal: initialJournal, entry: initialEntry }) => {
-  const { journal, entry } = useUpsertEntryData(initialJournal, initialEntry);
+}> = ({ journal, entry }) => {
+  if (!journal) {
+    return entry ? <EditEntry entry={entry} /> : null;
+  }
 
+  if (!entry && journal.type === JournalType.Timer) {
+    return <StartOrStopTimer journal={journal} />;
+  }
+
+  return <UpsertEntryForm journal={journal} entry={entry} />;
+};
+
+const EditEntry: React.FC<{ entry: IEntry }> = ({ entry }) => {
+  const journal = useJournalQuery(entry.parentId ?? "");
+
+  return journal ? <UpsertEntryForm journal={journal} entry={entry} /> : null;
+};
+
+const StartOrStopTimer: React.FC<{ journal: IJournal }> = ({ journal }) => {
+  const { activeEntry, isChecking } = useActiveEntryQuery(journal.id ?? "");
+
+  // Not even with what is cached: offering to start a timer that is already
+  // running would add a second entry.
+  if (isChecking || activeEntry === undefined) {
+    return null;
+  }
+
+  return <UpsertEntryForm journal={journal} entry={activeEntry ?? undefined} />;
+};
+
+const UpsertEntryForm: React.FC<{
+  journal: IJournal;
+  entry?: IEntry;
+}> = ({ journal, entry }) => {
   if (
     journal.type === JournalType.Scraps ||
     journal.type === JournalType.LogBook
@@ -64,7 +95,7 @@ export const UpsertEntryAction: React.FC<{
       // the form takes its initial values from the entry
       key={entry?.id}
       journal={journal}
-      entry={entry ?? undefined}
+      entry={entry}
     />
   );
 
@@ -266,43 +297,4 @@ const UpsertEntryActionInternal: React.FC<{
   function resetSelectors() {
     setForceResetSelectors(Math.random().toString());
   }
-};
-
-const useUpsertEntryData = (
-  initialJournal?: IJournal,
-  initialEntry?: IEntry,
-): { journal: IJournal; entry: IEntry | null } => {
-  type UpsertEntryDataQueryParams = {
-    initialJournal?: IJournal;
-    initialEntry?: IEntry;
-    initialEntryParentId: string | null;
-  };
-
-  const { data } = useSuspenseQuery({
-    queryKey: [
-      "upsert-entry-data",
-      {
-        initialJournal,
-        initialEntry,
-        initialEntryParentId: initialEntry?.parentId ?? null,
-      },
-    ],
-    queryFn: async ({ queryKey }) => {
-      const [, params] = queryKey as [string, UpsertEntryDataQueryParams];
-
-      const journal = params.initialJournal
-        ? params.initialJournal
-        : await ServerApi.getJournal(params.initialEntryParentId!);
-
-      const entry = params.initialEntry
-        ? params.initialEntry
-        : journal.type !== JournalType.Timer
-          ? null
-          : await ServerApi.getActiveEntry(journal.id ?? "");
-
-      return { journal, entry };
-    },
-  });
-
-  return data;
 };
