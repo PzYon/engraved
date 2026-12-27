@@ -33,7 +33,8 @@ export const queryKeysFactory = {
     journals: () => [journals],
     // The lists of journals only, whatever they are filtered by.
     journalLists: () => [journals, "all"],
-    entities: () => [search, "entities"],
+    // Whatever is searched for, including what is related to something.
+    entities: () => [search],
   },
 
   isWorthPersisting(queryKey: readonly unknown[]) {

@@ -19,6 +19,8 @@ const getFileUrlOptions = (fileId: string) =>
     queryFn: () => ServerApi.getFileUrl(fileId),
     staleTime,
     gcTime: staleTime,
+    // Only once expired: a new URL makes the browser load the file again.
+    refetchOnWindowFocus: true,
   });
 
 // For asking on demand - opening a file, or placing one in the text - rather than for rendering.

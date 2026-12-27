@@ -56,6 +56,7 @@ describe("cache consistency", () => {
         scheduledOnly: true,
         executeWithoutConditions: true,
       }),
+      "related items": queryKeysFactory.relatedEntities("entry-id", "Entry"),
     };
 
     async function getInvalidatedBy(
@@ -87,6 +88,18 @@ describe("cache consistency", () => {
     }
 
     it.each<[string, () => () => Promise<unknown>]>([
+      [
+        "adding a journal",
+        () => {
+          const { mutateAsync } = useAddJournalMutation(
+            "name",
+            "",
+            JournalType.Gauge,
+            async () => {},
+          );
+          return () => mutateAsync();
+        },
+      ],
       [
         "deleting a journal",
         () => {
@@ -130,18 +143,6 @@ describe("cache consistency", () => {
     });
 
     it.each<[string, () => () => Promise<unknown>]>([
-      [
-        "adding a journal",
-        () => {
-          const { mutateAsync } = useAddJournalMutation(
-            "name",
-            "",
-            JournalType.Gauge,
-            async () => {},
-          );
-          return () => mutateAsync();
-        },
-      ],
       [
         "adding a favorite",
         () => {
