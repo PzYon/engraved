@@ -94,7 +94,11 @@ export const ScrapMarkdown: React.FC<{ editModeActions?: IAction[] }> = ({
   return (
     <PlaceImageContext.Provider value={isEditMode ? placeImage : undefined}>
       <ScrapBody
-        actions={[ActionFactory.copyValueToClipboard(notes, setAppAlert)]}
+        actions={
+          notes?.trim()
+            ? [ActionFactory.copyValueToClipboard(notes, setAppAlert)]
+            : []
+        }
       >
         {isEditMode ? (
           <div style={{ marginTop: "10px" }}>

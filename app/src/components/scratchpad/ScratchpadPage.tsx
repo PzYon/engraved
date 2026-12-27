@@ -27,11 +27,14 @@ export const ScratchpadPage: React.FC = () => {
   // one viewed. Deciding this only once would go by what was cached, which can
   // be outdated.
   const [pickedEditMode, setIsEditMode] = useState<boolean>();
-  const isEditMode = pickedEditMode ?? !content.trim();
+  const hasContent = !!content.trim();
+  const isEditMode = pickedEditMode ?? !hasContent;
 
   const [editorKey, setEditorKey] = useState(0);
 
-  const copyAction = ActionFactory.copyValueToClipboard(content, setAppAlert);
+  const copyActions = hasContent
+    ? [ActionFactory.copyValueToClipboard(content, setAppAlert)]
+    : [];
 
   const deleteAction: IAction = {
     key: "delete",
@@ -107,7 +110,7 @@ export const ScratchpadPage: React.FC = () => {
               actions={
                 isEditMode
                   ? [
-                      copyAction,
+                      ...copyActions,
                       ActionFactory.save(
                         async () => {
                           save();
@@ -119,7 +122,7 @@ export const ScratchpadPage: React.FC = () => {
                       deleteAction,
                     ]
                   : [
-                      copyAction,
+                      ...copyActions,
                       {
                         ...ActionFactory.editScrap(
                           () => setIsEditMode(true),
