@@ -1,6 +1,5 @@
 import { useAppContext } from "../../../AppContext";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeysFactory } from "../queryKeysFactory";
 import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { ServerApi } from "../../ServerApi";
 import { IJournal } from "../../IJournal";
@@ -11,8 +10,6 @@ export const useEditJournalMutation = (journalId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.editJournal(journalId),
-
     mutationFn: async (variables: {
       journal: IJournal;
       tagIds?: string[];

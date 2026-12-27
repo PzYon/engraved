@@ -9,8 +9,6 @@ export const useSetFavoriteMutation = (journalId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.modifyUser(),
-
     mutationFn: (variables: { isFavorite: boolean }) =>
       variables.isFavorite
         ? ServerApi.addJournalToFavorites(journalId)

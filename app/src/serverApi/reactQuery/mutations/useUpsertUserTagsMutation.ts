@@ -9,8 +9,6 @@ export const useUpdateUserTagsMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.modifyUser(),
-
     mutationFn: (variables: { tagNames: Record<string, string> }) =>
       ServerApi.updateUserTags(variables.tagNames),
 

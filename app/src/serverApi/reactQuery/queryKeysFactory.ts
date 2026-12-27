@@ -24,10 +24,6 @@ export const queryKeysFactory = {
     return !shortLivedKeys.includes(queryKey[0] as string);
   },
 
-  entry(entryId: string) {
-    return ["entry", entryId];
-  },
-
   // Not nested under the entry holding the file: the same file can be placed in more than one scrap,
   // and a key per file lets those share one cached URL.
   fileUrl(fileId: string) {
@@ -54,18 +50,6 @@ export const queryKeysFactory = {
     return [journals, journalId ?? ""];
   },
 
-  addJournal() {
-    return [journals, "add"];
-  },
-
-  editJournal(journalId: string) {
-    return [journals, journalId, "edit"];
-  },
-
-  deleteJournal(journalId: string) {
-    return [journals, journalId, "delete"];
-  },
-
   // Matches every list of a journal's entries, whatever it is filtered by.
   allJournalEntries(journalId: string) {
     return [journals, journalId, "entries"];
@@ -88,18 +72,6 @@ export const queryKeysFactory = {
 
   activeEntry(journalId: string) {
     return [journals, journalId, "active-entry"];
-  },
-
-  updateEntries(journalId: string, entryId: string) {
-    return [journals, journalId, "entry", "update", entryId];
-  },
-
-  deleteEntry(journalId: string, entryId: string) {
-    return [journals, journalId, "entry", "delete", entryId];
-  },
-
-  moveEntry(entryId: string, journalId: string) {
-    return [journals, journalId, entryId];
   },
 
   entries(searchText?: string, journalTypes?: JournalType[]) {
@@ -136,16 +108,8 @@ export const queryKeysFactory = {
     return ["admin", "users"];
   },
 
-  deleteAdminUser(userId: string) {
-    return ["admin", "users", userId, "delete"];
-  },
-
   appVersion() {
     return [appVersion];
-  },
-
-  modifyUser() {
-    return ["user"];
   },
 
   scratchpad() {

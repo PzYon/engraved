@@ -109,14 +109,14 @@ describe("cache consistency", () => {
       [
         "deleting an entry",
         () => {
-          const { mutateAsync } = useDeleteEntryMutation(journalId, "entry-id");
+          const { mutateAsync } = useDeleteEntryMutation("entry-id");
           return () => mutateAsync();
         },
       ],
       [
         "moving an entry",
         () => {
-          const { mutateAsync } = useMoveEntryMutation("entry-id", journalId);
+          const { mutateAsync } = useMoveEntryMutation("entry-id");
           return () => mutateAsync({ targetJournalId: "other-id" });
         },
       ],

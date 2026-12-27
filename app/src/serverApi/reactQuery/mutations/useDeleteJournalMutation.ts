@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeysFactory } from "../queryKeysFactory";
 import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
@@ -13,8 +12,6 @@ export const useDeleteJournalMutation = (
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.deleteJournal(journalId),
-
     mutationFn: async () => {
       await ServerApi.deleteJournal(journalId);
     },

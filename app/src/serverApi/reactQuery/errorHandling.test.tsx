@@ -80,7 +80,7 @@ describe("error handling of the query client", () => {
       "Failed to move entry",
       () => {
         vi.spyOn(ServerApi, "moveEntry").mockRejectedValue(new Error("500"));
-        const { mutate } = useMoveEntryMutation("entry-id", "journal-id");
+        const { mutate } = useMoveEntryMutation("entry-id");
         return () => mutate({ targetJournalId: "other-id" });
       },
     ],
@@ -89,7 +89,7 @@ describe("error handling of the query client", () => {
       "Failed to delete entry",
       () => {
         vi.spyOn(ServerApi, "deleteEntry").mockRejectedValue(new Error("500"));
-        const { mutate } = useDeleteEntryMutation("journal-id", "entry-id");
+        const { mutate } = useDeleteEntryMutation("entry-id");
         return () => mutate();
       },
     ],

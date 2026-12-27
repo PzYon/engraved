@@ -12,8 +12,6 @@ export const useDeleteAdminUserMutation = (
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.deleteAdminUser(userId),
-
     mutationFn: async () => {
       const { confirmationToken } =
         await ServerApi.requestDeleteUserConfirmation(userId);

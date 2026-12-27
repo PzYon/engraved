@@ -20,7 +20,7 @@ export const MoveScrapAction: React.FC<{ entry: IScrapEntry }> = ({
     undefined,
   );
 
-  const mutation = useMoveEntryMutation(entry.id ?? "", entry.parentId ?? "");
+  const mutation = useMoveEntryMutation(entry.id ?? "");
 
   if (!entry) {
     return null;

@@ -1,4 +1,3 @@
-import { queryKeysFactory } from "../queryKeysFactory";
 import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
 import { getErrorAlert } from "./getErrorAlert";
@@ -8,8 +7,6 @@ export const useCleanupTagsMutation = () => {
   const { setAppAlert } = useAppContext();
 
   return useMutation({
-    mutationKey: queryKeysFactory.modifyUser(),
-
     mutationFn: (variables: { isDryRun: boolean }) =>
       ServerApi.cleanupUserTags(variables.isDryRun),
 

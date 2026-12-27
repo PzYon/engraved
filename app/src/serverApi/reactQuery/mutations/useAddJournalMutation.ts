@@ -16,7 +16,6 @@ export const useAddJournalMutation = (
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.addJournal(),
     mutationFn: () => ServerApi.addJournal(name, description, journalType),
     onSuccess: async (result: ICommandResult) => {
       await onAdded(result);
