@@ -62,6 +62,44 @@ describe("LoginHandler", () => {
       expect(results.length).toBe(2);
       expect(results[1]).toBe("second");
     });
+
+    it("should execute the other methods when one fails after login", async () => {
+      const loginHandler = new LoginHandler(() => delayAndReturn(10));
+
+      const results = await Promise.allSettled([
+        loginHandler.loginAndRetry(() => Promise.reject(new Error("failed"))),
+        loginHandler.loginAndRetry(() => Promise.resolve("second")),
+      ]);
+
+      expect(results).toEqual([
+        { status: "rejected", reason: new Error("failed") },
+        { status: "fulfilled", value: "second" },
+      ]);
+    });
+
+    it("should fail for all methods when login fails, and login again the next time", async () => {
+      const login = vi
+        .fn<() => Promise<void>>()
+        .mockRejectedValueOnce(new Error("no login"))
+        .mockResolvedValue();
+      const callServer = vi.fn(() => Promise.resolve("result"));
+
+      const loginHandler = new LoginHandler(login);
+
+      const results = await Promise.allSettled([
+        loginHandler.loginAndRetry(callServer),
+        loginHandler.loginAndRetry(callServer),
+      ]);
+
+      expect(results).toEqual([
+        { status: "rejected", reason: new Error("no login") },
+        { status: "rejected", reason: new Error("no login") },
+      ]);
+      expect(callServer).not.toHaveBeenCalled();
+
+      expect(await loginHandler.loginAndRetry(callServer)).toBe("result");
+      expect(login).toHaveBeenCalledTimes(2);
+    });
   });
 });
 

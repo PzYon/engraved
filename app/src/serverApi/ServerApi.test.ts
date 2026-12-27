@@ -158,5 +158,23 @@ describe("ServerApi", () => {
 
       await expect(search).rejects.toMatchObject({ name: "AbortError" });
     });
+
+    it("should still be able to abort a request that is retried", async () => {
+      const FreshServerApi = await importFreshServerApi();
+      await FreshServerApi.authenticate("google-credential");
+
+      fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+
+      const { signal } = new AbortController();
+      await FreshServerApi.searchEntities("text", false, [], false, signal);
+
+      expect(getRequestedPaths()).toEqual([
+        "/auth/google",
+        "/search/entities",
+        "/auth/refresh",
+        "/search/entities",
+      ]);
+      expect(fetchMock.mock.calls[3][1].signal).toBe(signal);
+    });
   });
 });
