@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeysFactory } from "../queryKeysFactory";
+import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { ServerApi } from "../../ServerApi";
 import { ICommandResult } from "../../ICommandResult";
 import { JournalType } from "../../JournalType";
@@ -20,9 +20,7 @@ export const useAddJournalMutation = (
     onSuccess: async (result: ICommandResult) => {
       await onAdded(result);
 
-      await queryClient.invalidateQueries({
-        queryKey: queryKeysFactory.prefixes.journalLists(),
-      });
+      await invalidateJournalsAndEntities(queryClient);
 
       setAppAlert({
         title: `Added journal ${name}`,

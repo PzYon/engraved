@@ -13,6 +13,7 @@ export const useApiSystemInfoQuery = () => {
     queryFn: () => ServerApi.getSystemInfo(),
 
     staleTime,
+    refetchOnWindowFocus: true,
   });
 
   return data;
