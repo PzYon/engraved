@@ -45,7 +45,7 @@ export const NavigationActionContainer: React.FC<{
           mouseEvent="onMouseUp"
           touchEvent={false}
         >
-          {/* Contain suspension (e.g. the add/edit-entry form's data query) to
+          {/* Contain suspension (e.g. a date selector that is loaded lazily) to
               this panel. Without a local boundary it bubbles to the route-level
               Suspense, which would blank the whole surrounding list. */}
           <InnerInner>
