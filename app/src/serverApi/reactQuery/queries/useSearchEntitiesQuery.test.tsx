@@ -35,7 +35,7 @@ describe("useSearchEntitiesQuery", () => {
 
   it("aborts the search for a text that has been changed", async () => {
     const { result, rerender } = renderHook(
-      ({ text }) => useSearchEntitiesQuery(text),
+      ({ text }) => useSearchEntitiesQuery({ searchText: text }),
       { wrapper, initialProps: { text: "a" } },
     );
 
@@ -53,7 +53,11 @@ describe("useSearchEntitiesQuery", () => {
 
   it("caches the scheduled items even when they are not shown anymore", async () => {
     const { unmount } = renderHook(
-      () => useSearchEntitiesQuery(undefined, true, undefined, true),
+      () =>
+        useSearchEntitiesQuery({
+          scheduledOnly: true,
+          executeWithoutConditions: true,
+        }),
       { wrapper },
     );
 
@@ -64,7 +68,10 @@ describe("useSearchEntitiesQuery", () => {
 
     expect(
       queryClient.getQueryData(
-        queryKeysFactory.entities(undefined, true, undefined, true),
+        queryKeysFactory.entities({
+          scheduledOnly: true,
+          executeWithoutConditions: true,
+        }),
       ),
     ).toEqual(scheduled);
   });

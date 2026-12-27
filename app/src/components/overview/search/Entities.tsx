@@ -18,12 +18,11 @@ export const Entities: React.FC<{
   const { user } = useAppContext();
   const { searchText } = usePageContext();
 
-  const { data: queryResult } = useSearchEntitiesQuery(
+  const { data: queryResult } = useSearchEntitiesQuery({
     searchText,
-    isSchedule,
-    undefined,
+    scheduledOnly: isSchedule,
     executeWithoutConditions,
-  );
+  });
 
   if (!queryResult?.entities) {
     return null;

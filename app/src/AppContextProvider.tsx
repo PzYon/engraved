@@ -24,7 +24,6 @@ export const AppContextProvider: React.FC<{
     return {
       setAppAlert,
       user,
-      setUser,
       reloadUser: async () => {
         const reloadedUser = await ServerApi.getCurrentUser();
         setUser(reloadedUser);

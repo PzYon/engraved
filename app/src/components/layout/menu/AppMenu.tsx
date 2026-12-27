@@ -35,8 +35,7 @@ export const AppMenu: React.FC<{ close: () => void }> = ({ close }) => {
   const [areFavoritesExpanded, setAreFavoritesExpanded] = useState(false);
 
   const favoriteJournals =
-    useJournalsQuery(undefined, [], true, undefined, areFavoritesExpanded) ??
-    [];
+    useJournalsQuery({ favoritesOnly: true }, areFavoritesExpanded) ?? [];
 
   const [areRecentlyViewExpanded, setAreRecentlyViewExpanded] = useState(false);
 

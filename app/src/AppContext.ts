@@ -5,14 +5,12 @@ import { IAppAlert } from "./components/errorHandling/IAppAlert";
 export interface IAppContext {
   setAppAlert: (appAlert: IAppAlert | null) => void;
   user: IUser;
-  setUser: (user: IUser) => void;
   reloadUser: () => Promise<void>;
 }
 
 export const AppContext = createContext<IAppContext>({
   setAppAlert: null!,
   user: null!,
-  setUser: null!,
   reloadUser: null!,
 });
 

@@ -1,6 +1,5 @@
 import { ServerApi } from "../../ServerApi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeysFactory } from "../queryKeysFactory";
 import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { useAppContext } from "../../../AppContext";
 import { getErrorAlert } from "./getErrorAlert";
@@ -16,8 +15,6 @@ export const useModifyScheduleMutation = (
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.journal(journalId),
-
     mutationFn: (variables: IScheduleDefinition) => {
       return entryId
         ? ServerApi.modifyEntrySchedule(entryId, variables)

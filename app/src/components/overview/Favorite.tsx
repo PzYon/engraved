@@ -2,40 +2,29 @@ import React from "react";
 import { useAppContext } from "../../AppContext";
 import { ActionIconButton } from "../common/actions/ActionIconButton";
 import Star from "@mui/icons-material/Star";
-import { useAddJournalToFavoritesMutation } from "../../serverApi/reactQuery/mutations/useAddJournalToFavoritesMutation";
-import { useRemoveJournalFromFavoritesMutation } from "../../serverApi/reactQuery/mutations/useRemoveJournalFromFavoritesMutation";
+import { useSetFavoriteMutation } from "../../serverApi/reactQuery/mutations/useSetFavoriteMutation";
 import { styled } from "@mui/material";
 import StarBorder from "@mui/icons-material/StarBorder";
 
 export const Favorite: React.FC<{ journalId: string }> = ({ journalId }) => {
   const { user } = useAppContext();
 
-  const addMutation = useAddJournalToFavoritesMutation(journalId);
-  const removeMutation = useRemoveJournalFromFavoritesMutation(journalId);
+  const { mutate } = useSetFavoriteMutation(journalId);
 
-  if ((user.favoriteJournalIds ?? []).indexOf(journalId) > -1) {
-    return (
-      <ButtonContainer>
-        <ActionIconButton
-          action={{
-            icon: <Star fontSize="small" />,
-            label: "Remove from favorites",
-            key: "unlike",
-            onClick: () => removeMutation.mutate(),
-          }}
-        />
-      </ButtonContainer>
-    );
-  }
+  const isFavorite = (user.favoriteJournalIds ?? []).includes(journalId);
 
   return (
     <ButtonContainer>
       <ActionIconButton
         action={{
-          icon: <StarBorder fontSize="small" />,
-          label: "Add to favorites",
-          key: "like",
-          onClick: () => addMutation.mutate(),
+          icon: isFavorite ? (
+            <Star fontSize="small" />
+          ) : (
+            <StarBorder fontSize="small" />
+          ),
+          label: isFavorite ? "Remove from favorites" : "Add to favorites",
+          key: isFavorite ? "unlike" : "like",
+          onClick: () => mutate({ isFavorite: !isFavorite }),
         }}
       />
     </ButtonContainer>

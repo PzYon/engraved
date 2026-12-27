@@ -14,7 +14,10 @@ describe("queryKeysFactory", () => {
     });
 
     it.each([
-      ["what a search returned", queryKeysFactory.entities("some text")],
+      [
+        "what a search returned",
+        queryKeysFactory.entities({ searchText: "some text" }),
+      ],
       [
         "what is related to an entry",
         queryKeysFactory.relatedEntities("entry-id", "Entry"),

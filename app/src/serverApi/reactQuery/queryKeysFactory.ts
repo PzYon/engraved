@@ -1,6 +1,22 @@
 import { IDateConditions } from "../../components/details/JournalContext";
 import { JournalType } from "../JournalType";
 
+export interface IJournalsParams {
+  searchText?: string;
+  journalTypes?: JournalType[];
+  favoritesOnly?: boolean;
+  journalIds?: string[];
+}
+
+export interface ISearchEntitiesParams {
+  searchText?: string;
+  scheduledOnly?: boolean;
+  onlyEntriesOfTypes?: JournalType[];
+  // Otherwise nothing is searched for as long as there is no text.
+  executeWithoutConditions?: boolean;
+  onlyConsiderTitle?: boolean;
+}
+
 const journals = "journals";
 const search = "search";
 const file = "file";
@@ -24,22 +40,18 @@ export const queryKeysFactory = {
     return !shortLivedKeys.includes(queryKey[0] as string);
   },
 
-  entry(entryId: string) {
-    return ["entry", entryId];
-  },
-
   // Not nested under the entry holding the file: the same file can be placed in more than one scrap,
   // and a key per file lets those share one cached URL.
   fileUrl(fileId: string) {
     return [file, fileId, "url"];
   },
 
-  journals(
-    searchText?: string,
-    journalTypes?: JournalType[],
-    favoritesOnly?: boolean,
-    journalIds?: string[],
-  ) {
+  journals({
+    searchText,
+    journalTypes,
+    favoritesOnly,
+    journalIds,
+  }: IJournalsParams = {}) {
     return [
       journals,
       "all",
@@ -52,18 +64,6 @@ export const queryKeysFactory = {
 
   journal(journalId: string | undefined) {
     return [journals, journalId ?? ""];
-  },
-
-  addJournal() {
-    return [journals, "add"];
-  },
-
-  editJournal(journalId: string) {
-    return [journals, journalId, "edit"];
-  },
-
-  deleteJournal(journalId: string) {
-    return [journals, journalId, "delete"];
   },
 
   // Matches every list of a journal's entries, whatever it is filtered by.
@@ -90,18 +90,6 @@ export const queryKeysFactory = {
     return [journals, journalId, "active-entry"];
   },
 
-  updateEntries(journalId: string, entryId: string) {
-    return [journals, journalId, "entry", "update", entryId];
-  },
-
-  deleteEntry(journalId: string, entryId: string) {
-    return [journals, journalId, "entry", "delete", entryId];
-  },
-
-  moveEntry(entryId: string, journalId: string) {
-    return [journals, journalId, entryId];
-  },
-
   entries(searchText?: string, journalTypes?: JournalType[]) {
     return [journals, "entries", searchText ?? "", journalTypes?.join() ?? ""];
   },
@@ -110,19 +98,19 @@ export const queryKeysFactory = {
     return [search, "related", entityType, entityId];
   },
 
-  entities(
+  entities({
     searchText = "",
     scheduledOnly = false,
-    onlyEntriesOfTypes: JournalType[] = [],
+    onlyEntriesOfTypes = [],
     executeWithoutConditions = false,
     onlyConsiderTitle = false,
-  ) {
+  }: ISearchEntitiesParams) {
     return [
       search,
       "entities",
       searchText,
       scheduledOnly,
-      onlyEntriesOfTypes?.join(","),
+      onlyEntriesOfTypes.join(","),
       executeWithoutConditions,
       onlyConsiderTitle,
     ];
@@ -136,16 +124,8 @@ export const queryKeysFactory = {
     return ["admin", "users"];
   },
 
-  deleteAdminUser(userId: string) {
-    return ["admin", "users", userId, "delete"];
-  },
-
   appVersion() {
     return [appVersion];
-  },
-
-  modifyUser() {
-    return ["user"];
   },
 
   scratchpad() {

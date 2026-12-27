@@ -1,47 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { IJournal } from "../../IJournal";
-import { queryKeysFactory } from "../queryKeysFactory";
+import { IJournalsParams, queryKeysFactory } from "../queryKeysFactory";
 import { ServerApi } from "../../ServerApi";
-import { JournalType } from "../../JournalType";
 
 export const useJournalsQuery = (
-  searchText?: string,
-  journalTypes?: JournalType[],
-  favoritesOnly?: boolean,
-  journalIds?: string[],
+  params: IJournalsParams,
   enabled = true,
-): IJournal[] =>
-  useJournalsQueryWithState(
-    searchText,
-    journalTypes,
-    favoritesOnly,
-    journalIds,
-    enabled,
-  ).journals;
+): IJournal[] => useJournalsQueryWithState(params, enabled).journals;
 
 export const useJournalsQueryWithState = (
-  searchText?: string,
-  journalTypes?: JournalType[],
-  favoritesOnly?: boolean,
-  journalIds?: string[],
+  params: IJournalsParams,
   enabled = true,
 ): { journals: IJournal[]; isLoading: boolean } => {
   const { data: journals, isLoading } = useQuery<IJournal[]>({
-    enabled: enabled,
+    enabled,
 
-    queryKey: queryKeysFactory.journals(
-      searchText,
-      journalTypes,
-      favoritesOnly,
-      journalIds,
-    ),
+    queryKey: queryKeysFactory.journals(params),
 
     queryFn: () =>
       ServerApi.getJournals(
-        searchText,
-        journalTypes,
-        favoritesOnly,
-        journalIds,
+        params.searchText,
+        params.journalTypes,
+        params.favoritesOnly,
+        params.journalIds,
       ),
   });
 

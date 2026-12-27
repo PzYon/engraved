@@ -1,6 +1,5 @@
 import { ServerApi } from "../../ServerApi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeysFactory } from "../queryKeysFactory";
 import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { IUpdatePermissions } from "../../IUpdatePermissions";
 import { useAppContext } from "../../../AppContext";
@@ -11,8 +10,6 @@ export const useModifyJournalPermissionsMutation = (journalId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: queryKeysFactory.journal(journalId),
-
     mutationFn: (variables: { newPermissions: IUpdatePermissions }) =>
       ServerApi.modifyJournalPermissions(journalId, variables.newPermissions),
 

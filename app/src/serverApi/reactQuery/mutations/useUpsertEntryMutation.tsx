@@ -67,8 +67,6 @@ export const useUpsertEntryMutation = (
   }
 
   return useMutation({
-    mutationKey: queryKeysFactory.updateEntries(journalId, entryId ?? ""),
-
     mutationFn: async (variables: IUpsertEntryCommandVariables) => {
       const journalWithNewValues = journal
         ? getJournalWithNewAttributeValues(

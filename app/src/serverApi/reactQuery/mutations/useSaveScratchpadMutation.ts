@@ -9,8 +9,6 @@ export const useSaveScratchpadMutation = () => {
   // No onError: a failed save is kept as a draft and tried again (see
   // useScratchpad).
   return useMutation({
-    mutationKey: queryKeysFactory.scratchpad(),
-
     mutationFn: (content: string) => ServerApi.saveScratchpad(content),
 
     // A load that is still under way would bring back the text from before

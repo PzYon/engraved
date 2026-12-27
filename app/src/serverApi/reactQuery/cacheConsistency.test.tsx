@@ -6,20 +6,18 @@ import { queryKeysFactory } from "./queryKeysFactory";
 import { useJournalQuery } from "./queries/useJournalQuery";
 import { useJournalsQuery } from "./queries/useJournalsQuery";
 import { useAddJournalMutation } from "./mutations/useAddJournalMutation";
-import { useAddJournalToFavoritesMutation } from "./mutations/useAddJournalToFavoritesMutation";
 import { useDeleteEntryMutation } from "./mutations/useDeleteEntryMutation";
 import { useDeleteJournalMutation } from "./mutations/useDeleteJournalMutation";
 import { useEditJournalMutation } from "./mutations/useEditJournalMutation";
 import { useModifyJournalPermissionsMutation } from "./mutations/useModifyJournalPermissionsMutation";
 import { useMoveEntryMutation } from "./mutations/useMoveEntryMutation";
-import { useRemoveJournalFromFavoritesMutation } from "./mutations/useRemoveJournalFromFavoritesMutation";
+import { useSetFavoriteMutation } from "./mutations/useSetFavoriteMutation";
 import { ServerApi } from "../ServerApi";
 import { IJournal } from "../IJournal";
-import { IUser } from "../IUser";
 import { JournalType } from "../JournalType";
 
 vi.mock("../../AppContext", () => ({
-  useAppContext: () => ({ setAppAlert: vi.fn(), setUser: vi.fn() }),
+  useAppContext: () => ({ setAppAlert: vi.fn(), reloadUser: vi.fn() }),
 }));
 
 const journalId = "journal-id";
@@ -39,8 +37,8 @@ describe("cache consistency", () => {
   describe("invalidation", () => {
     const journalLists = {
       "all journals": queryKeysFactory.journals(),
-      favorites: queryKeysFactory.journals(undefined, [], true),
-      "searched journals": queryKeysFactory.journals("text"),
+      favorites: queryKeysFactory.journals({ favoritesOnly: true }),
+      "searched journals": queryKeysFactory.journals({ searchText: "text" }),
     };
 
     const everything = {
@@ -54,7 +52,10 @@ describe("cache consistency", () => {
       ),
       "all entries": queryKeysFactory.entries(),
       "searched entries": queryKeysFactory.entries("text"),
-      scheduled: queryKeysFactory.entities("", true, [], true),
+      scheduled: queryKeysFactory.entities({
+        scheduledOnly: true,
+        executeWithoutConditions: true,
+      }),
     };
 
     async function getInvalidatedBy(
@@ -72,7 +73,6 @@ describe("cache consistency", () => {
       ] as const) {
         vi.spyOn(ServerApi, method).mockResolvedValue({ entityId: "id" });
       }
-      vi.spyOn(ServerApi, "getCurrentUser").mockResolvedValue({} as IUser);
 
       Object.values(everything).forEach((key) =>
         queryClient.setQueryData(key, []),
@@ -112,14 +112,14 @@ describe("cache consistency", () => {
       [
         "deleting an entry",
         () => {
-          const { mutateAsync } = useDeleteEntryMutation(journalId, "entry-id");
+          const { mutateAsync } = useDeleteEntryMutation("entry-id");
           return () => mutateAsync();
         },
       ],
       [
         "moving an entry",
         () => {
-          const { mutateAsync } = useMoveEntryMutation("entry-id", journalId);
+          const { mutateAsync } = useMoveEntryMutation("entry-id");
           return () => mutateAsync({ targetJournalId: "other-id" });
         },
       ],
@@ -145,16 +145,15 @@ describe("cache consistency", () => {
       [
         "adding a favorite",
         () => {
-          const { mutateAsync } = useAddJournalToFavoritesMutation(journalId);
-          return () => mutateAsync();
+          const { mutateAsync } = useSetFavoriteMutation(journalId);
+          return () => mutateAsync({ isFavorite: true });
         },
       ],
       [
         "removing a favorite",
         () => {
-          const { mutateAsync } =
-            useRemoveJournalFromFavoritesMutation(journalId);
-          return () => mutateAsync();
+          const { mutateAsync } = useSetFavoriteMutation(journalId);
+          return () => mutateAsync({ isFavorite: false });
         },
       ],
     ])("covers only the lists of journals after %s", async (_, useMutate) => {
@@ -168,7 +167,10 @@ describe("cache consistency", () => {
     const listed = { id: journalId, name: "listed" } as IJournal;
 
     beforeEach(() => {
-      queryClient.setQueryData(queryKeysFactory.journals("text"), [listed]);
+      queryClient.setQueryData(
+        queryKeysFactory.journals({ searchText: "text" }),
+        [listed],
+      );
       // never answers, so only what is cached can be seen
       vi.spyOn(ServerApi, "getJournal").mockReturnValue(new Promise(() => {}));
       vi.spyOn(ServerApi, "getJournals").mockReturnValue(new Promise(() => {}));
@@ -188,7 +190,7 @@ describe("cache consistency", () => {
 
       const { result } = renderHook(
         () => {
-          useJournalsQuery("text");
+          useJournalsQuery({ searchText: "text" });
           return useJournalQuery(journalId);
         },
         { wrapper },
