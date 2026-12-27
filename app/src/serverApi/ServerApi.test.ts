@@ -133,5 +133,30 @@ describe("ServerApi", () => {
 
       expect(getRequestedPaths()).toEqual(["/wake/me/up"]);
     });
+
+    it("should abort a search when it is told to", async () => {
+      const FreshServerApi = await importFreshServerApi();
+      await FreshServerApi.authenticate("google-credential");
+
+      fetchMock.mockImplementation(
+        (_, { signal }) =>
+          new Promise((_, reject) =>
+            signal!.addEventListener("abort", () => reject(signal!.reason)),
+          ),
+      );
+
+      const controller = new AbortController();
+      const search = FreshServerApi.searchEntities(
+        "text",
+        false,
+        [],
+        false,
+        controller.signal,
+      );
+      await nextTask();
+      controller.abort();
+
+      await expect(search).rejects.toMatchObject({ name: "AbortError" });
+    });
   });
 });

@@ -27,13 +27,18 @@ export const useSearchEntitiesQuery = (
       onlyConsiderTitle,
     ),
 
-    queryFn: () =>
+    queryFn: (context) =>
       executeWithoutConditions || searchText
         ? ServerApi.searchEntities(
             searchText ?? "",
             scheduledOnly ?? false,
             onlyEntriesOfTypes ?? [],
             onlyConsiderTitle ?? false,
+            // Aborts the search for a text that has been changed since. Only
+            // read for those, as reading it is what makes React Query drop a
+            // request nobody waits for anymore: the scheduled items are worth
+            // caching even when the page has been left in the meantime.
+            searchText ? context.signal : undefined,
           )
         : Promise.resolve({} as ISearchEntitiesResult),
 
