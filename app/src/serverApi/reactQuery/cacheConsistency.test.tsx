@@ -15,11 +15,10 @@ import { useMoveEntryMutation } from "./mutations/useMoveEntryMutation";
 import { useRemoveJournalFromFavoritesMutation } from "./mutations/useRemoveJournalFromFavoritesMutation";
 import { ServerApi } from "../ServerApi";
 import { IJournal } from "../IJournal";
-import { IUser } from "../IUser";
 import { JournalType } from "../JournalType";
 
 vi.mock("../../AppContext", () => ({
-  useAppContext: () => ({ setAppAlert: vi.fn(), setUser: vi.fn() }),
+  useAppContext: () => ({ setAppAlert: vi.fn(), reloadUser: vi.fn() }),
 }));
 
 const journalId = "journal-id";
@@ -72,7 +71,6 @@ describe("cache consistency", () => {
       ] as const) {
         vi.spyOn(ServerApi, method).mockResolvedValue({ entityId: "id" });
       }
-      vi.spyOn(ServerApi, "getCurrentUser").mockResolvedValue({} as IUser);
 
       Object.values(everything).forEach((key) =>
         queryClient.setQueryData(key, []),

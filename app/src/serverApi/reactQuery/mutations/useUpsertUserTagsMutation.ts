@@ -3,12 +3,10 @@ import { queryKeysFactory } from "../queryKeysFactory";
 import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
 import { getErrorAlert } from "./getErrorAlert";
-import { useReloadUser } from "./useReloadUser";
 
 export const useUpdateUserTagsMutation = () => {
-  const { setAppAlert } = useAppContext();
+  const { setAppAlert, reloadUser } = useAppContext();
   const queryClient = useQueryClient();
-  const reloadUser = useReloadUser();
 
   return useMutation({
     mutationKey: queryKeysFactory.modifyUser(),

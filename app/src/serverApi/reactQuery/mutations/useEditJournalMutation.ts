@@ -4,13 +4,11 @@ import { queryKeysFactory } from "../queryKeysFactory";
 import { invalidateJournalsAndEntities } from "./invalidateJournalsAndEntities";
 import { ServerApi } from "../../ServerApi";
 import { IJournal } from "../../IJournal";
-import { useReloadUser } from "./useReloadUser";
 import { getErrorAlert } from "./getErrorAlert";
 
 export const useEditJournalMutation = (journalId: string) => {
-  const { setAppAlert } = useAppContext();
+  const { setAppAlert, reloadUser } = useAppContext();
   const queryClient = useQueryClient();
-  const reloadUser = useReloadUser();
 
   return useMutation({
     mutationKey: queryKeysFactory.editJournal(journalId),
