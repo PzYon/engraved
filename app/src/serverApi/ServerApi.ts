@@ -1,7 +1,6 @@
 import { IEntry } from "./IEntry";
 import { IJournal } from "./IJournal";
 import { JournalType } from "./JournalType";
-import { IJournalAttributes } from "./IJournalAttributes";
 import { IAddJournalCommand } from "./commands/IAddJournalCommand";
 import { IUpsertEntryCommand } from "./commands/IUpsertEntryCommand";
 import { IEditJournalCommand } from "./commands/IEditJournalCommand";
@@ -18,7 +17,6 @@ import { IUpdatePermissions } from "./IUpdatePermissions";
 import { IJournalAttributeValues } from "./IJournalAttributeValues";
 import { stringifyAttributeValues } from "./stringifyAttributeValues";
 import { IDateConditions } from "../components/details/JournalContext";
-import { IJournalThresholdDefinitions } from "./IJournalThresholdDefinitions";
 import { LoadingHandler } from "./LoadingHandler";
 import { SessionExpiryHandler } from "./SessionExpiryHandler";
 import { IGetAllEntriesQueryResult } from "./IGetAllEntriesQueryResult";
@@ -35,7 +33,6 @@ import { IScheduleDefinition } from "./IScheduleDefinition";
 import { ICleanupUserTagsCommandResult } from "./CleanupUserTagsResult";
 import { ICleanupUserTagsCommand } from "./ICleanupUserTagsCommand";
 import { StorageWrapper } from "../util/StorageWrapper";
-import { IJournalCustomProps } from "./IJournalCustomProps";
 import { IScratchpad } from "./IScratchpad";
 
 type HttpMethod = "GET" | "PUT" | "POST" | "PATCH" | "DELETE";
@@ -319,21 +316,16 @@ export class ServerApi {
 
   static async editJournal(
     journalId: string,
-    name: string | undefined,
-    description: string | undefined,
-    notes: string | undefined,
-    attributes: IJournalAttributes | undefined,
-    thresholds: IJournalThresholdDefinitions | undefined,
-    customProps: (Record<string, unknown> & IJournalCustomProps) | undefined,
+    journal: IJournal,
   ): Promise<ICommandResult> {
     const payload: IEditJournalCommand = {
       journalId: journalId,
-      name: name,
-      description: description,
-      notes: notes,
-      attributes: attributes,
-      thresholds: thresholds,
-      customProps: customProps,
+      name: journal.name,
+      description: journal.description,
+      notes: journal.notes,
+      attributes: journal.attributes,
+      thresholds: journal.thresholds,
+      customProps: journal.customProps,
     };
 
     return await ServerApi.executeRequest("/journals/", "PUT", payload);
