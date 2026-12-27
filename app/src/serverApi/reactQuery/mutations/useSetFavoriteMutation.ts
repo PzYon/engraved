@@ -4,14 +4,17 @@ import { ServerApi } from "../../ServerApi";
 import { useAppContext } from "../../../AppContext";
 import { getErrorAlert } from "./getErrorAlert";
 
-export const useRemoveJournalFromFavoritesMutation = (journalId: string) => {
+export const useSetFavoriteMutation = (journalId: string) => {
   const { setAppAlert, reloadUser } = useAppContext();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: queryKeysFactory.modifyUser(),
 
-    mutationFn: () => ServerApi.removeJournalFromFavorites(journalId),
+    mutationFn: (variables: { isFavorite: boolean }) =>
+      variables.isFavorite
+        ? ServerApi.addJournalToFavorites(journalId)
+        : ServerApi.removeJournalFromFavorites(journalId),
 
     onSuccess: async () => {
       await Promise.all([
@@ -22,7 +25,14 @@ export const useRemoveJournalFromFavoritesMutation = (journalId: string) => {
       ]);
     },
 
-    onError: (error) =>
-      setAppAlert(getErrorAlert("Failed to remove from favorites", error)),
+    onError: (error, variables) =>
+      setAppAlert(
+        getErrorAlert(
+          variables.isFavorite
+            ? "Failed to add to favorites"
+            : "Failed to remove from favorites",
+          error,
+        ),
+      ),
   });
 };

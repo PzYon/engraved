@@ -6,13 +6,12 @@ import { queryKeysFactory } from "./queryKeysFactory";
 import { useJournalQuery } from "./queries/useJournalQuery";
 import { useJournalsQuery } from "./queries/useJournalsQuery";
 import { useAddJournalMutation } from "./mutations/useAddJournalMutation";
-import { useAddJournalToFavoritesMutation } from "./mutations/useAddJournalToFavoritesMutation";
 import { useDeleteEntryMutation } from "./mutations/useDeleteEntryMutation";
 import { useDeleteJournalMutation } from "./mutations/useDeleteJournalMutation";
 import { useEditJournalMutation } from "./mutations/useEditJournalMutation";
 import { useModifyJournalPermissionsMutation } from "./mutations/useModifyJournalPermissionsMutation";
 import { useMoveEntryMutation } from "./mutations/useMoveEntryMutation";
-import { useRemoveJournalFromFavoritesMutation } from "./mutations/useRemoveJournalFromFavoritesMutation";
+import { useSetFavoriteMutation } from "./mutations/useSetFavoriteMutation";
 import { ServerApi } from "../ServerApi";
 import { IJournal } from "../IJournal";
 import { JournalType } from "../JournalType";
@@ -143,16 +142,15 @@ describe("cache consistency", () => {
       [
         "adding a favorite",
         () => {
-          const { mutateAsync } = useAddJournalToFavoritesMutation(journalId);
-          return () => mutateAsync();
+          const { mutateAsync } = useSetFavoriteMutation(journalId);
+          return () => mutateAsync({ isFavorite: true });
         },
       ],
       [
         "removing a favorite",
         () => {
-          const { mutateAsync } =
-            useRemoveJournalFromFavoritesMutation(journalId);
-          return () => mutateAsync();
+          const { mutateAsync } = useSetFavoriteMutation(journalId);
+          return () => mutateAsync({ isFavorite: false });
         },
       ],
     ])("covers only the lists of journals after %s", async (_, useMutate) => {
