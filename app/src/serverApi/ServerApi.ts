@@ -526,6 +526,7 @@ export class ServerApi {
     scheduledOnly: boolean,
     onlyEntriesOfTypes: JournalType[],
     onlyConsiderTitle: boolean,
+    signal?: AbortSignal,
   ): Promise<ISearchEntitiesResult> {
     const urlParams = new URLSearchParams();
 
@@ -547,7 +548,13 @@ export class ServerApi {
 
     const params = toQueryString(urlParams);
 
-    return await ServerApi.executeRequest(`/search/entities${params}`);
+    return await ServerApi.executeRequest(
+      `/search/entities${params}`,
+      "GET",
+      undefined,
+      false,
+      signal,
+    );
   }
 
   static async getRelatedEntities(
@@ -607,6 +614,7 @@ export class ServerApi {
     method: HttpMethod = "GET",
     payload: unknown = undefined,
     isRetry = false,
+    signal: AbortSignal | undefined = undefined,
   ): Promise<T> {
     try {
       ServerApi.loadingHandler.oneMore();
@@ -617,7 +625,12 @@ export class ServerApi {
 
       const start = performance.now();
 
-      const response = await ServerApi.getResponse(url, method, payload);
+      const response = await ServerApi.getResponse(
+        url,
+        method,
+        payload,
+        signal,
+      );
 
       ServerApi.printPerfData(method, url, response, start);
 
@@ -630,7 +643,9 @@ export class ServerApi {
 
       if (response.status === 401 && !isRetry) {
         // First try a silent refresh-token exchange; only if that fails fall
-        // back to a full Google sign-in.
+        // back to a full Google sign-in. The retries go without the signal:
+        // the login handler drops the requests waiting for the sign-in when
+        // the first one fails, and an aborted one would.
         if (await ServerApi.refreshSession()) {
           return ServerApi.executeRequest(url, method, payload, true);
         }
@@ -650,6 +665,7 @@ export class ServerApi {
     url: string,
     method: HttpMethod,
     payload: unknown,
+    signal: AbortSignal | undefined,
   ) {
     const requestConfig: RequestInit = {
       method: method,
@@ -658,6 +674,7 @@ export class ServerApi {
       credentials: urlsUsingTheRefreshTokenCookie.includes(url)
         ? "include"
         : "same-origin",
+      signal,
     };
 
     return await fetch(new Request(this.getBaseUrl() + url), requestConfig);
