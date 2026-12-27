@@ -34,7 +34,7 @@ export const ScheduleActions: React.FC<{
   journal,
   modifyScheduleMutation,
 }) => {
-  const { closeAction } = useItemAction();
+  const { closeAction, openAction } = useItemAction();
   const overviewListContext = useOverviewListContext();
 
   if (!hasSchedule) return null;
@@ -65,6 +65,15 @@ export const ScheduleActions: React.FC<{
           onClick={removeSchedule}
         >
           Remove schedule
+        </Button>
+      ) : null}
+      {entry ? (
+        <Button
+          sx={{ width: "100%" }}
+          variant="outlined"
+          onClick={() => openAction("delete", entry.id)}
+        >
+          Delete entry
         </Button>
       ) : null}
     </MainButtons>

@@ -8,6 +8,8 @@ import {
   navigateToScheduledPage,
 } from "../src/utils/navigateTo";
 import { isAndroidTest } from "../src/utils/isAndroidTest";
+import { DeleteAction } from "../src/poms/deleteAction";
+import { ScheduledPage } from "../src/poms/scheduledPage";
 import { ScrapsJournalPage } from "../src/poms/scrapsJournalPage";
 import { ScrapMarkdownComponent } from "../src/poms/scrapMarkdownComponent";
 
@@ -53,6 +55,28 @@ test("add schedule to entry and mark as done", async ({ page, testData }) => {
 
   const entriesPage = await navigateToEntriesPage(page);
   await entriesPage.expectToShowEntity(entityId);
+});
+
+test("delete entry from schedule action", async ({ page, testData }) => {
+  const journalPage = await seedScrapsJournal(page, testData);
+
+  const quickNotificationDialog = await journalPage.clickAddQuickScrapAction();
+
+  await quickNotificationDialog.selectJournal("My Journal");
+  await quickNotificationDialog.typeTitle("Do Stuff tom at 17:30");
+  const entityId = await quickNotificationDialog.clickSave();
+
+  await page.goto(`/scheduled?action-key=schedule&selected-item=${entityId}`);
+
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await expect(page).toHaveURL(/action-key=delete/);
+
+  const deleteAction = new DeleteAction(page, "Entry");
+  await deleteAction.clickFirstDeleteButton();
+  await deleteAction.typeInConfirmationTextBox("delete");
+  await deleteAction.clickSecondDeleteButton();
+
+  await new ScheduledPage(page).expectNotToShowEntity(entityId);
 });
 
 test("auto-save keeps an existing schedule", async ({ page, testData }) => {

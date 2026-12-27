@@ -4,14 +4,16 @@ import { UseMutationResult } from "@tanstack/react-query";
 import { ScheduleActions } from "./ScheduleActions";
 import { ISchedule } from "../../../serverApi/ISchedule";
 import { IEntry } from "../../../serverApi/IEntry";
+import { IJournal } from "../../../serverApi/IJournal";
 import { ICommandResult } from "../../../serverApi/ICommandResult";
 import { IScheduleDefinition } from "../../../serverApi/IScheduleDefinition";
 
 const closeAction = vi.fn();
+const openAction = vi.fn();
 const mutate = vi.fn();
 
 vi.mock("../../common/actions/searchParamHooks", () => ({
-  useItemAction: () => ({ closeAction }),
+  useItemAction: () => ({ closeAction, openAction }),
   getItemActionQueryParams: () => ({}),
 }));
 
@@ -30,13 +32,18 @@ const recurringSchedule: ISchedule = {
   recurrence: { dateString: "tue at 10:00" },
 };
 
-const renderActions = (isRecurring: boolean) =>
+const renderActions = (
+  isRecurring: boolean,
+  entity: { entry?: IEntry; journal?: IJournal } = {
+    entry: { id: "entry-id", parentId: "journal-id" } as IEntry,
+  },
+) =>
   render(
     <ScheduleActions
       hasSchedule={true}
       isRecurring={isRecurring}
       schedule={isRecurring ? recurringSchedule : { nextOccurrence: "x" }}
-      entry={{ id: "entry-id", parentId: "journal-id" } as IEntry}
+      {...entity}
       modifyScheduleMutation={
         { mutate } as unknown as UseMutationResult<
           ICommandResult,
@@ -51,6 +58,7 @@ const renderActions = (isRecurring: boolean) =>
 describe("ScheduleActions", () => {
   beforeEach(() => {
     closeAction.mockClear();
+    openAction.mockClear();
     mutate.mockClear();
     vi.useFakeTimers({ now });
   });
@@ -80,6 +88,24 @@ describe("ScheduleActions", () => {
     expect(
       screen.queryByRole("button", { name: "Remove schedule" }),
     ).toBeNull();
+  });
+
+  it.each([true, false])(
+    "opens the delete action of an entry (recurring: %s)",
+    (isRecurring) => {
+      renderActions(isRecurring);
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete entry" }));
+
+      expect(openAction).toHaveBeenCalledWith("delete", "entry-id");
+      expect(mutate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("does not offer to delete a journal", () => {
+    renderActions(false, { journal: { id: "journal-id" } as IJournal });
+
+    expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
   });
 
   it("moves an upcoming recurring entry past the completed occurrence", () => {

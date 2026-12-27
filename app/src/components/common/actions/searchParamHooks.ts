@@ -152,6 +152,15 @@ export const useItemAction = () => {
       };
     },
 
+    openAction: (actionKey: ActionKey, itemId: string | undefined) => {
+      navigate({
+        to: ".",
+        resetScroll: false,
+        search: (prev) =>
+          mergeSearch(prev, getItemActionQueryParams(actionKey, itemId)),
+      });
+    },
+
     closeAction: () => {
       const search = getCurrentSearch();
 
