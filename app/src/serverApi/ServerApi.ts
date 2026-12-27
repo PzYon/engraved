@@ -643,15 +643,13 @@ export class ServerApi {
 
       if (response.status === 401 && !isRetry) {
         // First try a silent refresh-token exchange; only if that fails fall
-        // back to a full Google sign-in. The retries go without the signal:
-        // the login handler drops the requests waiting for the sign-in when
-        // the first one fails, and an aborted one would.
+        // back to a full Google sign-in.
         if (await ServerApi.refreshSession()) {
-          return ServerApi.executeRequest(url, method, payload, true);
+          return ServerApi.executeRequest(url, method, payload, true, signal);
         }
 
         return this._loginHandler.loginAndRetry(() =>
-          ServerApi.executeRequest(url, method, payload, true),
+          ServerApi.executeRequest(url, method, payload, true, signal),
         );
       }
 
