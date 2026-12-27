@@ -16,7 +16,6 @@ import { ISchedule } from "../../../serverApi/ISchedule";
 import { Properties } from "../../common/Properties";
 import EditNotificationsOutlined from "@mui/icons-material/EditNotificationsOutlined";
 import { ActionIconButton } from "../../common/actions/ActionIconButton";
-import { isAfter } from "date-fns";
 import { useItemAction } from "../../common/actions/searchParamHooks";
 import { ScheduleActions } from "./ScheduleActions";
 import { ScheduleEditForm } from "./ScheduleEditForm";
@@ -37,10 +36,6 @@ export const EditScheduleAction: React.FC<{
 
   const hasSchedule = !!schedule?.nextOccurrence;
   const isRecurring = !!schedule?.recurrence?.dateString;
-  const isInPast =
-    hasSchedule && schedule?.nextOccurrence
-      ? isAfter(new Date(), schedule.nextOccurrence)
-      : false;
 
   const { closeAction } = useItemAction();
 
@@ -97,7 +92,6 @@ export const EditScheduleAction: React.FC<{
       <ScheduleActions
         hasSchedule={hasSchedule}
         isRecurring={isRecurring}
-        isInPast={isInPast}
         schedule={schedule}
         entry={entry}
         journal={journal}

@@ -3,15 +3,14 @@ import { DateFormat } from "../../common/dateTypes";
 import ReplayOutlined from "@mui/icons-material/ReplayOutlined";
 import { ISchedule } from "../../../serverApi/ISchedule";
 import React from "react";
-import { parseDate } from "../../details/edit/parseDate";
-import { isAfter } from "date-fns";
+import { getNextRecurrence } from "../../details/edit/getNextRecurrence";
 import { Tooltip } from "@mui/material";
 
 export const ScheduledInfo: React.FC<{
   schedule: ISchedule;
-  showNextIfPassed?: boolean;
+  showNextRecurrence?: boolean;
   showRecurrenceInfo?: boolean;
-}> = ({ schedule, showNextIfPassed, showRecurrenceInfo }) => {
+}> = ({ schedule, showNextRecurrence, showRecurrenceInfo }) => {
   return (
     <span
       style={{
@@ -20,9 +19,13 @@ export const ScheduledInfo: React.FC<{
       }}
     >
       <FormatDate
-        value={getDateValue()}
+        value={
+          (showNextRecurrence
+            ? getNextRecurrence(schedule)?.toString()
+            : undefined) ?? schedule.nextOccurrence
+        }
         dateFormat={DateFormat.relativeToNow}
-        noToggle={showNextIfPassed}
+        noToggle={showNextRecurrence}
       />
       {schedule.recurrence?.dateString && showRecurrenceInfo ? (
         <span style={{ marginLeft: "8px" }}>
@@ -38,20 +41,4 @@ export const ScheduledInfo: React.FC<{
       ) : null}
     </span>
   );
-
-  function getDateValue() {
-    if (
-      showNextIfPassed &&
-      schedule.recurrence?.dateString &&
-      schedule.nextOccurrence &&
-      isAfter(new Date(), schedule.nextOccurrence)
-    ) {
-      return (
-        parseDate(schedule.recurrence.dateString).date?.toString() ??
-        schedule.nextOccurrence
-      );
-    }
-
-    return schedule.nextOccurrence;
-  }
 };

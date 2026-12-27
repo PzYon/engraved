@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { UseMutationResult } from "@tanstack/react-query";
 import { ScheduleActions } from "./ScheduleActions";
@@ -23,17 +23,18 @@ vi.mock("../../overview/scheduled/ScheduledInfo", () => ({
   ScheduledInfo: () => <span>in 2 days</span>,
 }));
 
+const now = new Date(2026, 11, 27, 9, 0); // sunday
+
 const recurringSchedule: ISchedule = {
-  nextOccurrence: "2020-01-01T10:00:00Z",
-  recurrence: { dateString: "every 2 days" },
+  nextOccurrence: new Date(2026, 11, 29, 10, 0).toISOString(),
+  recurrence: { dateString: "tue at 10:00" },
 };
 
-const renderActions = (isRecurring: boolean, isInPast: boolean) =>
+const renderActions = (isRecurring: boolean) =>
   render(
     <ScheduleActions
       hasSchedule={true}
       isRecurring={isRecurring}
-      isInPast={isInPast}
       schedule={isRecurring ? recurringSchedule : { nextOccurrence: "x" }}
       entry={{ id: "entry-id", parentId: "journal-id" } as IEntry}
       modifyScheduleMutation={
@@ -51,12 +52,15 @@ describe("ScheduleActions", () => {
   beforeEach(() => {
     closeAction.mockClear();
     mutate.mockClear();
+    vi.useFakeTimers({ now });
   });
 
-  it("offers to remove the schedule of a due recurring entry", () => {
-    renderActions(true, true);
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
-    expect(screen.getByRole("button", { name: /Reschedule/ })).toBeDefined();
+  it("offers to remove the schedule of a recurring entry", () => {
+    renderActions(true);
 
     fireEvent.click(screen.getByRole("button", { name: "Remove schedule" }));
 
@@ -68,7 +72,7 @@ describe("ScheduleActions", () => {
   });
 
   it("does not offer to clear the schedule of a non-recurring entry", () => {
-    renderActions(false, true);
+    renderActions(false);
 
     expect(
       screen.getByRole("button", { name: "Mark entry as done" }),
@@ -78,12 +82,19 @@ describe("ScheduleActions", () => {
     ).toBeNull();
   });
 
-  it("only offers to remove the schedule of an upcoming recurring entry", () => {
-    renderActions(true, false);
+  it("moves an upcoming recurring entry past the completed occurrence", () => {
+    renderActions(true);
 
-    expect(
-      screen.getByRole("button", { name: "Remove schedule" }),
-    ).toBeDefined();
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(
+      screen.getByRole("button", { name: /Mark entry as done.*Next:/ }),
+    );
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nextOccurrence: new Date(2027, 0, 5, 10, 0),
+        recurrence: recurringSchedule.recurrence,
+      }),
+    );
+    expect(closeAction).toHaveBeenCalled();
   });
 });
