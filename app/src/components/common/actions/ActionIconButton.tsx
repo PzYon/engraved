@@ -15,6 +15,9 @@ export const ActionIconButton: React.FC<{
 
   const { title, ...commonProps } = getCommonProps();
 
+  // The tooltip would cover the panel of the action.
+  const tooltip = isActive ? "" : title;
+
   useEngravedHotkeys(
     action.hotkey,
     (keyboardEvent) => {
@@ -39,7 +42,7 @@ export const ActionIconButton: React.FC<{
 
   function getNoButtonIcon() {
     return (
-      <Tooltip title={title}>
+      <Tooltip title={tooltip}>
         <NoButtonIcon
           key={action.key}
           {...commonProps}
@@ -77,7 +80,7 @@ export const ActionIconButton: React.FC<{
   }
 
   return (
-    <Tooltip title={title}>
+    <Tooltip title={tooltip}>
       <IconButton
         key={action.key}
         {...commonProps}

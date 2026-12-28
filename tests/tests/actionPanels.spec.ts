@@ -116,4 +116,46 @@ test.describe("action panels", () => {
     await expect(page).not.toHaveURL(/action-key=/);
     expect(await lastItem.boundingBox()).toEqual(before);
   });
+
+  test("editing an entry does not move the table", async ({
+    page,
+    testData,
+  }) => {
+    const { journals } = await testData.seed({
+      journals: [
+        {
+          name: "Journal",
+          type: "Gauge",
+          entries: [{ value: 11 }, { value: 22 }],
+        },
+      ],
+    });
+    await page.goto(`/journals/details/${journals[0].journalId}`);
+
+    const cell = (value: string) =>
+      page.getByRole("cell", { name: value, exact: true });
+    await expect(cell("11")).toBeVisible();
+    await expect(cell("22")).toBeVisible();
+
+    // the date selector for adding an entry is loaded lazily and moves the rows
+    await expect(
+      page.getByTestId("entries-table").getByText("now", { exact: true }),
+    ).toBeVisible();
+
+    const values = await page.getByRole("cell", { name: /^(11|22)$/ }).all();
+    const lastCell = values[1];
+    const before = await lastCell.boundingBox();
+
+    await page.getByLabel("Edit entry", { exact: true }).first().click();
+
+    const panel = page.getByRole("dialog", { name: "Edit entry" });
+    await expect(panel).toBeVisible();
+    expect(await lastCell.boundingBox()).toEqual(before);
+
+    await panel.getByLabel("Value", { exact: true }).fill("33");
+    await panel.getByRole("button", { name: "Update entry" }).click();
+
+    await expect(panel).toBeHidden();
+    await expect(cell("33")).toBeVisible();
+  });
 });
