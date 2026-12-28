@@ -39,6 +39,27 @@ export class TimerJournalPage extends JournalPage {
     await expect(this.page.getByText("Updated entry")).toBeVisible();
   }
 
+  async moveStartDateOfRunningEntry(index: number) {
+    await this.tableRows.nth(index).getByLabel("Edit entry").click();
+
+    const stopButton = this.page.getByRole("button", {
+      name: "Stop",
+      exact: true,
+    });
+
+    // without any other change, saving stops the timer even if there is no end
+    // date
+    await expect(stopButton).toBeVisible();
+    await this.page.getByRole("button", { name: "clear" }).click();
+    await expect(stopButton).toBeVisible();
+
+    await this.page.getByRole("button", { name: "-5min" }).first().click();
+    await this.page.getByRole("button", { name: "Update entry" }).click();
+
+    await expect(this.page.getByText("Updated entry")).toBeVisible();
+    await expect(this.runningChip).toBeVisible();
+  }
+
   async validateNumberOfTableRows(expected: number) {
     await expect(this.tableRows).toHaveCount(expected);
   }
