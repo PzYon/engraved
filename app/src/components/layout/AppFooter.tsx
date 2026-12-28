@@ -57,8 +57,12 @@ export const AppFooter: React.FC = () => {
               sx={{
                 display: "flex",
                 justifyContent: "end",
+                gap: 1,
               }}
             >
+              {buildInfo.branchName ? (
+                <BranchName>{buildInfo.branchName}</BranchName>
+              ) : null}
               <ActionLink
                 action={{
                   label: "View on Github",
@@ -93,6 +97,11 @@ const Column = styled("div")`
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+`;
+
+// Branch names can be long and offer few places to break on a narrow screen.
+const BranchName = styled("span")`
+  overflow-wrap: anywhere;
 `;
 
 const StatElement: React.FC<{ value: string; isAdmin?: boolean }> = ({

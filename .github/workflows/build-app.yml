@@ -107,6 +107,8 @@ jobs:
         env:
           VITE_API_SCHEMA_HASH: ${{ steps.openapi.outputs.hash }}
           VITE_COMMIT_HASH: ${{ github.sha }}
+          # Shown in the footer. Left empty for the default branch.
+          VITE_BRANCH_NAME: ${{ github.ref_name != github.event.repository.default_branch && github.ref_name || '' }}
           VITE_VERSION: ${{ github.run_number }}
           VITE_APP_INSIGHTS_CONNECTING_STRING: ${{ secrets.APP_INSIGHTS_CONNECTING_STRING }}
         run: VITE_MERGE_DATE_TIME=$(date -u +'%Y-%m-%dT%H:%M:%SZ') npm run build

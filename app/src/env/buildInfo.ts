@@ -4,6 +4,8 @@
 // server rather than the code that is actually running.
 export const buildInfo = {
   commitHash: import.meta.env.VITE_COMMIT_HASH,
+  // Only set in CI, and only for builds of a branch other than the default one.
+  branchName: import.meta.env.VITE_BRANCH_NAME,
   version: import.meta.env.VITE_VERSION,
   // Hash of the OpenAPI document the API had in this build. Only set in CI.
   apiSchemaHash: import.meta.env.VITE_API_SCHEMA_HASH,
