@@ -70,9 +70,9 @@ export const ActionLink: React.FC<{
     );
   }
 
-  // Stop click and mouseup from bubbling: click prevents the list-row handler
-  // from firing, mouseup prevents an already-open action panel's
-  // ClickAwayListener (which listens on the document's mouseup) from closing.
+  // Stop click and mouse events from bubbling: click prevents the list-row handler
+  // from firing, mousedown and mouseup prevent an already-open action panel's
+  // ClickAwayListener (which listens for one of them on the document) from closing.
   // Without the latter, switching from one action to another would briefly
   // navigate via root ("/") before applying the new action's params.
   const stopEvents = (e: React.SyntheticEvent) => e.stopPropagation();
@@ -87,6 +87,7 @@ export const ActionLink: React.FC<{
       search={getSearch}
       resetScroll={resetScroll}
       onClick={stopEvents}
+      onMouseDown={stopEvents}
       onMouseUp={stopEvents}
       style={style}
     >

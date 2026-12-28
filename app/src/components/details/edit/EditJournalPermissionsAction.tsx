@@ -89,7 +89,10 @@ export const EditJournalPermissionsAction: React.FC<{
         <Button
           variant="contained"
           onClick={() =>
-            modifyJournalPermissionsMutation.mutate({ newPermissions })
+            modifyJournalPermissionsMutation.mutate(
+              { newPermissions },
+              { onSuccess: closeAction },
+            )
           }
         >
           Save

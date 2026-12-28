@@ -6,6 +6,7 @@ import { UpsertEntryAction } from "../../details/add/UpsertEntryAction";
 import { EditScheduleAction } from "../../details/edit/EditScheduleAction";
 import { useOpenActionKey } from "../../common/actions/searchParamHooks";
 import { NavigationActionContainer } from "../../common/actions/NavigationActionContainer";
+import { FloatingActionContainer } from "../../common/actions/FloatingActionContainer";
 import { JournalType } from "../../../serverApi/JournalType";
 import { RelatedItemsAction } from "../../details/related/RelatedItemsAction";
 
@@ -17,33 +18,33 @@ export const JournalSubRoutes: React.FC<{
   switch (openActionKey) {
     case "delete":
       return (
-        <NavigationActionContainer>
+        <FloatingActionContainer label="Delete journal">
           <DeleteJournalAction journal={journal} />
-        </NavigationActionContainer>
+        </FloatingActionContainer>
       );
 
     case "permissions":
       return (
-        <NavigationActionContainer>
+        <FloatingActionContainer label="Permissions">
           <EditJournalPermissionsAction journal={journal} />
-        </NavigationActionContainer>
+        </FloatingActionContainer>
       );
 
     case "schedule":
       return (
-        <NavigationActionContainer>
+        <FloatingActionContainer label="Edit schedule">
           <EditScheduleAction journal={journal} />
-        </NavigationActionContainer>
+        </FloatingActionContainer>
       );
 
     case "related":
       return (
-        <NavigationActionContainer>
+        <FloatingActionContainer label="Related items">
           <RelatedItemsAction
             entityId={journal.id ?? ""}
             entityType="Journal"
           />
-        </NavigationActionContainer>
+        </FloatingActionContainer>
       );
 
     case "add-entry":

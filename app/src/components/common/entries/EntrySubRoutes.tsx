@@ -6,8 +6,9 @@ import React from "react";
 import { UpsertEntryAction } from "../../details/add/UpsertEntryAction";
 import { DeleteEntryAction } from "../../details/edit/DeleteEntryAction";
 import { RelatedItemsAction } from "../../details/related/RelatedItemsAction";
-import { useOpenActionKey } from "../actions/searchParamHooks";
+import { isInlineAction, useOpenActionKey } from "../actions/searchParamHooks";
 import { NavigationActionContainer } from "../actions/NavigationActionContainer";
+import { FloatingActionContainer } from "../actions/FloatingActionContainer";
 
 export const EntrySubRoutes: React.FC<{
   entry: IEntry;
@@ -26,23 +27,23 @@ export const EntrySubRoutes: React.FC<{
     switch (openActionKey) {
       case "delete":
         return (
-          <NavigationActionContainer>
+          <FloatingActionContainer label="Delete entry">
             <DeleteEntryAction entry={entry} />
-          </NavigationActionContainer>
+          </FloatingActionContainer>
         );
 
       case "schedule":
         return (
-          <NavigationActionContainer>
+          <FloatingActionContainer label="Edit schedule">
             <EditScheduleAction entry={entry} />
-          </NavigationActionContainer>
+          </FloatingActionContainer>
         );
 
       case "move":
         return (
-          <NavigationActionContainer>
+          <FloatingActionContainer label="Move to another journal">
             <MoveScrapAction entry={entry as IScrapEntry} />
-          </NavigationActionContainer>
+          </FloatingActionContainer>
         );
 
       case "edit":
@@ -54,14 +55,16 @@ export const EntrySubRoutes: React.FC<{
 
       case "related":
         return (
-          <NavigationActionContainer>
+          <FloatingActionContainer label="Related items">
             <RelatedItemsAction entityId={entry.id ?? ""} entityType="Entry" />
-          </NavigationActionContainer>
+          </FloatingActionContainer>
         );
 
       default:
         return null;
     }
   }
-  return render ? render(child) : child;
+
+  // a floating panel takes no space, so there is nothing to make room for
+  return render && isInlineAction(openActionKey) ? render(child) : child;
 };

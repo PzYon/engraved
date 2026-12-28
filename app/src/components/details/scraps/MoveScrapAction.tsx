@@ -55,7 +55,7 @@ export const MoveScrapAction: React.FC<{ entry: IScrapEntry }> = ({
           variant="contained"
           onClick={() => {
             if (targetJournalId) {
-              mutation.mutate({ targetJournalId });
+              mutation.mutate({ targetJournalId }, { onSuccess: closeAction });
             }
           }}
         >
