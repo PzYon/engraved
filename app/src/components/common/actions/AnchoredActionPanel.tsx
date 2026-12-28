@@ -17,10 +17,38 @@ const baseModifiers: NonNullable<PopperProps["modifiers"]> = [
   // pixels, so that the arrow would be slightly off.
   { name: "computeStyles", options: { gpuAcceleration: false } },
   {
+    name: "flip",
+    // left: for a high panel there might be no room above or below the icon
+    options: {
+      padding: screenEdgeDistanceInPx,
+      fallbackPlacements: ["top-end", "left"],
+    },
+  },
+  {
     name: "preventOverflow",
-    // altAxis: a panel that fits neither above nor below the icon covers the
+    // altAxis: a panel that fits nowhere next to the icon covers the
     // icon instead of being cut off
     options: { padding: screenEdgeDistanceInPx, altAxis: true },
+  },
+  {
+    // the arrow would point at something else then
+    name: "hideArrowIfAnchorIsCovered",
+    enabled: true,
+    phase: "main",
+    requires: ["preventOverflow"],
+    fn: ({ state }) => {
+      const { reference, popper } = state.rects;
+      const { x, y } = state.modifiersData.popperOffsets!;
+
+      state.attributes.popper = {
+        ...state.attributes.popper,
+        "data-covers-anchor":
+          x < reference.x + reference.width &&
+          x + popper.width > reference.x &&
+          y < reference.y + reference.height &&
+          y + popper.height > reference.y,
+      };
+    },
   },
 ];
 
@@ -165,6 +193,18 @@ const FloatingPopper = styled(Popper)`
 
     > span {
       transform: rotate(180deg);
+    }
+  }
+
+  &[data-covers-anchor] .action-panel-arrow {
+    visibility: hidden;
+  }
+
+  &[data-popper-placement^="left"] .action-panel-arrow {
+    right: -16px;
+
+    > span {
+      transform: rotate(90deg);
     }
   }
 `;

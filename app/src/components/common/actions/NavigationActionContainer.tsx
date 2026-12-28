@@ -4,7 +4,7 @@ import { actionBorderWidth } from "../../../theming/engravedTheme";
 import { ActionPanelContent, ActionPanelFrame } from "./ActionPanelFrame";
 import { useItemAction } from "./searchParamHooks";
 
-// For actions to stay in for longer (e.g. editing an entry): the panel is part of
+// For actions to stay in for longer (e.g. adding an entry): the panel is part of
 // the page and pushes down what comes below it. All others use the
 // FloatingActionContainer.
 export const NavigationActionContainer: React.FC<{
@@ -31,7 +31,6 @@ export const NavigationActionContainer: React.FC<{
   return (
     <Host ref={domElement}>
       <Inner
-        className="action-container"
         style={{
           width: shrinkWidthIfPossible ? "auto" : "100%",
           maxWidth: growWidthIfPossible ? "100%" : "500px",

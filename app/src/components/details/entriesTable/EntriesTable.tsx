@@ -205,17 +205,6 @@ const StyledTable = styled(Table)`
     padding-left: 0;
     padding-right: 0;
   }
-
-  tr.action-row {
-    td {
-      border-top: 0;
-      padding-top: 0;
-    }
-
-    .action-container {
-      margin-top: 0;
-    }
-  }
 `;
 
 function getColumnsBefore(
