@@ -1,23 +1,14 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { DeviceWidth } from "../useDeviceWidth";
 import { ActionAnchorContextProvider } from "./ActionAnchorContextProvider";
 import { useSetActionAnchor } from "./ActionAnchorContext";
 import { FloatingActionContainer } from "./FloatingActionContainer";
 
-const { closeAction, device } = vi.hoisted(() => ({
-  closeAction: vi.fn(),
-  device: { width: 1 },
-}));
+const { closeAction } = vi.hoisted(() => ({ closeAction: vi.fn() }));
 
 vi.mock("./searchParamHooks", () => ({
   useItemAction: () => ({ closeAction }),
-}));
-
-vi.mock("../useDeviceWidth", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useDeviceWidth: () => device.width,
 }));
 
 const Icon: React.FC = () => <button ref={useSetActionAnchor()}>icon</button>;
@@ -63,7 +54,6 @@ describe("FloatingActionContainer", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     closeAction.mockClear();
-    device.width = DeviceWidth.Normal;
     Element.prototype.scrollIntoView = vi.fn();
   });
 
@@ -73,14 +63,6 @@ describe("FloatingActionContainer", () => {
     expect(screen.getByRole("dialog", { name: "Delete entry" })).toBeTruthy();
     expect(screen.getByTestId("item").childElementCount).toBe(0);
     expect(isSheet()).toBe(false);
-  });
-
-  it("is a sheet on small screens", () => {
-    device.width = DeviceWidth.Small;
-    open();
-
-    expect(screen.getByRole("dialog", { name: "Delete entry" })).toBeTruthy();
-    expect(isSheet()).toBe(true);
   });
 
   it("is a sheet when the icon of the action is not on the page", () => {

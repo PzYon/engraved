@@ -1,6 +1,5 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { Drawer, styled } from "@mui/material";
-import { DeviceWidth, useDeviceWidth } from "../useDeviceWidth";
 import { paperBorderRadius } from "../../../theming/engravedTheme";
 import { useActionAnchor } from "./ActionAnchorContext";
 import { AnchoredActionPanel } from "./AnchoredActionPanel";
@@ -14,7 +13,6 @@ export const FloatingActionContainer: React.FC<{
   children: React.ReactNode;
 }> = ({ label, children }) => {
   const anchor = useActionAnchor();
-  const isSmall = useDeviceWidth() === DeviceWidth.Small;
   const { closeAction } = useItemAction();
 
   // The icon only makes itself known once it is mounted, which can be together
@@ -31,8 +29,9 @@ export const FloatingActionContainer: React.FC<{
   // panel, as it would blank the whole surrounding list otherwise.
   const content = <Suspense fallback={null}>{children}</Suspense>;
 
-  // An action can be open without its icon being on the page (e.g. by URL).
-  if (isSmall || !anchor) {
+  // An action can be open without its icon being on the page (e.g. by URL), in
+  // which case there is nothing to float next to.
+  if (!anchor) {
     return (
       <Drawer
         open={true}
