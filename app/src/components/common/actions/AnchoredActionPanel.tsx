@@ -13,6 +13,9 @@ const screenEdgeDistanceInPx = 16;
 
 const baseModifiers: NonNullable<PopperProps["modifiers"]> = [
   { name: "offset", options: { offset: [0, 12] } },
+  // By default a transform is used, which unlike the icon is not aligned to whole
+  // pixels, so that the arrow would be slightly off.
+  { name: "computeStyles", options: { gpuAcceleration: false } },
   {
     name: "preventOverflow",
     // altAxis: a panel that fits neither above nor below the icon covers the
@@ -144,7 +147,7 @@ function useFocusWhileOpen(panel: HTMLElement | null) {
 const Arrow = styled("div")`
   position: absolute;
   width: 20px;
-  height: 22px;
+  height: 20px;
 `;
 
 // above the page including what sticks to it, but below dialogs and popups,

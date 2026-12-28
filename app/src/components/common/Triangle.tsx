@@ -13,5 +13,5 @@ const TriangleHost = styled("span")``;
 
 const PositionedTriangle = styled(TriangleShape)`
   left: 8px;
-  bottom: -18px;
+  bottom: -16px;
 `;
