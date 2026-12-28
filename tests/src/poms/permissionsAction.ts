@@ -10,14 +10,16 @@ export class PermissionsAction {
     await this.page.getByLabel("Add", { exact: true }).click();
   }
 
-  async savePermissionsAndCloseDialog() {
+  async savePermissions() {
     await this.page.getByRole("button", { name: "Save" }).click();
 
     await expect(
       this.page.getByText("Modified journal permissions"),
     ).toBeVisible();
 
-    await this.page.getByRole("button", { name: "Cancel" }).click();
+    await expect(
+      this.page.getByRole("dialog", { name: "Permissions" }),
+    ).toBeHidden();
   }
 
   private async typeEmail(value: string) {

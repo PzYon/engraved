@@ -21,6 +21,7 @@ import { useAppContext } from "./AppContext";
 import { ReactQueryProviderWrapper } from "./serverApi/reactQuery/ReactQueryProviderWrapper";
 import { PageContextProvider } from "./components/layout/pages/PageContextProvider";
 import { DialogContextProvider } from "./components/layout/dialogs/DialogContextProvider";
+import { ActionAnchorContextProvider } from "./components/common/actions/ActionAnchorContextProvider";
 import { DisplayModeContextProvider } from "./components/overview/overviewList/DisplayModeContextProvider";
 import { AppHeader } from "./components/layout/AppHeader";
 import { AppAlertBar } from "./components/errorHandling/AppAlertBar";
@@ -65,24 +66,26 @@ const RootLayout: React.FC = () => (
   <ReactQueryProviderWrapper>
     <PageContextProvider>
       <DialogContextProvider>
-        <DisplayModeContextProvider>
-          <Host>
-            <AppHeader />
-            <AppAlertBar />
-            <AppContent scope="body">
-              <AppErrorBoundary>
-                <LazyLoadSuspender>
-                  <Outlet />
-                </LazyLoadSuspender>
-              </AppErrorBoundary>
-            </AppContent>
-            <FloatingActions>
-              <DueSchedulesBubble />
-              <RecentlyViewedBubble />
-            </FloatingActions>
-            <AppFooter />
-          </Host>
-        </DisplayModeContextProvider>
+        <ActionAnchorContextProvider>
+          <DisplayModeContextProvider>
+            <Host>
+              <AppHeader />
+              <AppAlertBar />
+              <AppContent scope="body">
+                <AppErrorBoundary>
+                  <LazyLoadSuspender>
+                    <Outlet />
+                  </LazyLoadSuspender>
+                </AppErrorBoundary>
+              </AppContent>
+              <FloatingActions>
+                <DueSchedulesBubble />
+                <RecentlyViewedBubble />
+              </FloatingActions>
+              <AppFooter />
+            </Host>
+          </DisplayModeContextProvider>
+        </ActionAnchorContextProvider>
       </DialogContextProvider>
     </PageContextProvider>
   </ReactQueryProviderWrapper>

@@ -1,11 +1,12 @@
 import React, { Suspense, useEffect, useRef } from "react";
 import { ClickAwayListener, styled } from "@mui/material";
-import {
-  actionBorderWidth,
-  paperBorderRadius,
-} from "../../../theming/engravedTheme";
+import { actionBorderWidth } from "../../../theming/engravedTheme";
+import { ActionPanelContent, ActionPanelFrame } from "./ActionPanelFrame";
 import { useItemAction } from "./searchParamHooks";
 
+// For actions to stay in for longer (e.g. editing an entry): the panel is part of
+// the page and pushes down what comes below it. All others use the
+// FloatingActionContainer.
 export const NavigationActionContainer: React.FC<{
   children: React.ReactNode;
   shrinkWidthIfPossible?: boolean;
@@ -48,9 +49,9 @@ export const NavigationActionContainer: React.FC<{
           {/* Contain suspension (e.g. a date selector that is loaded lazily) to
               this panel. Without a local boundary it bubbles to the route-level
               Suspense, which would blank the whole surrounding list. */}
-          <InnerInner>
+          <ActionPanelContent>
             <Suspense fallback={null}>{children}</Suspense>
-          </InnerInner>
+          </ActionPanelContent>
         </ClickAwayListener>
       </Inner>
     </Host>
@@ -62,21 +63,8 @@ const Host = styled("div")`
   justify-content: end;
 `;
 
-const Inner = styled("div")`
+const Inner = styled(ActionPanelFrame)`
   position: relative;
   z-index: 2;
   margin-top: calc(${(p) => p.theme.spacing(2)} - ${actionBorderWidth});
-  padding: ${actionBorderWidth};
-  border-radius: ${paperBorderRadius};
-  background: linear-gradient(
-    50deg,
-    ${(p) => p.theme.palette.text.primary} 0%,
-    ${(p) => p.theme.palette.primary.main} 80%
-  );
-`;
-
-const InnerInner = styled("div")`
-  padding: ${(p) => p.theme.spacing(2)};
-  background-color: ${(p) => p.theme.palette.common.white};
-  border-radius: ${paperBorderRadius};
 `;

@@ -29,7 +29,7 @@ test("multiple users", async ({ browser }) => {
 
   const joesPermissionsAction = await joesJournalPage.clickPermissionsAction();
   await joesPermissionsAction.addUserWithWritePermissions(bobsUserName);
-  await joesPermissionsAction.savePermissionsAndCloseDialog();
+  await joesPermissionsAction.savePermissions();
 
   await bobsJournalsPage.clickRefreshData();
   await bobsJournalsPage.expectToShowEntity(joesJournalId);
@@ -71,7 +71,7 @@ test("multiple users editing the same scrap", async ({ browser }) => {
 
   const joesPermissionsAction = await joesJournalPage.clickPermissionsAction();
   await joesPermissionsAction.addUserWithWritePermissions(bobsUserName);
-  await joesPermissionsAction.savePermissionsAndCloseDialog();
+  await joesPermissionsAction.savePermissions();
 
   await bobsJournalsPage.clickRefreshData();
   await bobsJournalsPage.expectToShowEntity(joesJournalId);

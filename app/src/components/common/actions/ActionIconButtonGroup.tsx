@@ -3,7 +3,13 @@ import { ActionIconButton } from "./ActionIconButton";
 import { css, styled, useTheme } from "@mui/material";
 import { IAction } from "./IAction";
 import { ActionOrSeparator, actionSeparator } from "./actionSeparator";
-import { AppSearch, useSearchSelection } from "./searchParamHooks";
+import {
+  AppSearch,
+  isInlineAction,
+  knownQueryParams,
+  useSearchSelection,
+} from "./searchParamHooks";
+import { useSetActionAnchor } from "./ActionAnchorContext";
 import { Triangle } from "../Triangle";
 import { StickTo } from "../StickTo";
 import { Position } from "./Position";
@@ -22,6 +28,7 @@ export const ActionIconButtonGroup: React.FC<{
   stickToPosition,
 }) => {
   const { palette } = useTheme();
+  const setActionAnchor = useSetActionAnchor();
 
   // Which of the actions is open, and nothing else of the URL: there is a
   // group like this for every item of a list, and all of them would render
@@ -74,9 +81,18 @@ export const ActionIconButtonGroup: React.FC<{
                 const isActive = action.key === activeActionKey;
 
                 return (
-                  <span key={action.key} style={{ position: "relative" }}>
+                  <span
+                    key={action.key}
+                    ref={isActive ? setActionAnchor : undefined}
+                    style={{ position: "relative" }}
+                  >
                     <ActionIconButton action={action} isActive={isActive} />
-                    {isActive ? <Triangle /> : null}
+                    {isActive &&
+                    isInlineAction(
+                      action.search?.[knownQueryParams.actionKey],
+                    ) ? (
+                      <Triangle />
+                    ) : null}
                   </span>
                 );
               })}

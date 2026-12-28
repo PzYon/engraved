@@ -87,4 +87,33 @@ test.describe("action panels", () => {
       itemB.getByRole("button", { name: "Add entry" }),
     ).toBeVisible();
   });
+
+  test("a floating action panel does not move the list", async ({
+    page,
+    testData,
+  }) => {
+    await testData.seed({
+      journals: [
+        { name: "Journal A", type: "Gauge" },
+        { name: "Journal B", type: "Gauge" },
+      ],
+    });
+    await page.goto("/");
+
+    const items = page.locator('[data-testid^="journals-list-item-"]');
+    await expect(items).toHaveCount(2);
+    const lastItem = items.nth(1);
+    const before = await lastItem.boundingBox();
+
+    await items.nth(0).getByLabel("Delete journal", { exact: true }).click();
+
+    const panel = page.getByRole("dialog", { name: "Delete journal" });
+    await expect(panel).toBeVisible();
+    expect(await lastItem.boundingBox()).toEqual(before);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(page).not.toHaveURL(/action-key=/);
+    expect(await lastItem.boundingBox()).toEqual(before);
+  });
 });
