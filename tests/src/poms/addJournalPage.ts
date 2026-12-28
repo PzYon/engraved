@@ -9,7 +9,7 @@ export class AddJournalPage extends BasePage {
     }
 
     await this.page.getByLabel("Journal Type").click();
-    await this.page.getByText(typeLabel).click();
+    await this.page.getByRole("option", { name: typeLabel }).click();
   }
 
   async typeName(name: string) {
