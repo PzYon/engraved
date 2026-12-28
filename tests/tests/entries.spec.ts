@@ -57,6 +57,7 @@ test("start and stop a timer, edit entry", async ({ page, testData }) => {
   const journalPage = new TimerJournalPage(page);
 
   await journalPage.startEntry();
+  await journalPage.moveStartDateOfRunningEntry(0);
   await journalPage.stopEntry();
   await journalPage.validateNumberOfTableRows(1);
 
