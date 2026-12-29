@@ -40,7 +40,7 @@ jobs:
           key: ephemeral-mongo-${{ runner.os }}
 
       - name: Run tests
-        run: dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
+        run: dotnet test
         working-directory: api
 
       - name: Publish

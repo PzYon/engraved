@@ -64,18 +64,19 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('tests/package.json') }}
 
+      # Without --with-deps: the runner image already has the libraries Chromium
+      # needs, and installing them again only adds time.
       - name: Install Playwright browser
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         working-directory: tests
-        run: npx playwright install --with-deps chromium
-
-      - name: Install Playwright OS dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        working-directory: tests
-        run: npx playwright install-deps chromium
+        run: npx playwright install chromium
 
       - name: Run Playwright tests
         working-directory: tests
+        env:
+          # The endpoint is never called, it only keeps the API from waiting for
+          # Azurite on startup.
+          FileStorage__BlobEndpoint: https://localhost
         run: npm run e2e:run-tests -- --project=${{ matrix.project }}
 
       - name: Upload Playwright report
