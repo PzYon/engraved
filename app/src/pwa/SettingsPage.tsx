@@ -5,6 +5,8 @@ import { ServerApi } from "../serverApi/ServerApi";
 import { PushNotificationsToggle } from "./PushNotificationsToggle";
 import { useAppContext } from "../AppContext";
 import React from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { translations } from "../i18n/translations";
 import { ManageUserTags } from "../components/overview/tags/ManageUserTags";
 import { CleanupUserTags } from "../components/overview/tags/CleanupUserTags";
 import { ExportYourData } from "./ExportYourData";
@@ -12,6 +14,7 @@ import { signOut } from "../serverApi/authentication/signOut";
 
 export const SettingsPage: React.FC = () => {
   const { setAppAlert } = useAppContext();
+  const navigate = useNavigate();
 
   return (
     <Page title="Settings" documentTitle="Settings" actions={[]}>
@@ -52,6 +55,12 @@ export const SettingsPage: React.FC = () => {
 
       <PageSection title="Export your data">
         <ExportYourData />
+      </PageSection>
+
+      <PageSection title={translations.deletedItems_title}>
+        <Button variant="outlined" onClick={() => navigate({ to: "/deleted" })}>
+          Show deleted items
+        </Button>
       </PageSection>
 
       <PageSection title="Devices">

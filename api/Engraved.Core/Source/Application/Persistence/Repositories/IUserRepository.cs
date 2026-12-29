@@ -12,6 +12,17 @@ public interface IUserRepository
   // UpsertUser.
   Task UpdateScratchpad(string userId, UserScratchpad scratchpad);
 
+  // The deleted entries are not part of the users returned by this repository. Like the scratchpad,
+  // they are only ever written by the methods below. Both adding and getting them is done with the
+  // most recent one first.
+  Task AddDeletedEntries(string userId, DeletedEntry[] deletedEntries);
+
+  Task<DeletedEntry[]> GetDeletedEntries(string userId);
+
+  Task RemoveDeletedEntry(string userId, string deletedEntryId);
+
+  Task ClearDeletedEntries(string userId);
+
   Task<IUser[]> GetUsers(params string[] userIds);
 
   Task<IUser[]> GetAllUsers();

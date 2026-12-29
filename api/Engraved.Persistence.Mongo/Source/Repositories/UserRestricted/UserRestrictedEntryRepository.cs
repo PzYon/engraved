@@ -41,7 +41,8 @@ public class UserRestrictedEntryRepository(
     DateTime? toDate = null,
     IDictionary<string, string[]>? attributeValues = null,
     string? searchText = null,
-    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime,
+    int? limit = null
   )
   {
     return entryRepository.GetEntriesForAccessibleJournal(
@@ -50,7 +51,8 @@ public class UserRestrictedEntryRepository(
       toDate,
       attributeValues,
       searchText,
-      sortOrder
+      sortOrder,
+      limit
     );
   }
 

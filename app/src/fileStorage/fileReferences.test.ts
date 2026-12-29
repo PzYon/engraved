@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getReferencedFileIds,
+  replaceFileImagesWithPlaceholder,
   resolveFileUrls,
   toStoredMarkdown,
 } from "./fileReferences";
@@ -30,6 +31,28 @@ describe("getReferencedFileIds", () => {
 
   it("ignores links, which are not images", () => {
     expect(getReferencedFileIds(`[one](engraved:file/${fileId})`)).toEqual([]);
+  });
+});
+
+describe("replaceFileImagesWithPlaceholder", () => {
+  it("names the image that used to be there", () => {
+    expect(
+      replaceFileImagesWithPlaceholder(
+        `before ![my_cat.png](engraved:file/${fileId} "title") after`,
+      ),
+    ).toBe("before `[Image: my_cat.png]` after");
+  });
+
+  it("copes with an image without a name", () => {
+    expect(
+      replaceFileImagesWithPlaceholder(`![](engraved:file/${fileId})`),
+    ).toBe("`[Image]`");
+  });
+
+  it("leaves images that are not files of the entry alone", () => {
+    const markdown = "![cat](https://example.com/cat.png)";
+
+    expect(replaceFileImagesWithPlaceholder(markdown)).toBe(markdown);
   });
 });
 

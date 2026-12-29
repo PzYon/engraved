@@ -58,7 +58,8 @@ public class MongoEntryRepository(
     DateTime? toDate = null,
     IDictionary<string, string[]>? attributeValues = null,
     string? searchText = null,
-    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime,
+    int? limit = null
   )
   {
     var filters = new List<FilterDefinition<EntryDocument>>
@@ -113,6 +114,7 @@ public class MongoEntryRepository(
     var entries = await EntriesCollection
       .Find(Builders<EntryDocument>.Filter.And(filters))
       .Sort(sort)
+      .Limit(limit)
       .ToListAsync();
 
     return entries.Select(EntryDocumentMapper.FromDocument).ToArray();

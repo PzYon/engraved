@@ -54,6 +54,26 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
     return _userRepository.UpdateScratchpad(userId, scratchpad);
   }
 
+  public Task AddDeletedEntries(string userId, DeletedEntry[] deletedEntries)
+  {
+    return _userRepository.AddDeletedEntries(userId, deletedEntries);
+  }
+
+  public Task<DeletedEntry[]> GetDeletedEntries(string userId)
+  {
+    return _userRepository.GetDeletedEntries(userId);
+  }
+
+  public Task RemoveDeletedEntry(string userId, string deletedEntryId)
+  {
+    return _userRepository.RemoveDeletedEntry(userId, deletedEntryId);
+  }
+
+  public Task ClearDeletedEntries(string userId)
+  {
+    return _userRepository.ClearDeletedEntries(userId);
+  }
+
   public Task<IUser[]> GetUsers(params string[] userIds)
   {
     return _userRepository.GetUsers(userIds);
@@ -130,7 +150,8 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
     DateTime? toDate = null,
     IDictionary<string, string[]>? attributeValues = null,
     string? searchText = null,
-    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime,
+    int? limit = null
   )
   {
     return _entryRepository.GetEntriesForAccessibleJournal(
@@ -139,7 +160,8 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
       toDate,
       attributeValues,
       searchText,
-      sortOrder
+      sortOrder,
+      limit
     );
   }
 

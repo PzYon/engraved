@@ -24,4 +24,5 @@ export interface ITranslations {
   close: string;
   save: string;
   scratchpad_title: string;
+  deletedItems_title: string;
 }

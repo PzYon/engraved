@@ -32,4 +32,7 @@ public class UserDocument : IDocument
   public List<RefreshTokenDocument> RefreshTokens { get; set; } = [];
 
   public UserScratchpadDocument? Scratchpad { get; set; }
+
+  // Null unless explicitly asked for: MongoUserRepository does not load it with the user.
+  public List<DeletedEntryDocument>? DeletedEntries { get; set; }
 }

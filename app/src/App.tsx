@@ -43,6 +43,7 @@ import { validateAppSearch } from "./components/common/actions/searchParamHooks"
 import { AdminPage } from "./components/admin/AdminPage";
 import { resumePushNotifications } from "./util/pushNotifications";
 import { runWhenIdle } from "./util/runWhenIdle";
+import { DeletedEntriesPage } from "./components/deletedEntries/DeletedEntriesPage";
 import { ScratchpadPage } from "./components/scratchpad/ScratchpadPage";
 
 // Defined before RootLayout so the component reference is available
@@ -166,6 +167,12 @@ const scratchpadRoute = createRoute({
   component: ScratchpadPage,
 });
 
+const deletedEntriesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/deleted",
+  component: DeletedEntriesPage,
+});
+
 const scheduledRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/scheduled",
@@ -213,6 +220,7 @@ const routeTree = rootRoute.addChildren([
   goToRoute,
   quickAddRoute,
   scratchpadRoute,
+  deletedEntriesRoute,
   scheduledRoute,
   tagsRoute,
   tagRoute,

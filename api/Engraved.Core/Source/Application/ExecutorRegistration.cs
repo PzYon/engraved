@@ -15,7 +15,9 @@ using Engraved.Core.Application.Commands.Journals.EditPermissions;
 using Engraved.Core.Application.Commands.Journals.UpdateTags;
 using Engraved.Core.Application.Commands.Users.AddJournalToFavorites;
 using Engraved.Core.Application.Commands.Users.CleanupTags;
+using Engraved.Core.Application.Commands.Users.ClearDeletedEntries;
 using Engraved.Core.Application.Commands.Users.Delete;
+using Engraved.Core.Application.Commands.Users.RemoveDeletedEntry;
 using Engraved.Core.Application.Commands.Users.RemoveJournalFromFavorites;
 using Engraved.Core.Application.Commands.Users.SaveScratchpad;
 using Engraved.Core.Application.Commands.Users.UpdateTags;
@@ -33,6 +35,7 @@ using Engraved.Core.Application.Queries.Search.Entities;
 using Engraved.Core.Application.Queries.Search.Related;
 using Engraved.Core.Application.Queries.SystemInfo.Get;
 using Engraved.Core.Application.Queries.Users.GetAdminOverview;
+using Engraved.Core.Application.Queries.Users.GetDeletedEntries;
 using Engraved.Core.Application.Queries.Users.GetScratchpad;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
@@ -45,6 +48,8 @@ public static class ExecutorRegistration
 {
   public static void RegisterCommands(IServiceCollection services)
   {
+    services.AddTransient<DeletedEntriesRecorder>();
+
     RegisterCommand<AddJournalCommand, AddJournalCommandExecutor>(services);
     RegisterCommand<
       AddJournalToFavoritesCommand,
@@ -101,6 +106,14 @@ public static class ExecutorRegistration
     RegisterCommand<SaveScratchpadCommand, SaveScratchpadCommandExecutor>(
       services
     );
+    RegisterCommand<
+      RemoveDeletedEntryCommand,
+      RemoveDeletedEntryCommandExecutor
+    >(services);
+    RegisterCommand<
+      ClearDeletedEntriesCommand,
+      ClearDeletedEntriesCommandExecutor
+    >(services);
   }
 
   private static void RegisterCommand<TCommand, TCommandExecutor>(
@@ -167,6 +180,11 @@ public static class ExecutorRegistration
       UserScratchpad?,
       GetScratchpadQuery,
       GetScratchpadQueryExecutor
+    >(services);
+    RegisterQuery<
+      DeletedEntry[],
+      GetDeletedEntriesQuery,
+      GetDeletedEntriesQueryExecutor
     >(services);
   }
 
