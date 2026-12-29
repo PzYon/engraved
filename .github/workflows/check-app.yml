@@ -91,3 +91,6 @@ jobs:
         if: always() && hashFiles('fallow-results.sarif') != ''
         with:
           sarif_file: fallow-results.sarif
+          # The default is derived from the job id. This is the one the existing
+          # alerts were uploaded with: under another one they would never close.
+          category: .github/workflows/main.yml:build
