@@ -9,6 +9,9 @@ export interface IAction {
   onClick?: () => void;
   href?: string;
   search?: Record<string, string | undefined>;
+  // The panel is part of the page (NavigationActionContainer) instead of
+  // floating above it (FloatingActionContainer).
+  hasInlinePanel?: boolean;
   sx?: SxProps<Theme>;
   isNotActive?: boolean;
   isDisabled?: boolean;

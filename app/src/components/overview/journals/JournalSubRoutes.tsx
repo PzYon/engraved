@@ -8,6 +8,7 @@ import { useOpenActionKey } from "../../common/actions/searchParamHooks";
 import { NavigationActionContainer } from "../../common/actions/NavigationActionContainer";
 import { FloatingActionContainer } from "../../common/actions/FloatingActionContainer";
 import { JournalType } from "../../../serverApi/JournalType";
+import { hasScrapEntries } from "../../../util/journalUtils";
 import { RelatedItemsAction } from "../../details/related/RelatedItemsAction";
 
 export const JournalSubRoutes: React.FC<{
@@ -48,15 +49,16 @@ export const JournalSubRoutes: React.FC<{
       );
 
     case "add-entry":
-      return (
-        <NavigationActionContainer
-          growWidthIfPossible={
-            journal.type === JournalType.Scraps ||
-            journal.type === JournalType.LogBook
-          }
-        >
+      return hasScrapEntries(journal.type) ? (
+        <NavigationActionContainer>
           <UpsertEntryAction journal={journal} />
         </NavigationActionContainer>
+      ) : (
+        <FloatingActionContainer
+          label={journal.type === JournalType.Timer ? "Timer" : "Add entry"}
+        >
+          <UpsertEntryAction journal={journal} />
+        </FloatingActionContainer>
       );
 
     default:

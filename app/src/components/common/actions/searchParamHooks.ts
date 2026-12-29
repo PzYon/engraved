@@ -21,12 +21,6 @@ const actionKeys = [
 
 type ActionKey = (typeof actionKeys)[number];
 
-// Whether the panel of an action is part of the page (NavigationActionContainer)
-// or floats above it (FloatingActionContainer).
-export function isInlineAction(actionKey: string | undefined): boolean {
-  return actionKey === "add-entry";
-}
-
 // The app's URL search schema. Most params are plain strings, so an index
 // signature lets the generic helpers below read/write arbitrary keys (e.g. the
 // PWA share-target's title/text/link, or journalTypes) without ceremony. The

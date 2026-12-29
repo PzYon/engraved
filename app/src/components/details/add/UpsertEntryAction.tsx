@@ -21,6 +21,7 @@ import {
   getDefaultAttributeValues,
   getValueHeaderLabel,
   hasAttributes,
+  hasScrapEntries,
   showAttributeSearch,
 } from "../../../util/journalUtils";
 import { UpsertTimerEntry } from "./UpsertTimerEntry";
@@ -74,10 +75,7 @@ const UpsertEntryForm: React.FC<{
   journal: IJournal;
   entry?: IEntry;
 }> = ({ journal, entry }) => {
-  if (
-    journal.type === JournalType.Scraps ||
-    journal.type === JournalType.LogBook
-  ) {
+  if (hasScrapEntries(journal.type)) {
     return (
       <Scrap
         scrap={(entry as IScrapEntry) ?? createNewEntry()}
