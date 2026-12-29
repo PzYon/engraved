@@ -37,6 +37,7 @@ import { IDialogProps } from "../../layout/dialogs/DialogContext";
 import { IScrapEntry } from "../../../serverApi/IScrapEntry";
 import { IEntry } from "../../../serverApi/IEntry";
 import { QueryClient } from "@tanstack/react-query";
+import { hasScrapEntries } from "../../../util/journalUtils";
 import { IAction } from "./IAction";
 import { Button, CircularProgress, Typography } from "@mui/material";
 import { DialogFormButtonContainer } from "../FormButtonContainer";
@@ -203,6 +204,7 @@ export class ActionFactory {
       ...getAddEntryAppearance(journal.type, isTimerRunning),
       href: navigateToJournal ? `/journals/details/${journal.id}` : undefined,
       search: getItemActionQueryParams("add-entry", journal.id),
+      hasInlinePanel: hasScrapEntries(journal.type),
       onClick: () => additionalOnClick?.(),
     };
   }

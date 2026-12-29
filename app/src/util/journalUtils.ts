@@ -21,6 +21,13 @@ export function isTypeThatCanShowAddEntryRow(journalType: JournalType) {
   );
 }
 
+// The entries of these are written in an editor instead of a form.
+export function hasScrapEntries(journalType: JournalType) {
+  return (
+    journalType === JournalType.Scraps || journalType === JournalType.LogBook
+  );
+}
+
 function countAttributes(journal: IJournal) {
   return Object.keys(journal?.attributes || {}).length;
 }

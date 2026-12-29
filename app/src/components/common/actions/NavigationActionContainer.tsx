@@ -4,14 +4,12 @@ import { actionBorderWidth } from "../../../theming/engravedTheme";
 import { ActionPanelContent, ActionPanelFrame } from "./ActionPanelFrame";
 import { useItemAction } from "./searchParamHooks";
 
-// For actions to stay in for longer (e.g. adding an entry): the panel is part of
+// For writing (i.e. adding a scrap), which needs the space: the panel is part of
 // the page and pushes down what comes below it. All others use the
 // FloatingActionContainer.
 export const NavigationActionContainer: React.FC<{
   children: React.ReactNode;
-  shrinkWidthIfPossible?: boolean;
-  growWidthIfPossible?: boolean;
-}> = ({ children, growWidthIfPossible, shrinkWidthIfPossible }) => {
+}> = ({ children }) => {
   const domElement = useRef<HTMLDivElement>(null);
 
   const { closeAction } = useItemAction();
@@ -29,13 +27,8 @@ export const NavigationActionContainer: React.FC<{
   }, []);
 
   return (
-    <Host ref={domElement}>
-      <Inner
-        style={{
-          width: shrinkWidthIfPossible ? "auto" : "100%",
-          maxWidth: growWidthIfPossible ? "100%" : "500px",
-        }}
-      >
+    <div ref={domElement}>
+      <Inner>
         {/* Closing on touchend would remove this panel before the browser
             hit-tests the click it derives from the tap. Everything below the
             panel shifts up in between, so the click lands on another element
@@ -53,14 +46,9 @@ export const NavigationActionContainer: React.FC<{
           </ActionPanelContent>
         </ClickAwayListener>
       </Inner>
-    </Host>
+    </div>
   );
 };
-
-const Host = styled("div")`
-  display: flex;
-  justify-content: end;
-`;
 
 const Inner = styled(ActionPanelFrame)`
   position: relative;

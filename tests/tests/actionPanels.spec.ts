@@ -78,14 +78,13 @@ test.describe("action panels", () => {
       .click();
     await expect(page).toHaveURL(/selected-item=/);
 
-    const itemB = overviewItem(page, "Journal B");
-    await itemB.getByLabel("Add entry", { exact: true }).click();
+    await overviewItem(page, "Journal B")
+      .getByLabel("Add entry", { exact: true })
+      .click();
 
     // the second journal's panel must stay open (params not wiped)
     await expect(page).toHaveURL(/action-key=add-entry/);
-    await expect(
-      itemB.getByRole("button", { name: "Add entry" }),
-    ).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Add entry" })).toBeVisible();
   });
 
   test("a floating action panel does not move the list", async ({
@@ -157,5 +156,51 @@ test.describe("action panels", () => {
 
     await expect(panel).toBeHidden();
     await expect(cell("33")).toBeVisible();
+  });
+
+  test("starting a timer from the page actions does not move the page", async ({
+    page,
+    testData,
+  }) => {
+    const { journals } = await testData.seed({
+      journals: [{ name: "Journal", type: "Timer" }],
+    });
+    await page.goto(`/journals/details/${journals[0].journalId}`);
+
+    const content = page.getByText("No entries available.");
+    await expect(content).toBeVisible();
+    const before = await content.boundingBox();
+
+    await page
+      .getByTestId("page-actions")
+      .getByLabel("Start timer", { exact: true })
+      .click();
+
+    const panel = page.getByRole("dialog", { name: "Timer" });
+    const startButton = panel.getByRole("button", {
+      name: "Start",
+      exact: true,
+    });
+    await expect(startButton).toBeVisible();
+    expect(await content.boundingBox()).toEqual(before);
+
+    await startButton.click();
+    await expect(panel).toBeHidden();
+    await expect(page.getByText("Started timer")).toBeVisible();
+  });
+
+  test("adding a scrap is part of the page", async ({ page, testData }) => {
+    const { journals } = await testData.seed({
+      journals: [{ name: "Journal", type: "Scraps" }],
+    });
+    await page.goto(`/journals/details/${journals[0].journalId}`);
+
+    await page
+      .getByTestId("page-actions")
+      .getByLabel("Add entry", { exact: true })
+      .click();
+
+    await expect(page.getByTestId("add-new-scrap")).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeHidden();
   });
 });

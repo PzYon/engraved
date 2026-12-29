@@ -3,12 +3,7 @@ import { ActionIconButton } from "./ActionIconButton";
 import { css, styled, useTheme } from "@mui/material";
 import { IAction } from "./IAction";
 import { ActionOrSeparator, actionSeparator } from "./actionSeparator";
-import {
-  AppSearch,
-  isInlineAction,
-  knownQueryParams,
-  useSearchSelection,
-} from "./searchParamHooks";
+import { AppSearch, useSearchSelection } from "./searchParamHooks";
 import { useSetActionAnchor } from "./ActionAnchorContext";
 import { Triangle } from "../Triangle";
 import { StickTo } from "../StickTo";
@@ -87,12 +82,7 @@ export const ActionIconButtonGroup: React.FC<{
                     style={{ position: "relative" }}
                   >
                     <ActionIconButton action={action} isActive={isActive} />
-                    {isActive &&
-                    isInlineAction(
-                      action.search?.[knownQueryParams.actionKey],
-                    ) ? (
-                      <Triangle />
-                    ) : null}
+                    {isActive && action.hasInlinePanel ? <Triangle /> : null}
                   </span>
                 );
               })}

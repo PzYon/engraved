@@ -5,9 +5,8 @@ import { useActionAnchor } from "./ActionAnchorContext";
 import { AnchoredActionPanel } from "./AnchoredActionPanel";
 import { useItemAction } from "./searchParamHooks";
 
-// For actions that are a short interruption (e.g. confirming a deletion): the
-// panel floats above the page, so that opening and closing it does not move
-// anything. Actions to stay in for longer use the NavigationActionContainer.
+// The panel floats above the page, so that opening and closing it does not move
+// anything. Only writing scraps uses the NavigationActionContainer.
 export const FloatingActionContainer: React.FC<{
   label: string;
   children: React.ReactNode;
