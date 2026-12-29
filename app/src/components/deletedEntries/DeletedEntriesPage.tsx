@@ -7,6 +7,7 @@ import { PageTitle } from "../layout/pages/PageTitle";
 import { PageSection } from "../layout/pages/PageSection";
 import { Icon } from "../common/Icon";
 import { IconStyle } from "../common/IconStyle";
+import { GenericEmptyPlaceholder } from "../common/search/GenericEmptyPlaceholder";
 import { DeleteButtons } from "../common/DeleteButtons";
 import { useDialogContext } from "../layout/dialogs/DialogContext";
 import { translations } from "../../i18n/translations";
@@ -51,7 +52,10 @@ export const DeletedEntriesPage: React.FC = () => {
       tabs={[]}
     >
       {deletedEntries?.length === 0 ? (
-        <Typography>Nothing here...</Typography>
+        <GenericEmptyPlaceholder
+          icon={DeleteOutlined}
+          message="Nothing here..."
+        />
       ) : null}
 
       {deletedEntries?.map((deletedEntry) => (
