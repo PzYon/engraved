@@ -30,8 +30,7 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
       ? Builders<UserDocument>.Filter.Where(d => d.Id == id)
       : Builders<UserDocument>.Filter.Where(d => d.Name == nameOrId);
 
-    UserDocument? document = await UsersCollection
-      .Find(filterDefinition)
+    UserDocument? document = await FindUsers(filterDefinition)
       .FirstOrDefaultAsync();
 
     return UserDocumentMapper.FromDocument(document);
@@ -47,12 +46,14 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
       throw new ArgumentException("ID must be specified for existing users.");
     }
 
-    // Sets the fields rather than replacing the whole document, so that the scratchpad, which is
-    // only ever written by UpdateScratchpad, survives. Otherwise a user loaded before a scratchpad
-    // save and stored after it (e.g. when a refresh token is rotated) would undo that save.
+    // Sets the fields rather than replacing the whole document, so that the scratchpad and the
+    // deleted entries, which are only ever written by their own methods, survive. Otherwise a user
+    // loaded before e.g. a scratchpad save and stored after it (e.g. when a refresh token is rotated)
+    // would undo that save.
     BsonDocument fields = document.ToBsonDocument();
     fields.Remove("_id");
     fields.Remove(nameof(UserDocument.Scratchpad));
+    fields.Remove(nameof(UserDocument.DeletedEntries));
 
     var update = new BsonDocument("$set", fields);
     if (document.Id != ObjectId.Empty)
@@ -80,6 +81,56 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
     );
   }
 
+  public async Task AddDeletedEntries(
+    string userId,
+    DeletedEntry[] deletedEntries
+  )
+  {
+    // Stored with the most recent one last, so that a negative slice drops the oldest ones.
+    await UsersCollection.UpdateOneAsync(
+      MongoUtil.GetDocumentByIdFilter<UserDocument>(userId),
+      Builders<UserDocument>.Update.PushEach(
+        d => d.DeletedEntries,
+        deletedEntries
+          .Select(DeletedEntryDocumentMapper.ToNewDocument)
+          .Reverse(),
+        slice: -DeletedEntry.MaxCountPerUser
+      )
+    );
+  }
+
+  public async Task<DeletedEntry[]> GetDeletedEntries(string userId)
+  {
+    List<DeletedEntryDocument>? documents = await UsersCollection
+      .Find(MongoUtil.GetDocumentByIdFilter<UserDocument>(userId))
+      .Project(d => d.DeletedEntries)
+      .FirstOrDefaultAsync();
+
+    return (documents ?? [])
+      .Select(DeletedEntryDocumentMapper.FromDocument)
+      .Reverse()
+      .ToArray();
+  }
+
+  public async Task RemoveDeletedEntry(string userId, string deletedEntryId)
+  {
+    await UsersCollection.UpdateOneAsync(
+      MongoUtil.GetDocumentByIdFilter<UserDocument>(userId),
+      Builders<UserDocument>.Update.PullFilter(
+        d => d.DeletedEntries,
+        MongoUtil.GetDocumentByIdFilter<DeletedEntryDocument>(deletedEntryId)
+      )
+    );
+  }
+
+  public async Task ClearDeletedEntries(string userId)
+  {
+    await UsersCollection.UpdateOneAsync(
+      MongoUtil.GetDocumentByIdFilter<UserDocument>(userId),
+      Builders<UserDocument>.Update.Unset(d => d.DeletedEntries)
+    );
+  }
+
   public async Task<IUser[]> GetUsers(params string[] userIds)
   {
     if (userIds.Length == 0)
@@ -87,8 +138,7 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
       return [];
     }
 
-    var users = await UsersCollection
-      .Find(
+    var users = await FindUsers(
         Builders<UserDocument>.Filter.Or(
           userIds
             .Distinct()
@@ -102,8 +152,7 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
 
   public async Task<IUser[]> GetAllUsers()
   {
-    var users = await UsersCollection
-      .Find(MongoUtil.GetAllDocumentsFilter<UserDocument>())
+    var users = await FindUsers(MongoUtil.GetAllDocumentsFilter<UserDocument>())
       .ToListAsync();
 
     return users.Select(u => UserDocumentMapper.FromDocument(u)!).ToArray();
@@ -114,5 +163,18 @@ public class MongoUserRepository(MongoDatabaseClient mongoDatabaseClient)
     await UsersCollection.DeleteOneAsync(
       MongoUtil.GetDocumentByIdFilter<UserDocument>(userId)
     );
+  }
+
+  // Leaves out the deleted entries: users are loaded on every request, the deleted entries are only
+  // needed on their own page.
+  private IFindFluent<UserDocument, UserDocument> FindUsers(
+    FilterDefinition<UserDocument> filter
+  )
+  {
+    return UsersCollection
+      .Find(filter)
+      .Project<UserDocument>(
+        Builders<UserDocument>.Projection.Exclude(d => d.DeletedEntries)
+      );
   }
 }

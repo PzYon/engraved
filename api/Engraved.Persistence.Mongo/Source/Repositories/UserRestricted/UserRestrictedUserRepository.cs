@@ -6,7 +6,8 @@ using Engraved.Persistence.Mongo.Scoping;
 namespace Engraved.Persistence.Mongo.Repositories.UserRestricted;
 
 // Decorator adding the ownership write guard for the current user: only the current user's own
-// record may be upserted. Reads pass through unguarded.
+// record may be upserted. Reads pass through unguarded, except for the deleted entries, which are
+// private.
 public class UserRestrictedUserRepository(
   MongoUserRepository userRepository,
   JournalWriteGuard writeGuard
@@ -27,6 +28,33 @@ public class UserRestrictedUserRepository(
   {
     writeGuard.EnsureEntityBelongsToUser(userId);
     await userRepository.UpdateScratchpad(userId, scratchpad);
+  }
+
+  public async Task AddDeletedEntries(
+    string userId,
+    DeletedEntry[] deletedEntries
+  )
+  {
+    writeGuard.EnsureEntityBelongsToUser(userId);
+    await userRepository.AddDeletedEntries(userId, deletedEntries);
+  }
+
+  public async Task<DeletedEntry[]> GetDeletedEntries(string userId)
+  {
+    writeGuard.EnsureEntityBelongsToUser(userId);
+    return await userRepository.GetDeletedEntries(userId);
+  }
+
+  public async Task RemoveDeletedEntry(string userId, string deletedEntryId)
+  {
+    writeGuard.EnsureEntityBelongsToUser(userId);
+    await userRepository.RemoveDeletedEntry(userId, deletedEntryId);
+  }
+
+  public async Task ClearDeletedEntries(string userId)
+  {
+    writeGuard.EnsureEntityBelongsToUser(userId);
+    await userRepository.ClearDeletedEntries(userId);
   }
 
   public Task<IUser[]> GetUsers(params string[] userIds)

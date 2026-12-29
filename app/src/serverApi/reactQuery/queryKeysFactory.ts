@@ -132,4 +132,8 @@ export const queryKeysFactory = {
   scratchpad() {
     return ["scratchpad"];
   },
+
+  deletedEntries() {
+    return ["deleted-entries"];
+  },
 };

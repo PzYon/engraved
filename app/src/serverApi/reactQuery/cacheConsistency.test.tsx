@@ -59,6 +59,30 @@ describe("cache consistency", () => {
       "related items": queryKeysFactory.relatedEntities("entry-id", "Entry"),
     };
 
+    it.each<[string, () => () => Promise<unknown>]>([
+      [
+        "an entry",
+        () => {
+          const { mutateAsync } = useDeleteEntryMutation("entry-id");
+          return () => mutateAsync();
+        },
+      ],
+      [
+        "a journal",
+        () => {
+          const { mutateAsync } = useDeleteJournalMutation(journalId, vi.fn());
+          return () => mutateAsync();
+        },
+      ],
+    ])("covers the deleted entries after deleting %s", async (_, useMutate) => {
+      const queryKey = queryKeysFactory.deletedEntries();
+      queryClient.setQueryData(queryKey, []);
+
+      await getInvalidatedBy(useMutate);
+
+      expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    });
+
     async function getInvalidatedBy(
       useMutate: () => () => Promise<unknown>,
     ): Promise<string[]> {

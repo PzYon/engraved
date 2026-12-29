@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Engraved.Api.Authentication;
 using Engraved.Core.Application.Persistence;
 using Engraved.Core.Application.Persistence.Repositories;
+using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Permissions;
 using Engraved.Core.Domain.Users;
@@ -31,7 +32,8 @@ namespace Engraved.Api.Tests;
 
 // Pins which user data leaves the API: everybody with access to a shared journal sees the other
 // users on it, so those must only carry what is needed to display them, and refresh tokens must
-// not reach any client, not even their owner's. The scratchpad is only served by its own endpoint.
+// not reach any client, not even their owner's. The scratchpad and the deleted entries are only served by
+// their own endpoints.
 public class UserDataInResponsesShould
 {
   private const string JwtSecret =
@@ -39,6 +41,7 @@ public class UserDataInResponsesShould
   private const string OwnerName = "owner@user-data.test";
   private const string ReaderName = "reader@user-data.test";
   private const string ScratchpadContent = "owner's scratchpad";
+  private const string DeletedNotes = "owner's deleted notes";
 
   private static readonly string[] PublicUserProperties =
   [
@@ -203,6 +206,45 @@ public class UserDataInResponsesShould
     response.StatusCode.Should().Be(HttpStatusCode.NoContent);
   }
 
+  [TestCase("/api/user")]
+  [TestCase("/api/journals")]
+  [TestCase("/api/entries")]
+  public async Task Not_Expose_DeletedEntries_Elsewhere(string url)
+  {
+    foreach (HttpClient client in new[] { _ownerClient, _readerClient })
+    {
+      var json = (await GetJson(client, url)).GetRawText();
+      json.Should().NotContain(DeletedNotes);
+      json.Should().NotContainEquivalentOf("deletedEntries");
+    }
+  }
+
+  [Test]
+  public async Task Return_DeletedEntries_To_TheirUser_Only()
+  {
+    JsonElement deletedEntries = await GetJson(
+      _ownerClient,
+      "/api/user/deleted-entries"
+    );
+
+    JsonElement deletedEntry = deletedEntries
+      .EnumerateArray()
+      .Should()
+      .ContainSingle()
+      .Subject;
+    deletedEntry.GetProperty("id").GetString().Should().NotBeNullOrEmpty();
+    deletedEntry.GetProperty("journalName").GetString().Should().Be("Journal");
+    JsonElement entry = deletedEntry.GetProperty("entry");
+    entry.GetProperty("notes").GetString().Should().Be(DeletedNotes);
+    entry.GetProperty("title").GetString().Should().Be("Title");
+    entry.GetProperty("scrapType").GetString().Should().Be("Markdown");
+
+    (await GetJson(_readerClient, "/api/user/deleted-entries"))
+      .GetArrayLength()
+      .Should()
+      .Be(0);
+  }
+
   private static IEnumerable<string> GetPermissionUserProperties(
     JsonElement journal,
     string userId
@@ -235,6 +277,17 @@ public class UserDataInResponsesShould
     await repo.UpdateScratchpad(
       _ownerId,
       new UserScratchpad { Content = ScratchpadContent }
+    );
+
+    await repo.AddDeletedEntries(
+      _ownerId,
+      [
+        new DeletedEntry
+        {
+          Entry = new ScrapsEntry { Title = "Title", Notes = DeletedNotes },
+          JournalName = "Journal",
+        },
+      ]
     );
 
     UpsertResult readerResult = await repo.UpsertUser(

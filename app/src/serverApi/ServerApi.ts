@@ -34,6 +34,7 @@ import { ICleanupUserTagsCommandResult } from "./CleanupUserTagsResult";
 import { ICleanupUserTagsCommand } from "./ICleanupUserTagsCommand";
 import { StorageWrapper } from "../util/StorageWrapper";
 import { IScratchpad } from "./IScratchpad";
+import { IDeletedEntry } from "./IDeletedEntry";
 
 type HttpMethod = "GET" | "PUT" | "POST" | "PATCH" | "DELETE";
 
@@ -579,6 +580,22 @@ export class ServerApi {
     return await ServerApi.executeRequest(`/user/scratchpad`, "PUT", {
       content,
     });
+  }
+
+  // The most recently deleted one first.
+  static async getDeletedEntries(): Promise<IDeletedEntry[]> {
+    return await ServerApi.executeRequest(`/user/deleted-entries`);
+  }
+
+  static async removeDeletedEntry(id: string): Promise<ICommandResult> {
+    return await ServerApi.executeRequest(
+      `/user/deleted-entries/${id}`,
+      "DELETE",
+    );
+  }
+
+  static async clearDeletedEntries(): Promise<ICommandResult> {
+    return await ServerApi.executeRequest(`/user/deleted-entries`, "DELETE");
   }
 
   static async exportData() {

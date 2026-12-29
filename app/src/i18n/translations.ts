@@ -26,4 +26,5 @@ export const translations: ITranslations = {
   edit: "Edit",
   close: "Close",
   scratchpad_title: "Scratchpad",
+  deletedItems_title: "Deleted items",
 };

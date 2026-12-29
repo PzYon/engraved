@@ -44,6 +44,23 @@ export function resolveFileUrls(
   );
 }
 
+// For an entry whose files are gone. Inline code, so that nothing in the file name is taken for
+// markdown.
+export function replaceFileImagesWithPlaceholder(markdown: string) {
+  return markdown.replace(
+    imagePattern,
+    (image: string, before: string, source: string) => {
+      if (!isFileReference(source)) {
+        return image;
+      }
+
+      const alt = before.slice("![".length, -"](".length).replace(/`/g, "");
+
+      return alt ? `\`[Image: ${alt}]\`` : "`[Image]`";
+    },
+  );
+}
+
 // The inverse, and the reason it exists: the editor hands back whatever it holds on every keystroke,
 // so without this a resolved URL would be saved into the scrap text. It would render for an hour and
 // then break, on content already stored - which is why this is a pure function with tests rather

@@ -23,7 +23,8 @@ public interface IEntryRepository
     DateTime? toDate = null,
     IDictionary<string, string[]>? attributeValues = null,
     string? searchText = null,
-    SortEntriesBy sortOrder = SortEntriesBy.DateTime
+    SortEntriesBy sortOrder = SortEntriesBy.DateTime,
+    int? limit = null
   );
 
   Task<IEntry[]> SearchEntries(
