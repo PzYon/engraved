@@ -65,7 +65,7 @@ test.describe("action panels", () => {
     page,
     testData,
   }) => {
-    await testData.seed({
+    const { journals } = await testData.seed({
       journals: [
         { name: "Journal A", type: "Gauge" },
         { name: "Journal B", type: "Gauge" },
@@ -76,13 +76,19 @@ test.describe("action panels", () => {
     await overviewItem(page, "Journal A")
       .getByLabel("Add entry", { exact: true })
       .click();
-    await expect(page).toHaveURL(/selected-item=/);
+    await expect(page).toHaveURL(
+      new RegExp(`selected-item=${journals[0].journalId}`),
+    );
 
     await overviewItem(page, "Journal B")
       .getByLabel("Add entry", { exact: true })
       .click();
 
-    // the second journal's panel must stay open (params not wiped)
+    // the second journal's panel must stay open (params not wiped), and it has to
+    // be that one: the first journal's panel looks the same
+    await expect(page).toHaveURL(
+      new RegExp(`selected-item=${journals[1].journalId}`),
+    );
     await expect(page).toHaveURL(/action-key=add-entry/);
     await expect(page.getByRole("dialog", { name: "Add entry" })).toBeVisible();
   });
