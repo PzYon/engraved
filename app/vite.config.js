@@ -74,6 +74,10 @@ export default ({ mode }) => {
             "pushServiceWorker.js",
             "icons/shortcut-*.png",
           ],
+          // Files with a hash in their name never change, so the worker may take
+          // them from the HTTP cache. The plugin only knows about "assets" and
+          // would download the chunks a second time, right after the page did.
+          dontCacheBustURLsMatching: /^(assets|chunks)\//,
           // index.html is precached for offline use only. Both options below
           // would answer navigations from that precache, which pins the app to
           // the version the worker was installed with: a reload could then
