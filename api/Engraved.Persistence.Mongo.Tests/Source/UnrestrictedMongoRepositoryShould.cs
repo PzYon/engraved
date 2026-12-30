@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Engraved.Core.Application.Persistence;
 using Engraved.Core.Domain.Entries;
@@ -8,7 +9,6 @@ using Engraved.Core.Domain.Users;
 using Engraved.Persistence.Mongo.Repositories;
 using Engraved.TestUtils;
 using FluentAssertions;
-using Newtonsoft.Json;
 using NUnit.Framework;
 
 namespace Engraved.Persistence.Mongo.Tests;
@@ -122,7 +122,7 @@ public class UnrestrictedMongoRepositoryShould
   [Test]
   public async Task Persist_UiSettings()
   {
-    var value = JsonConvert.SerializeObject(
+    var value = JsonSerializer.Serialize(
       new Dictionary<string, object> { { "simpleSetting", true } }
     );
 
