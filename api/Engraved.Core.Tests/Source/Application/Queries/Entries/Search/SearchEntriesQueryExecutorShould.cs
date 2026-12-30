@@ -77,4 +77,43 @@ public class SearchEntriesQueryExecutorShould
     result.Entries.Any(m => m.ParentId == journal1Id).Should().BeFalse();
     result.Journals.Any(m => m.Id == journal1Id).Should().BeFalse();
   }
+
+  [Test]
+  public async Task Return_Nothing_ForUserWithoutJournals()
+  {
+    const string otherUserId = TestIds.OtherUserId;
+    const string otherJournalId = "60703c3b0000000000000021";
+
+    TestUserRestrictedMongoRepository otherUserRepo =
+      await Util.CreateUserRestrictedMongoRepository(
+        otherUserId,
+        otherUserId,
+        true
+      );
+    await otherUserRepo.UpsertUser(
+      new User { Id = otherUserId, Name = otherUserId }
+    );
+    await otherUserRepo.UpsertJournal(
+      new CounterJournal { Id = otherJournalId, UserId = otherUserId }
+    );
+    await otherUserRepo.UpsertEntry(
+      new CounterEntry
+      {
+        ParentId = otherJournalId,
+        DateTime = _dateService.UtcNow,
+      }
+    );
+
+    var queryExecutor = new SearchEntriesQueryExecutor(
+      _repo,
+      _repo,
+      _repo.CurrentUser
+    );
+    SearchEntriesQueryResult result = await queryExecutor.Execute(
+      new SearchEntriesQuery()
+    );
+
+    result.Entries.Should().BeEmpty();
+    result.Journals.Should().BeEmpty();
+  }
 }
