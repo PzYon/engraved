@@ -60,7 +60,9 @@ export default ({ mode }) => {
           // The SDK is imported by way of our own file, which survives the CDN
           // being unreachable.
           importScripts: ["/pushServiceWorker.js"],
-          globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,ttf}"],
+          // No woff: those are the same fonts as the woff2 files, and only meant
+          // for browsers that are too old to have service workers.
+          globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,ttf}"],
           // The un-hashed envSettings chunk must never be served cache-first or
           // it would outlive the deployment it belongs to, so we exclude it
           // from the precache and fetch it network-first below (falling back to
