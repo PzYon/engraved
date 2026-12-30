@@ -19,13 +19,13 @@ jobs:
 
     steps:
       - name: Download app artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: app
 
       - name: Deploy to Azure Static Web App
         id: deploy-to-static-app
-        uses: Azure/static-web-apps-deploy@v1
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
         with:
           skip_app_build: true
           app_location: "/"
