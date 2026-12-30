@@ -26,6 +26,16 @@ export const SettingsPage: React.FC = () => {
         <CleanupUserTags />
       </PageSection>
 
+      <PageSection title="Export your data">
+        <ExportYourData />
+      </PageSection>
+
+      <PageSection title={translations.deletedItems_title}>
+        <Button variant="outlined" onClick={() => navigate({ to: "/deleted" })}>
+          Show deleted items
+        </Button>
+      </PageSection>
+
       <PageSection title="PWA Notifications">
         <PushNotificationsToggle />
 
@@ -51,16 +61,6 @@ export const SettingsPage: React.FC = () => {
             Battery), and make sure background data is allowed.
           </Alert>
         ) : null}
-      </PageSection>
-
-      <PageSection title="Export your data">
-        <ExportYourData />
-      </PageSection>
-
-      <PageSection title={translations.deletedItems_title}>
-        <Button variant="outlined" onClick={() => navigate({ to: "/deleted" })}>
-          Show deleted items
-        </Button>
       </PageSection>
 
       <PageSection title="Devices">
