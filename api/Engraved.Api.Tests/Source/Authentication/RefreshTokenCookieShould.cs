@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -174,6 +175,27 @@ public class RefreshTokenCookieShould
       .Be(HttpStatusCode.OK);
   }
 
+  [Test]
+  public async Task Not_Be_Issued_For_An_AccessToken_Outside_Of_E2ETests()
+  {
+    using var request = new HttpRequestMessage(
+      HttpMethod.Post,
+      "/api/auth/e2e"
+    );
+    request.Headers.Authorization = new AuthenticationHeaderValue(
+      "Bearer",
+      CreateAccessToken()
+    );
+
+    HttpResponseMessage response = await _client.SendAsync(request);
+
+    response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    response.Headers.Contains("Set-Cookie").Should().BeFalse();
+
+    var repo = _factory.Services.GetRequiredService<IUnrestrictedRepository>();
+    (await repo.GetUser(_user.Id!))!.RefreshTokens.Should().BeEmpty();
+  }
+
   [TestCase("/api/auth/refresh", AllowedOrigin)]
   [TestCase("/api/auth/refresh", "http://localhost:3000")]
   [TestCase("/api/auth/google", AllowedOrigin)]
@@ -240,6 +262,14 @@ public class RefreshTokenCookieShould
     return await scope
       .ServiceProvider.GetRequiredService<RefreshTokenService>()
       .Issue(_user);
+  }
+
+  private string CreateAccessToken()
+  {
+    using IServiceScope scope = _factory.Services.CreateScope();
+    return scope
+      .ServiceProvider.GetRequiredService<JwtTokenFactory>()
+      .CreateAccessToken(_user.Name, DateTime.UtcNow.AddMinutes(5));
   }
 
   private async Task<HttpResponseMessage> Post(string url, string? refreshToken)
