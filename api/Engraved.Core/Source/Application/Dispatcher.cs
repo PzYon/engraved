@@ -1,10 +1,10 @@
 ﻿using System.Diagnostics;
+using System.Text.Json;
 using Engraved.Core.Application.Commands;
 using Engraved.Core.Application.Queries;
 using Engraved.Core.Domain.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 
 namespace Engraved.Core.Application;
 
@@ -84,7 +84,7 @@ public class Dispatcher(
         {
           ["ActionKind"] = payload is IQuery ? "query" : "command",
           ["PayloadType"] = name,
-          ["Payload"] = JsonConvert.SerializeObject(payload),
+          ["Payload"] = JsonSerializer.Serialize(payload),
         }
       )
     )

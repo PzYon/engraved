@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Engraved.Core.Application.Persistence;
 using Engraved.Core.Domain.Users;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json;
 
 namespace Engraved.Core.Application.Queries;
 
@@ -171,7 +171,8 @@ public class QueryCache(
       "_",
       query.GetType().Name,
       currentUser.Value.Id,
-      JsonConvert.SerializeObject(query)
+      // the runtime type, as IQuery itself has no properties to tell queries apart
+      JsonSerializer.Serialize(query, query.GetType())
     );
   }
 
