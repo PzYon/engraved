@@ -155,7 +155,10 @@ public class FileAcceptorShould
 
     Func<Task> act = async () => await _acceptor.Accept([file], []);
 
-    await act.Should().ThrowAsync<InvalidOperationException>();
+    // expected, so that the message makes it to the user
+    await act.Should()
+      .ThrowAsync<NotAllowedOperationException>()
+      .WithMessage("Files must not be larger than*");
   }
 
   [Test]

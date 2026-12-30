@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
 namespace Engraved.Api.Tests;
@@ -21,6 +22,14 @@ namespace Engraved.Api.Tests;
 // hiding validation errors (400), permission problems (403) and auth problems (401) from clients.
 public class HttpExceptionFilterShould
 {
+  private FakeLogger _logger = null!;
+
+  [SetUp]
+  public void SetUp()
+  {
+    _logger = new FakeLogger();
+  }
+
   [Test]
   public void Map_InvalidCommandException_To_400()
   {
@@ -58,9 +67,37 @@ public class HttpExceptionFilterShould
   }
 
   [Test]
+  public void Map_InvalidIdException_To_400()
+  {
+    GetStatusCodeFor(new InvalidIdException("garbage")).Should().Be(400);
+  }
+
+  [Test]
   public void Map_GenericException_To_500()
   {
     GetStatusCodeFor(new Exception("boom")).Should().Be(500);
+  }
+
+  [Test]
+  public void LogUnexpectedException_And_HideItsMessage()
+  {
+    var exception = new Exception("boom");
+
+    GetMessageFor(exception)
+      .Should()
+      .Be(HttpExceptionFilter.UnexpectedErrorMessage);
+
+    _logger.LoggedExceptions.Should().Equal(exception);
+  }
+
+  [Test]
+  public void KeepMessageOfExpectedException_And_NotLogIt()
+  {
+    GetMessageFor(new NotAllowedOperationException("not allowed"))
+      .Should()
+      .Be("not allowed");
+
+    _logger.LoggedExceptions.Should().BeEmpty();
   }
 
   [Test]
@@ -68,19 +105,29 @@ public class HttpExceptionFilterShould
   {
     ActionExecutedContext context = CreateContext(null);
 
-    new HttpExceptionFilter().OnActionExecuted(context);
+    new HttpExceptionFilter(_logger).OnActionExecuted(context);
 
     context.Result.Should().BeNull();
   }
 
-  private static int? GetStatusCodeFor(Exception exception)
+  private int? GetStatusCodeFor(Exception exception)
+  {
+    return GetResultFor(exception).StatusCode;
+  }
+
+  private string? GetMessageFor(Exception exception)
+  {
+    return ((ApiError)GetResultFor(exception).Value!).Message;
+  }
+
+  private ObjectResult GetResultFor(Exception exception)
   {
     ActionExecutedContext context = CreateContext(exception);
 
-    new HttpExceptionFilter().OnActionExecuted(context);
+    new HttpExceptionFilter(_logger).OnActionExecuted(context);
 
     context.ExceptionHandled.Should().BeTrue();
-    return ((ObjectResult)context.Result!).StatusCode;
+    return (ObjectResult)context.Result!;
   }
 
   private static ActionExecutedContext CreateContext(Exception? exception)
@@ -98,5 +145,32 @@ public class HttpExceptionFilterShould
     {
       Exception = exception,
     };
+  }
+
+  private class FakeLogger : ILogger<HttpExceptionFilter>
+  {
+    public List<Exception?> LoggedExceptions { get; } = [];
+
+    public IDisposable? BeginScope<TState>(TState state)
+      where TState : notnull
+    {
+      return null;
+    }
+
+    public bool IsEnabled(LogLevel logLevel)
+    {
+      return true;
+    }
+
+    public void Log<TState>(
+      LogLevel logLevel,
+      EventId eventId,
+      TState state,
+      Exception? exception,
+      Func<TState, Exception?, string> formatter
+    )
+    {
+      LoggedExceptions.Add(exception);
+    }
   }
 }

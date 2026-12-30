@@ -74,7 +74,7 @@ public class FileAcceptor(
 
     if (contentLength > FileSizeLimits.MaxFileSizeBytes)
     {
-      throw new InvalidOperationException(
+      throw new NotAllowedOperationException(
         $"Files must not be larger than {FileSizeLimits.MaxFileSizeBytes / 1024 / 1024} MB."
       );
     }

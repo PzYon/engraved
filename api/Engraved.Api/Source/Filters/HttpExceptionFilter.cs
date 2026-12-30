@@ -7,8 +7,11 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Engraved.Api.Filters;
 
-public class HttpExceptionFilter : IActionFilter
+public class HttpExceptionFilter(ILogger<HttpExceptionFilter> logger)
+  : IActionFilter
 {
+  public const string UnexpectedErrorMessage = "An unexpected error occurred.";
+
   public void OnActionExecuting(ActionExecutingContext context) { }
 
   public void OnActionExecuted(ActionExecutedContext context)
@@ -18,9 +21,24 @@ public class HttpExceptionFilter : IActionFilter
       return;
     }
 
-    context.Result = new ObjectResult(ApiError.FromException(context.Exception))
+    var statusCode = GetStatusCode(context.Exception);
+    var message = context.Exception.Message;
+
+    if (statusCode == StatusCodes.Status500InternalServerError)
     {
-      StatusCode = GetStatusCode(context.Exception),
+      // Marking the exception as handled below keeps ASP.NET from logging it, and its message is
+      // not meant for clients.
+      logger.LogError(
+        context.Exception,
+        "Unexpected error in {Action}",
+        context.ActionDescriptor.DisplayName
+      );
+      message = UnexpectedErrorMessage;
+    }
+
+    context.Result = new ObjectResult(new ApiError { Message = message })
+    {
+      StatusCode = statusCode,
     };
 
     context.ExceptionHandled = true;
@@ -32,7 +50,7 @@ public class HttpExceptionFilter : IActionFilter
     {
       ITokenValidationException => StatusCodes.Status401Unauthorized,
       NotAllowedOperationException => StatusCodes.Status403Forbidden,
-      InvalidCommandException or InvalidQueryException =>
+      InvalidCommandException or InvalidQueryException or InvalidIdException =>
         StatusCodes.Status400BadRequest,
       _ => StatusCodes.Status500InternalServerError,
     };
