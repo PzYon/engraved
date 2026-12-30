@@ -73,9 +73,6 @@ public static class MongoUtil
       return objectId;
     }
 
-    throw new ArgumentOutOfRangeException(
-      nameof(id),
-      $"\"{id}\" is not a valid ID."
-    );
+    throw new InvalidIdException(id);
   }
 }

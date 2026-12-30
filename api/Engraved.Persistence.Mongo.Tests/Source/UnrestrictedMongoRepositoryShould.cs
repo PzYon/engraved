@@ -120,6 +120,14 @@ public class UnrestrictedMongoRepositoryShould
   }
 
   [Test]
+  public void Reject_MalformedJournalId()
+  {
+    Assert.ThrowsAsync<InvalidIdException>(async () =>
+      await _repository.GetJournal("garbage")
+    );
+  }
+
+  [Test]
   public async Task Persist_UiSettings()
   {
     var value = JsonSerializer.Serialize(
