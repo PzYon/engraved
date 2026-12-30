@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { css, styled } from "@mui/material";
 import { Position } from "./actions/Position";
+import { headerHeightInPx } from "../../theming/engravedTheme";
 
 export const StickTo: React.FC<{
   isDisabled?: boolean;
@@ -17,7 +18,11 @@ export const StickTo: React.FC<{
 
     const observer = new IntersectionObserver(
       ([entry]) => setIsStuck(!entry.isIntersecting),
-      { threshold: [1] },
+      {
+        threshold: [1],
+        // what is behind the header is not visible
+        rootMargin: `-${headerHeightInPx}px 0px 0px 0px`,
+      },
     );
 
     observer.observe(sentinelRef.current);
@@ -60,7 +65,7 @@ const Host = styled("div")<{
     if (p.position === "top") {
       return css`
         position: sticky;
-        top: 0;
+        top: ${headerHeightInPx}px;
         z-index: 1000;
       `;
     }

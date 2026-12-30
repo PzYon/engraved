@@ -48,7 +48,8 @@ import { ScratchpadPage } from "./components/scratchpad/ScratchpadPage";
 
 // Defined before RootLayout so the component reference is available
 const Host = styled("div")`
-  height: 100vh;
+  // not height: the header only sticks as long as this element is in view
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 `;
