@@ -60,6 +60,16 @@ const urlsUsingTheRefreshTokenCookie = [
   "/auth/sign-out",
 ];
 
+// Not every error comes from our API: a gateway in front of it answers with an
+// HTML page, e.g. while the API restarts.
+function parseApiError(text: string): IApiError | null {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 export class ServerApi {
   private static _loginHandler = new LoginHandler(() =>
     ServerApi.tryToLoginAgain(),
@@ -652,10 +662,9 @@ export class ServerApi {
       ServerApi.printPerfData(method, url, response, start);
 
       const text = await response.text();
-      const json = text ? JSON.parse(text) : null;
 
       if (response.ok) {
-        return json;
+        return JSON.parse(text || "null");
       }
 
       if (response.status === 401 && !isRetry) {
@@ -670,7 +679,7 @@ export class ServerApi {
         );
       }
 
-      throw new ApiError(response.status, json as IApiError);
+      throw new ApiError(response.status, parseApiError(text));
     } finally {
       ServerApi.loadingHandler.oneLess();
     }
