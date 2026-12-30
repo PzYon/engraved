@@ -5,6 +5,8 @@ using Engraved.Core.Application.Persistence;
 using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Permissions;
+using Engraved.Core.Domain.Schedules;
 using Engraved.Core.Domain.Users;
 using Engraved.Persistence.Mongo;
 using Engraved.Persistence.Mongo.DocumentTypes.Entries;
@@ -190,6 +192,32 @@ public class TestUserRestrictedMongoRepository
   public Task<UpsertResult> UpsertJournal(IJournal journal)
   {
     return _journalRepository.UpsertJournal(journal);
+  }
+
+  public Task UpdateJournalEditedOn(string journalId, DateTime editedOn)
+  {
+    return _journalRepository.UpdateJournalEditedOn(journalId, editedOn);
+  }
+
+  public Task UpdateJournalPermissions(
+    string journalId,
+    UserPermissions permissions
+  )
+  {
+    return _journalRepository.UpdateJournalPermissions(journalId, permissions);
+  }
+
+  public Task UpdateJournalSchedule(
+    string journalId,
+    string userId,
+    Schedule? schedule
+  )
+  {
+    return _journalRepository.UpdateJournalSchedule(
+      journalId,
+      userId,
+      schedule
+    );
   }
 
   public Task DeleteJournal(string journalId)

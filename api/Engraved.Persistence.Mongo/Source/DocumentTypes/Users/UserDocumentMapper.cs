@@ -25,14 +25,6 @@ public static class UserDocumentMapper
           JournalIds = tag.JournalIds,
         })
         .ToList(),
-      RefreshTokens = user
-        .RefreshTokens.Select(token => new RefreshTokenDocument
-        {
-          TokenHash = token.TokenHash,
-          ExpiresAt = token.ExpiresAt,
-          CreatedOn = token.CreatedOn,
-        })
-        .ToList(),
     };
 
     if (!string.IsNullOrEmpty(user.Id))
@@ -41,6 +33,16 @@ public static class UserDocumentMapper
     }
 
     return document;
+  }
+
+  public static RefreshTokenDocument ToDocument(RefreshToken token)
+  {
+    return new RefreshTokenDocument
+    {
+      TokenHash = token.TokenHash,
+      ExpiresAt = token.ExpiresAt,
+      CreatedOn = token.CreatedOn,
+    };
   }
 
   public static IUser? FromDocument(UserDocument? document)

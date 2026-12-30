@@ -49,6 +49,13 @@ public static class Util
     return new TestMongoRepository(Client);
   }
 
+  public static async Task<InterleavingMongoRepository> CreateInterleavingMongoRepository()
+  {
+    await DropDatabase();
+
+    return new InterleavingMongoRepository(Client);
+  }
+
   public static async Task<TestUserRestrictedMongoRepository> CreateUserRestrictedMongoRepository(
     string userName,
     string userId,

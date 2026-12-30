@@ -33,12 +33,16 @@ public class MoveEntryCommandExecutor(
     IJournal sourceJournal = (
       await journalRepository.GetJournal(entry.ParentId)
     )!;
-    sourceJournal.EditedOn = dateService.UtcNow;
-    await journalRepository.UpsertJournal(sourceJournal);
+    await journalRepository.UpdateJournalEditedOn(
+      sourceJournal.Id!,
+      dateService.UtcNow
+    );
 
     // update target journal EditedOn
-    targetJournal.EditedOn = dateService.UtcNow;
-    await journalRepository.UpsertJournal(targetJournal);
+    await journalRepository.UpdateJournalEditedOn(
+      targetJournal.Id!,
+      dateService.UtcNow
+    );
 
     // update entry
     entry.EditedOn = dateService.UtcNow;

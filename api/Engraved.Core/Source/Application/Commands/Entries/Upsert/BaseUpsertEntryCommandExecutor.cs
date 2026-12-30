@@ -39,7 +39,10 @@ public abstract class BaseUpsertEntryCommandExecutor<
 
     UpsertResult result = await UpsertEntry(command, journal);
 
-    await UpdateJournal(JournalRepository, DateService, journal);
+    await JournalRepository.UpdateJournalEditedOn(
+      journal.Id!,
+      DateService.UtcNow
+    );
 
     return new CommandResult(
       result.EntityId,
@@ -78,16 +81,6 @@ public abstract class BaseUpsertEntryCommandExecutor<
     await fileAcceptor.DeleteRemoved(storedFiles, entry.Files);
 
     return result;
-  }
-
-  private static async Task UpdateJournal(
-    IJournalRepository repository,
-    IDateService dateService,
-    TJournal journal
-  )
-  {
-    journal.EditedOn = dateService.UtcNow;
-    await repository.UpsertJournal(journal);
   }
 
   private void SetCommonValues(TCommand command, TEntry entry)

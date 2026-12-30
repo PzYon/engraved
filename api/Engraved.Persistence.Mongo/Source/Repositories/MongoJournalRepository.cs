@@ -3,7 +3,9 @@ using Engraved.Core.Application.Persistence;
 using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Permissions;
+using Engraved.Core.Domain.Schedules;
 using Engraved.Persistence.Mongo.DocumentTypes.Journals;
+using Engraved.Persistence.Mongo.DocumentTypes.Schedules;
 using Engraved.Persistence.Mongo.Scoping;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -146,6 +148,44 @@ public class MongoJournalRepository(
     return MongoUtil.CreateUpsertResult(journal.Id, replaceOneResult);
   }
 
+  public Task UpdateJournalEditedOn(string journalId, DateTime editedOn)
+  {
+    return UpdateJournal(
+      journalId,
+      Builders<JournalDocument>.Update.Set(d => d.EditedOn, editedOn)
+    );
+  }
+
+  public Task UpdateJournalPermissions(
+    string journalId,
+    UserPermissions permissions
+  )
+  {
+    return UpdateJournal(
+      journalId,
+      Builders<JournalDocument>.Update.Set(d => d.Permissions, permissions)
+    );
+  }
+
+  public Task UpdateJournalSchedule(
+    string journalId,
+    string userId,
+    Schedule? schedule
+  )
+  {
+    var path = $"{nameof(JournalDocument.Schedules)}.{userId}";
+
+    return UpdateJournal(
+      journalId,
+      schedule == null
+        ? Builders<JournalDocument>.Update.Unset(path)
+        : Builders<JournalDocument>.Update.Set(
+          path,
+          ScheduleMapper.MapSchedule(schedule)
+        )
+    );
+  }
+
   // deletes only the journal document itself - deleting its entries is a use-case rule owned by
   // DeleteJournalCommandExecutor (via IEntryRepository.DeleteEntriesForJournal)
   public async Task DeleteJournal(string journalId)
@@ -170,6 +210,17 @@ public class MongoJournalRepository(
       journalId,
       PermissionKind.None,
       UnrestrictedReadScope.Instance
+    );
+  }
+
+  private async Task UpdateJournal(
+    string journalId,
+    UpdateDefinition<JournalDocument> update
+  )
+  {
+    await JournalsCollection.UpdateOneAsync(
+      MongoUtil.GetDocumentByIdFilter<JournalDocument>(journalId),
+      update
     );
   }
 

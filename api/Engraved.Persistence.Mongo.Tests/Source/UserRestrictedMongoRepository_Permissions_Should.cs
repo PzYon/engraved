@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Engraved.Core.Application.Permissions;
@@ -6,6 +7,7 @@ using Engraved.Core.Application.Persistence;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Permissions;
+using Engraved.Core.Domain.Schedules;
 using Engraved.Core.Domain.Users;
 using Engraved.Persistence.Mongo.Repositories;
 using Engraved.TestUtils;
@@ -560,5 +562,80 @@ public class UserRestrictedMongoRepository_Permissions_Should
     {
       await _userRestrictedRepository.UpsertJournal(journal);
     });
+  }
+
+  [TestCase(PermissionKind.None)]
+  [TestCase(PermissionKind.Read)]
+  public async Task UpdateJournalFields_NotPossible_WithoutWritePermissions(
+    PermissionKind kind
+  )
+  {
+    var journalId = await CreateJournalForOtherUser();
+    await GiveMePermissions(journalId, kind);
+    IJournal before = (await _repository.GetJournal(journalId))!;
+
+    foreach (Func<Task> update in GetJournalFieldUpdates(journalId))
+    {
+      await update.Should().ThrowAsync<NotAllowedOperationException>();
+    }
+
+    (await _repository.GetJournal(journalId))
+      .Should()
+      .BeEquivalentTo(before, o => o.PreferringRuntimeMemberTypes());
+  }
+
+  [Test]
+  public async Task UpdateJournalFields_Possible_WithWritePermissions()
+  {
+    var journalId = await CreateJournalForOtherUser();
+    await GiveMePermissions(journalId, PermissionKind.Write);
+
+    foreach (Func<Task> update in GetJournalFieldUpdates(journalId))
+    {
+      await update();
+    }
+
+    IJournal journal = (await _repository.GetJournal(journalId))!;
+    journal.EditedOn.Should().NotBeNull();
+    journal.Schedules.Should().ContainKey(_otherUserId);
+    journal.Permissions.Should().BeEmpty();
+    journal.UserId.Should().Be(_otherUserId);
+  }
+
+  [Test]
+  public async Task UpdateJournalFields_NotPossible_WhenJournalDoesNotExist()
+  {
+    const string journalId = "60703c3b0000000000000001";
+
+    foreach (Func<Task> update in GetJournalFieldUpdates(journalId))
+    {
+      await update.Should().ThrowAsync<NotAllowedOperationException>();
+    }
+
+    (await _repository.GetJournal(journalId)).Should().BeNull();
+  }
+
+  // the permissions come last, as that takes away the ones of the current user
+  private Func<Task>[] GetJournalFieldUpdates(string journalId)
+  {
+    return
+    [
+      () =>
+        _userRestrictedRepository.UpdateJournalEditedOn(
+          journalId,
+          DateTime.UtcNow
+        ),
+      () =>
+        _userRestrictedRepository.UpdateJournalSchedule(
+          journalId,
+          _otherUserId,
+          new Schedule { NextOccurrence = DateTime.UtcNow }
+        ),
+      () =>
+        _userRestrictedRepository.UpdateJournalPermissions(
+          journalId,
+          new UserPermissions()
+        ),
+    ];
   }
 }

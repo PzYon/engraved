@@ -27,8 +27,11 @@ public class RefreshTokenService(
 
   public async Task<string> Issue(IUser user)
   {
-    var secret = AddToken(user);
-    await unrestrictedRepository.UpsertUser(user);
+    (var secret, RefreshToken token) = CreateToken();
+
+    await unrestrictedRepository.AddRefreshToken(user.Id!, token);
+    await RemoveExpiredTokens(user);
+
     return Compose(user.Id!, secret);
   }
 
@@ -46,13 +49,21 @@ public class RefreshTokenService(
     // do so at about the same time, the second would present the token the first has just
     // replaced and be sent back to Google. So the replaced token lives on for a few seconds.
     DateTime graceEnd = dateService.UtcNow.Add(RotationGracePeriod);
-    if (match.ExpiresAt > graceEnd)
+
+    (var newSecret, RefreshToken newToken) = CreateToken();
+
+    var isReplaced = await unrestrictedRepository.ReplaceRefreshToken(
+      user.Id!,
+      match.TokenHash,
+      graceEnd,
+      newToken
+    );
+    if (!isReplaced)
     {
-      match.ExpiresAt = graceEnd;
+      return null;
     }
 
-    var newSecret = AddToken(user);
-    await unrestrictedRepository.UpsertUser(user);
+    await RemoveExpiredTokens(user);
 
     return new RotatedRefreshToken(user, Compose(user.Id!, newSecret));
   }
@@ -67,8 +78,10 @@ public class RefreshTokenService(
 
     (IUser user, RefreshToken current) = found.Value;
 
-    user.RefreshTokens.RemoveAll(t => t.TokenHash != current.TokenHash);
-    await unrestrictedRepository.UpsertUser(user);
+    await unrestrictedRepository.RemoveOtherRefreshTokens(
+      user.Id!,
+      current.TokenHash
+    );
     return true;
   }
 
@@ -82,8 +95,10 @@ public class RefreshTokenService(
 
     (IUser user, RefreshToken current) = found.Value;
 
-    user.RefreshTokens.Remove(current);
-    await unrestrictedRepository.UpsertUser(user);
+    await unrestrictedRepository.RemoveRefreshToken(
+      user.Id!,
+      current.TokenHash
+    );
   }
 
   private async Task<(IUser user, RefreshToken token)?> FindValid(
@@ -116,24 +131,28 @@ public class RefreshTokenService(
     return (user, token);
   }
 
-  private string AddToken(IUser user)
+  private Task RemoveExpiredTokens(IUser user)
   {
-    user.RefreshTokens.RemoveAll(t => t.ExpiresAt <= dateService.UtcNow);
+    return unrestrictedRepository.RemoveExpiredRefreshTokens(
+      user.Id!,
+      dateService.UtcNow
+    );
+  }
 
+  private (string secret, RefreshToken token) CreateToken()
+  {
     var secret = RandomNumberGenerator.GetHexString(64);
 
-    user.RefreshTokens.Add(
-      new RefreshToken
-      {
-        TokenHash = Hash(secret),
-        CreatedOn = dateService.UtcNow,
-        ExpiresAt = dateService.UtcNow.AddMinutes(
-          configuration.RefreshTokenLifetimeMinutes
-        ),
-      }
-    );
+    var token = new RefreshToken
+    {
+      TokenHash = Hash(secret),
+      CreatedOn = dateService.UtcNow,
+      ExpiresAt = dateService.UtcNow.AddMinutes(
+        configuration.RefreshTokenLifetimeMinutes
+      ),
+    };
 
-    return secret;
+    return (secret, token);
   }
 
   private static string Compose(string userId, string secret)

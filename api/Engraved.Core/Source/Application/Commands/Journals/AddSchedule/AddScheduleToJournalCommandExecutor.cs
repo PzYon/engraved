@@ -23,21 +23,21 @@ public class AddScheduleToJournalCommandExecutor(
 
     IJournal journal = (await journalRepository.GetJournal(command.JournalId))!;
 
-    if (command.NextOccurrence != null)
-    {
-      journal.Schedules[currentUser.Value.Id!] = new Schedule
-      {
-        NextOccurrence = command.NextOccurrence,
-        OnClickUrl = command.OnClickUrl,
-        Recurrence = command.Recurrence,
-      };
-    }
-    else
-    {
-      journal.Schedules.Remove(currentUser.Value.Id!);
-    }
+    Schedule? schedule =
+      command.NextOccurrence == null
+        ? null
+        : new Schedule
+        {
+          NextOccurrence = command.NextOccurrence,
+          OnClickUrl = command.OnClickUrl,
+          Recurrence = command.Recurrence,
+        };
 
-    await journalRepository.UpsertJournal(journal);
+    await journalRepository.UpdateJournalSchedule(
+      command.JournalId,
+      currentUser.Value.Id!,
+      schedule
+    );
 
     var userIdsWithAccess = JournalAccessPolicy.GetUserIdsWithAccess(journal);
 

@@ -12,23 +12,28 @@ public static class ScheduleMapper
 
     foreach ((var key, Schedule schedule) in schedules)
     {
-      result[key] = new ScheduleSubDocument
-      {
-        NextOccurrence = schedule.NextOccurrence,
-        Recurrence =
-          schedule.Recurrence != null
-            ? new RecurrenceSubDocument
-            {
-              DateString = schedule.Recurrence.DateString,
-            }
-            : null,
-        NotifiedOn = schedule.NotifiedOn,
-        NotificationId = schedule.NotificationId,
-        OnClickUrl = schedule.OnClickUrl,
-      };
+      result[key] = MapSchedule(schedule);
     }
 
     return result;
+  }
+
+  public static ScheduleSubDocument MapSchedule(Schedule schedule)
+  {
+    return new ScheduleSubDocument
+    {
+      NextOccurrence = schedule.NextOccurrence,
+      Recurrence =
+        schedule.Recurrence != null
+          ? new RecurrenceSubDocument
+          {
+            DateString = schedule.Recurrence.DateString,
+          }
+          : null,
+      NotifiedOn = schedule.NotifiedOn,
+      NotificationId = schedule.NotificationId,
+      OnClickUrl = schedule.OnClickUrl,
+    };
   }
 
   public static Dictionary<string, Schedule> MapSchedulesFromDocument(

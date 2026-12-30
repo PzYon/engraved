@@ -60,8 +60,11 @@ public class MongoUserRepository_Scratchpad_Should
     IUser user = (await _repository.GetUser(_userId))!;
     user.DisplayName = "Me";
     user.FavoriteJournalIds.Add("journal-id");
-    user.RefreshTokens.Add(new RefreshToken { TokenHash = "hash" });
     await _repository.UpsertUser(user);
+    await _repository.AddRefreshToken(
+      _userId,
+      new RefreshToken { TokenHash = "hash" }
+    );
 
     await _repository.UpdateScratchpad(_userId, Scratchpad("hello"));
 
@@ -81,18 +84,12 @@ public class MongoUserRepository_Scratchpad_Should
     IUser loadedBeforeSave = (await _repository.GetUser(_userId))!;
     await _repository.UpdateScratchpad(_userId, Scratchpad("hello"));
 
-    loadedBeforeSave.RefreshTokens.Add(
-      new RefreshToken { TokenHash = "rotated" }
-    );
+    loadedBeforeSave.DisplayName = "Me";
     await _repository.UpsertUser(loadedBeforeSave);
 
     IUser reloaded = (await _repository.GetUser(_userId))!;
     reloaded.Scratchpad!.Content.Should().Be("hello");
-    reloaded
-      .RefreshTokens.Should()
-      .ContainSingle()
-      .Which.TokenHash.Should()
-      .Be("rotated");
+    reloaded.DisplayName.Should().Be("Me");
   }
 
   [Test]

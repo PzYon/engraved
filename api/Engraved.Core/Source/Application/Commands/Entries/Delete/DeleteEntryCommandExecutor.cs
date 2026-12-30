@@ -33,9 +33,10 @@ public class DeleteEntryCommandExecutor(
     // towards an entry pointing at a file that no longer exists.
     await DeleteFiles(entry.Files.Select(f => f.Id));
 
-    journal.EditedOn = dateService.UtcNow;
-
-    await journalRepository.UpsertJournal(journal);
+    await journalRepository.UpdateJournalEditedOn(
+      journal.Id!,
+      dateService.UtcNow
+    );
 
     return new CommandResult(
       command.Id,

@@ -27,7 +27,7 @@ public class EditJournalPermissionsCommandExecutor(
 
     IJournal? journal = await journalRepository.GetJournal(command.JournalId);
 
-    // Modifying permissions requires write access. The UpsertJournal write guard below would also
+    // Modifying permissions requires write access. The UpdateJournalPermissions write guard below would also
     // reject, but checking up front keeps PermissionsEnsurer from creating user records on behalf
     // of a caller that is not allowed to grant anything.
     if (
@@ -49,9 +49,12 @@ public class EditJournalPermissionsCommandExecutor(
     if (command.Permissions?.Count > 0)
     {
       // EnsurePermissions creates records for users that receive a permission for the first time
-      // and mutates journal.Permissions in place; the upsert persists the modified journal.
+      // and mutates journal.Permissions in place; the update persists nothing but them.
       await permissionsEnsurer.EnsurePermissions(journal, command.Permissions);
-      await journalRepository.UpsertJournal(journal);
+      await journalRepository.UpdateJournalPermissions(
+        journal.Id!,
+        journal.Permissions
+      );
     }
 
     // users are affected that have permissions before or after

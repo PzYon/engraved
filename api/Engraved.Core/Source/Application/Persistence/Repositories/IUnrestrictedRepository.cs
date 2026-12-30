@@ -1,3 +1,5 @@
+using Engraved.Core.Domain.Users;
+
 namespace Engraved.Core.Application.Persistence.Repositories;
 
 // The unrestricted seam: full persistence access with NO permission or user scoping applied,
@@ -16,6 +18,27 @@ public interface IUnrestrictedRepository
     IMaintenanceRepository,
     IAdminRepository
 {
+  // Each of these changes nothing but the affected refresh tokens, so that several devices can sign
+  // in, refresh and sign out at the same time. Only authentication needs them, hence they are not
+  // part of IUserRepository.
+  Task AddRefreshToken(string userId, RefreshToken token);
+
+  // Adds the new token and lets the replaced one expire at the given time, unless it expires earlier
+  // anyway. Returns false and adds nothing if the token to replace does not exist (anymore), e.g.
+  // because it was revoked in the meantime.
+  Task<bool> ReplaceRefreshToken(
+    string userId,
+    string replacedTokenHash,
+    DateTime replacedTokenExpiresAt,
+    RefreshToken newToken
+  );
+
+  Task RemoveRefreshToken(string userId, string tokenHash);
+
+  Task RemoveOtherRefreshTokens(string userId, string tokenHashToKeep);
+
+  Task RemoveExpiredRefreshTokens(string userId, DateTime now);
+
   // Write nothing but the notification fields of the user's schedule, so that they do not undo what
   // was changed since the journal or entry was loaded. Do nothing if the schedule no longer has the
   // given occurrence, i.e. if it was changed or removed in the meantime.
