@@ -136,6 +136,13 @@ public class MongoEntryRepository(
     bool matchAnyWord = false
   )
   {
+    // null means "do not restrict by journal", an empty list means "no journals". Treating the latter
+    // like the former would return the entries of all users to a user without any journals.
+    if (journalIds is { Length: 0 })
+    {
+      return [];
+    }
+
     var filters = new List<FilterDefinition<EntryDocument>>();
 
     if (!string.IsNullOrEmpty(searchText))
@@ -149,7 +156,7 @@ public class MongoEntryRepository(
       );
     }
 
-    if (journalIds is { Length: > 0 })
+    if (journalIds != null)
     {
       filters.Add(
         Builders<EntryDocument>.Filter.In(d => d.ParentId, journalIds)

@@ -432,6 +432,22 @@ public class UserRestrictedMongoRepository_Permissions_Should
     entries.Should().HaveCount(1);
   }
 
+  [Test]
+  public async Task SearchEntries_ReturnsNothing_WhenJournalIdsAreEmpty()
+  {
+    var journalId = await CreateJournalForOtherUser();
+    await AddEntryForOtherUser(journalId);
+
+    var entries = await _userRestrictedRepository.SearchEntries(
+      null,
+      null,
+      null,
+      []
+    );
+
+    entries.Should().BeEmpty();
+  }
+
   private async Task<string> AddEntryForOtherUser(string journalId)
   {
     UpsertResult result = await _repository.UpsertEntry(
