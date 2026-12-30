@@ -2,6 +2,8 @@ import { createTheme } from "@mui/material";
 
 export const paperBorderRadius = "10px";
 
+export const headerHeightInPx = 64;
+
 export const actionBorderWidth = "4px";
 
 export const textColor = "#444444";

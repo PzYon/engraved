@@ -1,7 +1,7 @@
 import { ThemeProvider } from "@mui/material";
 import { GlobalStyles } from "@mui/styled-engine";
 import React from "react";
-import { engravedTheme } from "./engravedTheme";
+import { engravedTheme, headerHeightInPx } from "./engravedTheme";
 
 export const ThemeAndStylesProvider: React.FC<{
   children: React.ReactNode;
@@ -16,6 +16,8 @@ export const ThemeAndStylesProvider: React.FC<{
 
         html: {
           background: engravedTheme.palette.background.default,
+          // keeps what is scrolled into view from ending up behind the header
+          scrollPaddingTop: `${headerHeightInPx + 16}px`,
         },
 
         body: {

@@ -22,6 +22,7 @@ import { ActionLink } from "../common/actions/ActionLink";
 import { PageTabs } from "./tabs/PageTabs";
 import { useDisplayModeContext } from "../overview/overviewList/DisplayModeContext";
 import { FilterMode } from "./pages/PageContext";
+import { headerHeightInPx } from "../../theming/engravedTheme";
 import { AppMenuLauncher } from "./menu/AppMenuLauncher";
 
 export const AppHeader: React.FC = () => {
@@ -60,15 +61,21 @@ export const AppHeader: React.FC = () => {
   );
 
   return (
-    <Host>
+    <>
       <Box
+        component="header"
         sx={{
+          position: "sticky",
+          top: 0,
+          zIndex: "appBar",
           background: `linear-gradient(50deg, ${palette.text.primary} 0%, ${palette.primary.main} 80%)`,
           mb: 2,
         }}
       >
         <AppContent scope="header">
-          <ContentWrapper sx={{ display: "flex", height: "64px" }}>
+          <ContentWrapper
+            sx={{ display: "flex", height: `${headerHeightInPx}px` }}
+          >
             <AppMenuLauncher />
             <div style={{ flexGrow: 1 }}>
               <ActionLink action={ActionFactory.goHome()}>
@@ -109,33 +116,35 @@ export const AppHeader: React.FC = () => {
           </ContentWrapper>
         </AppContent>
       </Box>
-      <AppContent>
-        <ContentWrapper
-          style={
-            isSmall
-              ? { flexDirection: "column", alignItems: "start" }
-              : undefined
-          }
-        >
-          <Titles title={title} subTitle={subTitle} />
+      <div>
+        <AppContent>
+          <ContentWrapper
+            style={
+              isSmall
+                ? { flexDirection: "column", alignItems: "start" }
+                : undefined
+            }
+          >
+            <Titles title={title} subTitle={subTitle} />
 
-          <ActionsAndTabContainer isSmall={isSmall}>
-            {hideActions ? null : (
-              <ActionIconButtonGroup
-                actions={pageActions}
-                testId="page-actions"
-              />
-            )}
-            <PageTabs tabs={tabs} />
-          </ActionsAndTabContainer>
-        </ContentWrapper>
-        {pageActionRoutes}
-      </AppContent>
+            <ActionsAndTabContainer isSmall={isSmall}>
+              {hideActions ? null : (
+                <ActionIconButtonGroup
+                  actions={pageActions}
+                  testId="page-actions"
+                />
+              )}
+              <PageTabs tabs={tabs} />
+            </ActionsAndTabContainer>
+          </ContentWrapper>
+          {pageActionRoutes}
+        </AppContent>
 
-      <AppContent scope="body">
-        <PageFilters />
-      </AppContent>
-    </Host>
+        <AppContent scope="body">
+          <PageFilters />
+        </AppContent>
+      </div>
+    </>
   );
 };
 
@@ -152,8 +161,6 @@ function getPageActions(
       ]
     : pageActionsFromContext;
 }
-
-const Host = styled("div")``;
 
 const ContentWrapper = styled("div")`
   display: flex;
