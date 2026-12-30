@@ -1,4 +1,5 @@
 using Engraved.Api.Authentication;
+using Engraved.Api.Settings;
 using Engraved.Core.Application.CurrentUser;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
@@ -13,12 +14,19 @@ namespace Engraved.Api.Controllers;
 public class E2ETestsAuthController(
   ILoginHandler loginHandler,
   ICurrentUserService currentUserService,
-  RefreshTokenCookie refreshTokenCookie
+  RefreshTokenCookie refreshTokenCookie,
+  E2ETestMode testMode
 ) : Controller
 {
   [HttpPost]
-  public async Task<AuthResult> LoginForTests()
+  public async Task<ActionResult<AuthResult>> LoginForTests()
   {
+    // Otherwise anyone holding a short-lived access token could exchange it for a refresh token.
+    if (!testMode.IsEnabled)
+    {
+      return NotFound();
+    }
+
     AuthResult result = await loginHandler.LoginForTests(
       currentUserService.GetUserName()
     );
