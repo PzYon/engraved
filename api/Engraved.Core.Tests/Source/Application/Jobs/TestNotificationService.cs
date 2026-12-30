@@ -6,12 +6,20 @@ namespace Engraved.Core.Tests.Application.Jobs;
 
 public class TestNotificationService : INotificationService
 {
-  public Task<string?> SendNotification(
+  // Stands in for whatever users do while the job is busy sending.
+  public Func<Task>? WhileSending { get; set; }
+
+  public async Task<string?> SendNotification(
     ClientNotification notification,
     string entityId,
     bool doNotSend
   )
   {
-    return Task.FromResult<string?>(Guid.NewGuid().ToString());
+    if (WhileSending != null)
+    {
+      await WhileSending();
+    }
+
+    return Guid.NewGuid().ToString();
   }
 }
