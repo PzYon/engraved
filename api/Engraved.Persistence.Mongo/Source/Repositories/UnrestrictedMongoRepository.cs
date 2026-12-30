@@ -3,10 +3,12 @@ using Engraved.Core.Application.Persistence.Repositories;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Users;
+using Engraved.Persistence.Mongo.DocumentTypes;
 using Engraved.Persistence.Mongo.DocumentTypes.Entries;
 using Engraved.Persistence.Mongo.DocumentTypes.Journals;
 using Engraved.Persistence.Mongo.DocumentTypes.Users;
 using Engraved.Persistence.Mongo.Scoping;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace Engraved.Persistence.Mongo.Repositories;
@@ -271,5 +273,79 @@ public class UnrestrictedMongoRepository : IUnrestrictedRepository
       .ToListAsync();
 
     return ids.Select(id => id.ToString()).ToArray();
+  }
+
+  public Task MarkJournalAsNotified(
+    string journalId,
+    string userId,
+    DateTime occurrence,
+    DateTime notifiedOn,
+    string? notificationId
+  )
+  {
+    return MarkAsNotified(
+      _mongoDatabaseClient.JournalsCollection,
+      journalId,
+      userId,
+      occurrence,
+      notifiedOn,
+      notificationId
+    );
+  }
+
+  public Task MarkEntryAsNotified(
+    string entryId,
+    string userId,
+    DateTime occurrence,
+    DateTime notifiedOn,
+    string? notificationId
+  )
+  {
+    return MarkAsNotified(
+      _mongoDatabaseClient.EntriesCollection,
+      entryId,
+      userId,
+      occurrence,
+      notifiedOn,
+      notificationId
+    );
+  }
+
+  private static async Task MarkAsNotified<TDocument>(
+    IMongoCollection<TDocument> collection,
+    string documentId,
+    string userId,
+    DateTime occurrence,
+    DateTime notifiedOn,
+    string? notificationId
+  )
+    where TDocument : IScheduledDocument
+  {
+    var schedulePath = $"{nameof(IScheduledDocument.Schedules)}.{userId}";
+
+    var hasOccurrence = new BsonDocument(
+      $"{schedulePath}.{nameof(ScheduleSubDocument.NextOccurrence)}",
+      new BsonDateTime(occurrence)
+    );
+
+    var notificationFields = new BsonDocument
+    {
+      {
+        $"{schedulePath}.{nameof(ScheduleSubDocument.NotifiedOn)}",
+        new BsonDateTime(notifiedOn)
+      },
+      {
+        $"{schedulePath}.{nameof(ScheduleSubDocument.NotificationId)}",
+        (BsonValue?)notificationId ?? BsonNull.Value
+      },
+    };
+
+    await collection.UpdateOneAsync(
+      Builders<TDocument>.Filter.And(
+        MongoUtil.GetDocumentByIdFilter<TDocument>(documentId),
+        hasOccurrence
+      ),
+      new BsonDocument("$set", notificationFields)
+    );
   }
 }

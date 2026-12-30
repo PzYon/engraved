@@ -118,16 +118,25 @@ public class NotificationJob(
               false
             );
 
-            entity.Schedules[userId].NotifiedOn = dateService.UtcNow;
-            entity.Schedules[userId].NotificationId = notificationId;
-
             switch (entity)
             {
-              case IJournal journal:
-                await unrestrictedRepository.UpsertJournal(journal);
+              case IJournal:
+                await unrestrictedRepository.MarkJournalAsNotified(
+                  entity.Id!,
+                  userId,
+                  schedule.NextOccurrence!.Value,
+                  dateService.UtcNow,
+                  notificationId
+                );
                 break;
-              case IEntry entry:
-                await unrestrictedRepository.UpsertEntry(entry);
+              case IEntry:
+                await unrestrictedRepository.MarkEntryAsNotified(
+                  entity.Id!,
+                  userId,
+                  schedule.NextOccurrence!.Value,
+                  dateService.UtcNow,
+                  notificationId
+                );
                 break;
             }
           }

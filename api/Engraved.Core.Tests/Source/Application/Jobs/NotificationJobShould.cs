@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Engraved.Core.Application;
 using Engraved.Core.Application.Jobs;
+using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
 using Engraved.Core.Domain.Schedules;
 using Engraved.TestUtils;
@@ -18,6 +19,7 @@ public class NotificationJobShould
   private FakeDateService _dateService = null!;
 
   private NotificationJob _job = null!;
+  private TestNotificationService _notificationService = null!;
   private TestMongoRepository _repo = null!;
 
   private EngravedTestContext _testContext1 = null!;
@@ -32,11 +34,12 @@ public class NotificationJobShould
     _testContext1 = await EngravedTestContext.CreateForUser(_repo, UserName1);
     _testContext2 = await EngravedTestContext.CreateForUser(_repo, UserName2);
 
+    _notificationService = new TestNotificationService();
     _job = new NotificationJob(
       NullLogger<NotificationJob>.Instance,
       _repo,
       _dateService,
-      new TestNotificationService()
+      _notificationService
     );
   }
 
@@ -182,5 +185,110 @@ public class NotificationJobShould
     NotificationJobResult secondResult = await _job.Execute(false);
     secondResult.NotifiedJournalIdsByUser.Should().BeEmpty();
     secondResult.NotifiedEntryIdsByUser.Should().BeEmpty();
+  }
+
+  [Test]
+  public async Task Keep_Changes_Made_To_Journal_WhileSending()
+  {
+    var journalId = await _testContext1.AddJournal(
+      nextOccurrence: _dateService.UtcNow.AddDays(-1)
+    );
+
+    _notificationService.WhileSending = async () =>
+    {
+      IJournal changed = (await _repo.GetJournal(journalId))!;
+      changed.Name = "Changed";
+      await _repo.UpsertJournal(changed);
+    };
+
+    await _job.Execute(false);
+
+    IJournal journal = (await _repo.GetJournal(journalId))!;
+    journal.Name.Should().Be("Changed");
+    journal.Schedules[UserName1].NotifiedOn.Should().NotBeNull();
+    journal.Schedules[UserName1].NotificationId.Should().NotBeNull();
+  }
+
+  [Test]
+  public async Task Keep_Changes_Made_To_Entry_WhileSending()
+  {
+    var entryId = await AddDueEntry();
+
+    _notificationService.WhileSending = async () =>
+    {
+      IEntry changed = (await _repo.GetEntry(entryId))!;
+      changed.Notes = "Changed";
+      await _repo.UpsertEntry(changed);
+    };
+
+    await _job.Execute(false);
+
+    IEntry entry = (await _repo.GetEntry(entryId))!;
+    entry.Notes.Should().Be("Changed");
+    entry.Schedules[UserName1].NotifiedOn.Should().NotBeNull();
+    entry.Schedules[UserName1].NotificationId.Should().NotBeNull();
+  }
+
+  [Test]
+  public async Task NotMark_Entry_Rescheduled_WhileSending()
+  {
+    var entryId = await AddDueEntry();
+
+    _notificationService.WhileSending = async () =>
+    {
+      IEntry changed = (await _repo.GetEntry(entryId))!;
+      changed.Schedules[UserName1] = new Schedule
+      {
+        NextOccurrence = _dateService.UtcNow.AddDays(1),
+      };
+      await _repo.UpsertEntry(changed);
+    };
+
+    await _job.Execute(false);
+
+    IEntry entry = (await _repo.GetEntry(entryId))!;
+    entry
+      .Schedules[UserName1]
+      .NextOccurrence.Should()
+      .BeAfter(_dateService.UtcNow);
+    entry.Schedules[UserName1].NotifiedOn.Should().BeNull();
+  }
+
+  [Test]
+  public async Task NotRestore_Schedule_Removed_WhileSending()
+  {
+    var entryId = await AddDueEntry();
+
+    _notificationService.WhileSending = async () =>
+    {
+      IEntry changed = (await _repo.GetEntry(entryId))!;
+      changed.Schedules.Remove(UserName1);
+      await _repo.UpsertEntry(changed);
+    };
+
+    await _job.Execute(false);
+
+    (await _repo.GetEntry(entryId))!.Schedules.Should().BeEmpty();
+  }
+
+  [Test]
+  public async Task NotRestore_Entry_Deleted_WhileSending()
+  {
+    var entryId = await AddDueEntry();
+
+    _notificationService.WhileSending = () => _repo.DeleteEntry(entryId);
+
+    await _job.Execute(false);
+
+    (await _repo.GetEntry(entryId)).Should().BeNull();
+  }
+
+  private async Task<string> AddDueEntry()
+  {
+    var journalId = await _testContext1.AddJournal();
+    return await _testContext1.AddEntry(
+      journalId,
+      _dateService.UtcNow.AddMinutes(-5)
+    );
   }
 }

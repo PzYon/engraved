@@ -14,4 +14,24 @@ public interface IUnrestrictedRepository
     IJournalRepository,
     IEntryRepository,
     IMaintenanceRepository,
-    IAdminRepository { }
+    IAdminRepository
+{
+  // Write nothing but the notification fields of the user's schedule, so that they do not undo what
+  // was changed since the journal or entry was loaded. Do nothing if the schedule no longer has the
+  // given occurrence, i.e. if it was changed or removed in the meantime.
+  Task MarkJournalAsNotified(
+    string journalId,
+    string userId,
+    DateTime occurrence,
+    DateTime notifiedOn,
+    string? notificationId
+  );
+
+  Task MarkEntryAsNotified(
+    string entryId,
+    string userId,
+    DateTime occurrence,
+    DateTime notifiedOn,
+    string? notificationId
+  );
+}
