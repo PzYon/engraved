@@ -34,7 +34,11 @@ export const useSearchEntitiesQuery = (
     placeholderData: placeholderData ?? keepPreviousData,
   };
 
-  const { data: result, isFetching } = useQuery<ISearchEntitiesResult>(options);
+  const {
+    data: result,
+    isFetching,
+    dataUpdatedAt,
+  } = useQuery<ISearchEntitiesResult>(options);
 
-  return { data: result, isFetching };
+  return { data: result, isFetching, dataUpdatedAt };
 };

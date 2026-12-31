@@ -13,6 +13,7 @@ import { useAppContext } from "../../../AppContext";
 import { getScheduleProperty } from "./scheduleUtils";
 import { BubblePreview } from "../../common/BubblePreview";
 import { setAppBadge } from "../../../pwa/appBadge";
+import { closeOutdatedNotifications } from "../../../pwa/closeOutdatedNotifications";
 
 const maxPreviewItems = 10;
 
@@ -23,8 +24,16 @@ const labels: Record<HighlightColor, string> = {
 };
 
 export const DueSchedulesBubble: React.FC = () => {
-  const { items, mostCritical, journals, dueCount, isLoaded } =
-    useDueSchedules();
+  const { user } = useAppContext();
+  const {
+    items,
+    mostCritical,
+    journals,
+    dueCount,
+    isLoaded,
+    scheduled,
+    loadedAt,
+  } = useDueSchedules();
 
   useEffect(() => {
     // Until it is known what is due, the badge of last time is the best guess.
@@ -32,6 +41,12 @@ export const DueSchedulesBubble: React.FC = () => {
       setAppBadge(dueCount);
     }
   }, [dueCount, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded && user.id) {
+      void closeOutdatedNotifications(scheduled, user.id, loadedAt);
+    }
+  }, [scheduled, user.id, loadedAt, isLoaded]);
 
   if (!mostCritical) {
     return null;
