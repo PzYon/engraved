@@ -29,6 +29,7 @@ public class NotificationsController(
         UserId = uniqueUserId?.ToString(),
         Title = "Test message (Title)",
         Message = "Sent from engraved OneSignal (Message).",
+        OnClickUrl = Request.Headers.Origin,
       },
       // short constant instead of a real entity id: a GUID here would push the
       // OneSignal collapse_id ("<entityId>::<userId>") over its 64-byte limit

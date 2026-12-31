@@ -10,6 +10,9 @@ namespace Engraved.Notifications.OneSignal;
 public class OneSignalNotificationService(IOptions<OneSignalConfig> config)
   : INotificationService
 {
+  // A reminder that could not be delivered for a day is no longer of use.
+  private const int TimeToLiveInSeconds = 24 * 60 * 60;
+
   public async Task<string?> SendNotification(
     ClientNotification clientNotification,
     string entityId,
@@ -25,6 +28,29 @@ public class OneSignalNotificationService(IOptions<OneSignalConfig> config)
       );
     }
 
+    Notification notification = CreateNotification(
+      clientNotification,
+      entityId,
+      config.Value.AppId!
+    );
+
+    if (doNotSend)
+    {
+      return null;
+    }
+
+    CreateNotificationSuccessResponse response = await GetApiInstance()
+      .CreateNotificationAsync(notification);
+
+    return response.Id;
+  }
+
+  public static Notification CreateNotification(
+    ClientNotification clientNotification,
+    string entityId,
+    string appId
+  )
+  {
     // valid resources:
     // https://github.com/OneSignal/onesignal-dotnet-api/blob/main/docs/Notification.md
     // https://documentation.onesignal.com/docs/push-notification-guide
@@ -34,20 +60,26 @@ public class OneSignalNotificationService(IOptions<OneSignalConfig> config)
       ""
     );
 
-    var notification = new Notification(
-      appId: config.Value.AppId,
+    return new Notification(
+      appId: appId,
       webPushTopic: notificationKey,
       collapseId: notificationKey,
       targetChannel: Notification.TargetChannelEnum.Push,
       includeAliases: new Dictionary<string, List<string>>
       {
-        { "external_id", [clientNotification.UserId] },
+        { "external_id", [clientNotification.UserId!] },
       },
       headings: new LanguageStringMap(clientNotification.Title),
       contents: new LanguageStringMap(clientNotification.Message),
       url: clientNotification.OnClickUrl,
-      smallIcon: "/icons/icon-transparent-bg.svg",
-      chromeWebBadge: "/icons/icon-transparent-bg.svg",
+      chromeWebIcon: GetIconUrl(
+        clientNotification,
+        clientNotification.JournalType?.ToString().ToLowerInvariant()
+          ?? "default"
+      ),
+      // Android only uses the transparency of this one, and does not support SVG.
+      chromeWebBadge: GetIconUrl(clientNotification, "badge"),
+      ttl: TimeToLiveInSeconds,
       // 10 = high priority. For web push (Android PWA = "ChromeWeb") this raises the
       // delivery urgency so the device is woken from doze mode. This is the only
       // server-side delivery lever that applies to web push.
@@ -62,20 +94,24 @@ public class OneSignalNotificationService(IOptions<OneSignalConfig> config)
           Id = b.Key,
           Url = b.Url,
           Text = b.Label,
-          Icon = "/icons/icon-transparent-bg.svg",
         })
         .ToList()
     );
+  }
 
-    if (doNotSend)
-    {
-      return null;
-    }
-
-    CreateNotificationSuccessResponse response = await GetApiInstance()
-      .CreateNotificationAsync(notification);
-
-    return response.Id;
+  // The icons are part of the app, which is where the notification leads to.
+  private static string? GetIconUrl(
+    ClientNotification clientNotification,
+    string name
+  )
+  {
+    return Uri.TryCreate(
+      clientNotification.OnClickUrl,
+      UriKind.Absolute,
+      out Uri? url
+    )
+      ? $"{url.GetLeftPart(UriPartial.Authority)}/icons/notification-{name}.png"
+      : null;
   }
 
   private void EnsureValidConfig()
