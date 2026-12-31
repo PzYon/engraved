@@ -17,6 +17,8 @@ using Engraved.Core.Application.Queries;
 using Engraved.Core.Domain.Notifications;
 using Engraved.Notifications.OneSignal;
 using Microsoft.OpenApi;
+using MongoDB.Driver;
+using OpenTelemetry.Trace;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -87,7 +89,12 @@ IConfigurationSection notificationsJobConfigSection =
 // https://learn.microsoft.com/en-us/dotnet/core/extensions/logging?tabs=command-line
 if (!builder.Environment.IsDevelopment() && !isE2ETests)
 {
-  builder.Services.AddOpenTelemetry().UseAzureMonitor();
+  builder
+    .Services.AddOpenTelemetry()
+    .UseAzureMonitor()
+    .WithTracing(tracing =>
+      tracing.AddSource(MongoTelemetry.ActivitySourceName)
+    );
 }
 
 builder.Services.Configure<AuthenticationConfig>(authConfigSection);
