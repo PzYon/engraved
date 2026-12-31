@@ -3,6 +3,7 @@ import {
   DistributedTracingModes,
 } from "@microsoft/applicationinsights-web";
 import { envSettings } from "../env/envSettings";
+import { removeQueryStrings } from "./removeQueryStrings";
 
 let appInsights: ApplicationInsights | undefined;
 
@@ -28,6 +29,7 @@ export function setUpAppInsights() {
     },
   });
 
+  appInsights.addTelemetryInitializer(removeQueryStrings);
   appInsights.loadAppInsights();
   appInsights.trackPageView();
 }
