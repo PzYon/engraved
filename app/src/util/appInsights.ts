@@ -20,7 +20,25 @@ export function setUpAppInsights() {
   });
 
   appInsights.loadAppInsights();
-  appInsights.trackPageView();
+}
+
+// Expects the pattern of the route instead of the actual URL, which contains IDs
+// and search texts.
+export function trackPageView(route: string) {
+  if (!appInsights) {
+    return;
+  }
+
+  // Everything up to the next page view belongs to this page. Without a new trace
+  // for each, everything until the next reload would be a single one.
+  const { telemetryTrace } = appInsights.context;
+  telemetryTrace.traceID = crypto.randomUUID().replaceAll("-", "");
+  telemetryTrace.name = route;
+
+  appInsights.trackPageView({
+    name: route,
+    uri: window.location.origin + route,
+  });
 }
 
 export function logExceptionToAppInsights(e: Error) {

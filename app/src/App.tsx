@@ -43,6 +43,7 @@ import { validateAppSearch } from "./components/common/actions/searchParamHooks"
 import { AdminPage } from "./components/admin/AdminPage";
 import { resumePushNotifications } from "./util/pushNotifications";
 import { runWhenIdle } from "./util/runWhenIdle";
+import { trackPageViews } from "./util/telemetry";
 import { DeletedEntriesPage } from "./components/deletedEntries/DeletedEntriesPage";
 import { ScratchpadPage } from "./components/scratchpad/ScratchpadPage";
 
@@ -230,6 +231,8 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 const router = createRouter({ routeTree, context: { user: undefined } });
+
+trackPageViews(router);
 
 declare module "@tanstack/react-router" {
   interface Register {
