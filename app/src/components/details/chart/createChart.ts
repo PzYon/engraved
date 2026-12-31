@@ -244,7 +244,15 @@ function createBarChart(
         x: {
           stacked: true,
           type: "time",
-          time: getTimeOptions(groupByTime),
+          time: {
+            ...getTimeOptions(groupByTime),
+            displayFormats: {
+              day: "dd.LL.",
+              week: "dd.LL.yy",
+              month: "LL.yy",
+            },
+          },
+          ticks: { autoSkipPadding: 12 },
           max: startOfDay(dateConditions?.to ?? new Date()).getTime(),
         },
         y: {
@@ -309,7 +317,6 @@ function getTimeOptions(groupByTime: GroupByTime): {
   unit?: TimeUnit;
   isoWeekday?: boolean;
   minUnit?: TimeUnit;
-  displayFormats?: { week: string };
 } {
   switch (groupByTime) {
     case GroupByTime.None:
@@ -322,7 +329,6 @@ function getTimeOptions(groupByTime: GroupByTime): {
       return {
         unit: "week",
         isoWeekday: true,
-        displayFormats: { week: "dd.LL.yy" },
       };
     case GroupByTime.Month:
       return { minUnit: "month" };

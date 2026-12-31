@@ -26,6 +26,7 @@ import { GroupByTime } from "./consolidation/GroupByTime";
 
 import { useTheme } from "@mui/material";
 import { useJournalContext } from "../JournalContext";
+import { engravedTheme } from "../../../theming/engravedTheme";
 
 ChartJS.register(
   ArcElement,
@@ -45,6 +46,11 @@ ChartJS.register(
   annotationPlugin,
 );
 
+// Must be set before the first chart is created: when changed afterwards, the
+// labels are drawn in this font but were laid out for the old one, and overlap.
+ChartJS.defaults.font.family = engravedTheme.typography.fontFamily;
+ChartJS.defaults.font.size = engravedTheme.typography.htmlFontSize;
+
 const LazyChartJs: React.FC<IChartProps> = ({
   entries,
   journal,
@@ -56,12 +62,7 @@ const LazyChartJs: React.FC<IChartProps> = ({
   aggregationMode,
   dateConditions,
 }) => {
-  const { typography, palette } = useTheme();
-
-  useEffect(() => {
-    ChartJS.defaults.font.family = typography.fontFamily;
-    ChartJS.defaults.font.size = typography.htmlFontSize;
-  }, [typography.fontFamily, typography.htmlFontSize]);
+  const { palette } = useTheme();
 
   const { toggleAttributeValue } = useJournalContext();
 
