@@ -176,5 +176,47 @@ describe("ServerApi", () => {
       ]);
       expect(fetchMock.mock.calls[3][1].signal).toBe(signal);
     });
+
+    it("should sign in again when a 401 has no JSON body", async () => {
+      const FreshServerApi = await importFreshServerApi();
+      await FreshServerApi.authenticate("google-credential");
+
+      fetchMock.mockResolvedValueOnce(
+        new Response("<html></html>", { status: 401 }),
+      );
+
+      await FreshServerApi.getJournals();
+
+      expect(getRequestedPaths()).toEqual([
+        "/auth/google",
+        "/journals",
+        "/auth/refresh",
+        "/journals",
+      ]);
+    });
+
+    it.each([
+      [
+        "the message of the API",
+        '{"message":"not allowed"}',
+        "403: not allowed",
+      ],
+      ["an HTML page", "<html>Bad Gateway</html>", "403: -"],
+      ["no body", "", "403: -"],
+      ["JSON without a message", '{"title":"Bad Request"}', "403: -"],
+    ])(
+      "should report the status of a failed request with %s",
+      async (_, body, expectedMessage) => {
+        const FreshServerApi = await importFreshServerApi();
+        await FreshServerApi.authenticate("google-credential");
+
+        fetchMock.mockResolvedValueOnce(new Response(body, { status: 403 }));
+
+        await expect(FreshServerApi.getJournals()).rejects.toMatchObject({
+          status: 403,
+          message: expectedMessage,
+        });
+      },
+    );
   });
 });
