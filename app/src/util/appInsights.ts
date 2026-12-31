@@ -1,4 +1,7 @@
-import { ApplicationInsights } from "@microsoft/applicationinsights-web";
+import {
+  ApplicationInsights,
+  DistributedTracingModes,
+} from "@microsoft/applicationinsights-web";
 import { envSettings } from "../env/envSettings";
 
 let appInsights: ApplicationInsights | undefined;
@@ -13,6 +16,12 @@ export function setUpAppInsights() {
   appInsights = new ApplicationInsights({
     config: {
       connectionString: envSettings.appInsightsConnectionString,
+      // Makes requests to the API part of the trace of the app. Only the API gets
+      // the header, as other domains might reject requests because of it.
+      enableCorsCorrelation: true,
+      correlationHeaderDomains: [new URL(envSettings.apiBaseUrl).hostname],
+      // The API only knows the W3C header.
+      distributedTracingMode: DistributedTracingModes.W3C,
       // "unload" is deprecated and blocked by the browsers' default permissions policy.
       // The SDK still hooks "pagehide" and "visibilitychange" to flush telemetry.
       disablePageUnloadEvents: ["unload"],
