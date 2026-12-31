@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Engraved.Core.Application.Queries;
 using Engraved.Core.Domain.Users;
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
@@ -154,6 +156,33 @@ public class QueryCacheShould
     }
   }
 
+  [Test]
+  public void NotLogQueryParameters()
+  {
+    using var memoryCache = new MemoryCache(new MemoryCacheOptions());
+    var logger = new FakeLogger();
+    var cache = new QueryCache(
+      logger,
+      memoryCache,
+      new Lazy<IUser>(() => new User { Id = "user", Name = "user" })
+    );
+    var query = new FakeCacheQuery { Token = "private-text" };
+
+    cache.TryGetValue(query, out string? _);
+    cache.Set(query, "value", cache.GetGenerationId());
+    cache.TryGetValue(query, out string? _);
+    cache.Set(query, "value", cache.GetGenerationId() - 1);
+    cache.TryGetValue(query, out string? _);
+
+    logger
+      .Messages.Should()
+      .Equal(
+        "FakeCacheQuery: Cache miss (not available)",
+        "FakeCacheQuery: Cache hit",
+        "FakeCacheQuery: Cache miss (stale generation)"
+      );
+  }
+
   private static QueryCache CreateCache(IMemoryCache memoryCache)
   {
     return new QueryCache(
@@ -161,6 +190,33 @@ public class QueryCacheShould
       memoryCache,
       new Lazy<IUser>(() => new User { Id = "user", Name = "user" })
     );
+  }
+
+  private class FakeLogger : ILogger<QueryCache>
+  {
+    public List<string> Messages { get; } = [];
+
+    public IDisposable? BeginScope<TState>(TState state)
+      where TState : notnull
+    {
+      return null;
+    }
+
+    public bool IsEnabled(LogLevel logLevel)
+    {
+      return true;
+    }
+
+    public void Log<TState>(
+      LogLevel logLevel,
+      EventId eventId,
+      TState state,
+      Exception? exception,
+      Func<TState, Exception?, string> formatter
+    )
+    {
+      Messages.Add(formatter(state, exception));
+    }
   }
 
   private class FakeCacheQuery : IQuery

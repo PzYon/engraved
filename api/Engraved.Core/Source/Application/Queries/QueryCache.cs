@@ -89,11 +89,13 @@ public class QueryCache(
     where TQuery : IQuery
   {
     var key = GetKey(query);
-    var keyForLog = SanitizeForLog(key);
+
+    // The key contains what the user entered (e.g. search texts), which must not end up in the logs.
+    var queryName = query.GetType().Name;
 
     if (!memoryCache.TryGetValue(key, out CacheItem<TValue>? cacheItem))
     {
-      logger.LogInformation("{Key}: Cache miss (not available)", keyForLog);
+      logger.LogInformation("{Name}: Cache miss (not available)", queryName);
       value = default;
       return false;
     }
@@ -102,12 +104,12 @@ public class QueryCache(
     {
       // The cache was invalidated after this item's underlying data was read,
       // so the item may be stale and must not be served.
-      logger.LogInformation("{Key}: Cache miss (stale generation)", keyForLog);
+      logger.LogInformation("{Name}: Cache miss (stale generation)", queryName);
       value = default!;
       return false;
     }
 
-    logger.LogInformation("{Key}: Cache hit", keyForLog);
+    logger.LogInformation("{Name}: Cache hit", queryName);
     value = cacheItem.Value;
     return true;
   }
@@ -174,11 +176,6 @@ public class QueryCache(
       // the runtime type, as IQuery itself has no properties to tell queries apart
       JsonSerializer.Serialize(query, query.GetType())
     );
-  }
-
-  private static string SanitizeForLog(string value)
-  {
-    return value.Replace("\r", "").Replace("\n", "");
   }
 
   private void RememberQueryKeyForUser(string queryKey)
