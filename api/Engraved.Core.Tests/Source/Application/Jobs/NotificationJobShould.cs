@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Engraved.Core.Application;
 using Engraved.Core.Application.Jobs;
 using Engraved.Core.Domain.Entries;
 using Engraved.Core.Domain.Journals;
+using Engraved.Core.Domain.Notifications;
 using Engraved.Core.Domain.Schedules;
 using Engraved.TestUtils;
 using FluentAssertions;
@@ -281,6 +283,89 @@ public class NotificationJobShould
     await _job.Execute(false);
 
     (await _repo.GetEntry(entryId)).Should().BeNull();
+  }
+
+  [Test]
+  public async Task Describe_Journal_AndOfferToAddEntry()
+  {
+    var journalId = await AddDueJournal(
+      "https://app.test/journals/details/x/?action-key=schedule",
+      "tue"
+    );
+    await _testContext1.UserRestrictedRepo.UpsertEntry(
+      new CounterEntry
+      {
+        ParentId = journalId,
+        DateTime = _dateService.UtcNow.AddDays(-6),
+      }
+    );
+
+    await _job.Execute(false);
+
+    ClientNotification sent = _notificationService.Sent.Single();
+    sent.Title.Should().Be("Test Journal");
+    sent.Message.Should()
+      .Be("Time to add an entry · last one 6 days ago · repeats every tue");
+    sent.JournalType.Should().Be(JournalType.Counter);
+    sent.Buttons.Should().ContainSingle();
+    sent.Buttons[0]
+      .Url.Should()
+      .Be(
+        $"https://app.test/journals/details/{journalId}/?action-key=add-entry&selected-item={journalId}"
+      );
+  }
+
+  [Test]
+  public async Task Send_Journal_WithoutUrlAndEntries()
+  {
+    await AddDueJournal(null, null);
+
+    await _job.Execute(false);
+
+    ClientNotification sent = _notificationService.Sent.Single();
+    sent.Message.Should().Be("Time to add an entry");
+    sent.Buttons.Should().BeEmpty();
+  }
+
+  [TestCase("Buy milk", "Buy milk")]
+  [TestCase("", "Test Journal")]
+  public async Task Describe_Scrap(string title, string expectedTitle)
+  {
+    var journalId = await _testContext1.AddJournal();
+    var entry = new ScrapsEntry { ParentId = journalId, Title = title };
+    entry.Schedules[UserName1] = new Schedule
+    {
+      NextOccurrence = _dateService.UtcNow.AddMinutes(-5),
+      OnClickUrl = "https://app.test/",
+    };
+    await _testContext1.UserRestrictedRepo.UpsertEntry(entry);
+
+    await _job.Execute(false);
+
+    ClientNotification sent = _notificationService.Sent.Single();
+    sent.Title.Should().Be(expectedTitle);
+    sent.Message.Should().Be("Reminder in \"Test Journal\"");
+    sent.Buttons.Should().BeEmpty();
+  }
+
+  private async Task<string> AddDueJournal(string? url, string? recurrence)
+  {
+    var journal = new CounterJournal
+    {
+      Name = "Test Journal",
+      UserId = _testContext1.UserId,
+    };
+    journal.Schedules[UserName1] = new Schedule
+    {
+      NextOccurrence = _dateService.UtcNow.AddMinutes(-5),
+      OnClickUrl = url,
+      Recurrence =
+        recurrence == null ? null : new Recurrence { DateString = recurrence },
+    };
+
+    return (
+      await _testContext1.UserRestrictedRepo.UpsertJournal(journal)
+    ).EntityId;
   }
 
   private async Task<string> AddDueEntry()
