@@ -1,5 +1,4 @@
-import { ThemeProvider } from "@mui/material";
-import { GlobalStyles } from "@mui/styled-engine";
+import { GlobalStyles, ThemeProvider } from "@mui/material";
 import React from "react";
 import { engravedTheme, headerHeightInPx } from "./engravedTheme";
 
@@ -8,14 +7,14 @@ export const ThemeAndStylesProvider: React.FC<{
 }> = ({ children }) => (
   <ThemeProvider theme={engravedTheme}>
     <GlobalStyles
-      styles={{
+      styles={({ palette }) => ({
         "::selection": {
-          backgroundColor: engravedTheme.palette.primary.light + " !important",
+          backgroundColor: `${palette.primary.light} !important`,
           color: "white !important",
         },
 
         html: {
-          background: engravedTheme.palette.background.default,
+          background: palette.background.default,
           // keeps what is scrolled into view from ending up behind the header
           scrollPaddingTop: `${headerHeightInPx + 16}px`,
         },
@@ -26,7 +25,7 @@ export const ThemeAndStylesProvider: React.FC<{
         },
 
         a: {
-          color: engravedTheme.palette.primary.main + " !important;",
+          color: `${palette.primary.main} !important`,
           textDecoration: "none",
         },
 
@@ -34,7 +33,7 @@ export const ThemeAndStylesProvider: React.FC<{
           fontFamily:
             "Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,Noto Color Emoji, sans-serif",
         },
-      }}
+      })}
     />
     {children}
   </ThemeProvider>

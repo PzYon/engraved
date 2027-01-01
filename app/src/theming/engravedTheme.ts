@@ -1,4 +1,4 @@
-import { createTheme } from "@mui/material";
+import { createTheme, Palette } from "@mui/material";
 
 export const paperBorderRadius = "10px";
 
@@ -8,6 +8,11 @@ export const actionBorderWidth = "4px";
 
 export const textColor = "#444444";
 const primaryColor = "#2a7b9b";
+
+// The background of the header and the frame of the action panels.
+export function getAccentGradient({ text, primary }: Palette): string {
+  return `linear-gradient(50deg, ${text.primary} 0%, ${primary.main} 80%)`;
+}
 
 export const engravedTheme = createTheme({
   palette: {

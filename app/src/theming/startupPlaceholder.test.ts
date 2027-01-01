@@ -1,13 +1,17 @@
 import html from "../../index.html?raw";
-import { engravedTheme, headerHeightInPx } from "./engravedTheme";
+import {
+  engravedTheme,
+  getAccentGradient,
+  headerHeightInPx,
+} from "./engravedTheme";
 
 // index.html is on screen before any script has run and can therefore not use
 // the theme. This makes sure that it is not forgotten when the theme changes.
 describe("startup placeholder", () => {
-  const { background, primary, text } = engravedTheme.palette;
+  const { palette } = engravedTheme;
 
   it("should have the background of the app", () => {
-    expect(html).toContain(`background: ${background.default};`);
+    expect(html).toContain(`background: ${palette.background.default};`);
   });
 
   it("should have the height of the header", () => {
@@ -15,8 +19,6 @@ describe("startup placeholder", () => {
   });
 
   it("should have the colors of the header", () => {
-    expect(html).toContain(
-      `linear-gradient(50deg, ${text.primary} 0%, ${primary.main} 80%)`,
-    );
+    expect(html).toContain(getAccentGradient(palette));
   });
 });

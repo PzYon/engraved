@@ -1,7 +1,7 @@
 import { styled } from "@mui/material";
 
 // Points up, in the style of the border of an action panel. Its lower end has to
-// be at the inner edge of that border: the white part then opens the border
+// be at the inner edge of that border: the inner part then opens the border
 // towards the panel, and the sides end where the border does.
 export const TriangleShape = styled("span")`
   position: absolute;
@@ -19,7 +19,7 @@ export const TriangleShape = styled("span")`
     height: 0;
     border-left: 5px solid transparent;
     border-right: 5px solid transparent;
-    border-bottom: 10px solid ${(p) => p.theme.palette.common.white};
+    border-bottom: 10px solid ${(p) => p.theme.palette.background.paper};
     position: absolute;
     left: -5px;
     top: 10px;

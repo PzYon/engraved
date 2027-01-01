@@ -37,7 +37,7 @@ export const EditJournalPermissionsAction: React.FC<{
         />
       ))}
       {Object.keys(newPermissions).length ? (
-        <NewPermissionsContainer style={{ backgroundColor: "#f4f2f2" }}>
+        <NewPermissionsContainer>
           {Object.keys(newPermissions).map((k) => (
             <UserPermission
               key={k}
@@ -122,5 +122,5 @@ const AddNewContainer = styled("div")`
 `;
 
 const NewPermissionsContainer = styled("div")`
-  background-color: #f4f2f2;
+  background-color: ${(p) => p.theme.palette.action.hover};
 `;

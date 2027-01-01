@@ -346,7 +346,7 @@ const StyledEditorContent = styled(EditorContent)<{ isTitle?: boolean }>`
 
 const Host = styled("div")`
   position: relative;
-  background-color: ${(p) => p.theme.palette.common.white};
+  background-color: ${(p) => p.theme.palette.background.paper};
   width: 100%;
   font-family: ${(p) => p.theme.typography.fontFamily};
 `;

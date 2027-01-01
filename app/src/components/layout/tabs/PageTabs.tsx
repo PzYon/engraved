@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "@tanstack/react-router";
 import { Tab, Tabs } from "@mui/material";
 import { IPageTab } from "./IPageTab";
-import { engravedTheme } from "../../../theming/engravedTheme";
 
 // MUI's `component` prop doesn't thread through TanStack Router's typed `to`
 // union, so we cast Link to a plain React element type here.
@@ -27,7 +26,7 @@ export const PageTabs: React.FC<{
           sx={{
             minHeight: "auto",
             "&.MuiButtonBase-root.MuiTab-root": {
-              color: engravedTheme.palette.primary.main + " !important",
+              color: (theme) => `${theme.palette.primary.main} !important`,
             },
             ".MuiTab-iconWrapper": {
               marginBottom: "0 !important",
