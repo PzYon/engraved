@@ -125,6 +125,32 @@ test.describe("action panels", () => {
     expect(await lastItem.boundingBox()).toEqual(before);
   });
 
+  test("opening another action closes the menu of an item", async ({
+    page,
+    testData,
+  }) => {
+    const { journals } = await testData.seed({
+      journals: [
+        {
+          name: "Journal",
+          type: "Scraps",
+          entries: [{ title: "Scrap", notes: "Notes" }],
+        },
+      ],
+    });
+    await page.goto(`/journals/details/${journals[0].journalId}`);
+
+    await page.getByRole("button", { name: "More actions" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+
+    await page.getByLabel("Delete entry", { exact: true }).click();
+
+    await expect(
+      page.getByRole("dialog", { name: "Delete entry" }),
+    ).toBeVisible();
+    await expect(page.getByRole("menu")).toBeHidden();
+  });
+
   test("editing an entry does not move the table", async ({
     page,
     testData,

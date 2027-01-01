@@ -136,6 +136,28 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("closes when pressing another action, which keeps the event to itself", () => {
+    const remove: IAction = {
+      key: "delete",
+      label: "Delete",
+      icon: null,
+      search: { "action-key": "delete" },
+    };
+    render(
+      <ActionIconButtonGroup
+        actions={[remove, move, schedule]}
+        visibleActionKeys={["delete"]}
+      />,
+    );
+
+    openMenu();
+    fireEvent.mouseDown(screen.getAllByRole("menuitem")[0]);
+    expect(screen.getByRole("menu")).toBeTruthy();
+
+    fireEvent.mouseDown(screen.getByLabelText("Delete"));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("keeps the hotkeys working while the menu is closed", () => {
     render(
       <ActionIconButtonGroup

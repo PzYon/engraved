@@ -42,12 +42,6 @@ export const ActionMenu: React.FC<{
           aria-label="More actions"
           aria-haspopup="menu"
           aria-expanded={!!anchor}
-          onMouseDown={(e) => {
-            // would close the menu, and the click would open it again
-            if (anchor) {
-              e.stopPropagation();
-            }
-          }}
           onClick={(e) => {
             if (anchor) {
               e.stopPropagation();

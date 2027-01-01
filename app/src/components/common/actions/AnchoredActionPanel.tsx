@@ -76,6 +76,7 @@ export const AnchoredActionPanel: React.FC<{
   );
 
   useFocusWhileOpen(panel);
+  useCloseMenuOnPressOutside(isMenu ? panel : null, anchor, onClose);
 
   useEffect(() => {
     // e.g. when opened by a link, the item can be anywhere on the page
@@ -134,7 +135,7 @@ export const AnchoredActionPanel: React.FC<{
           while being clicked. Not on touchend, as that comes with scrolling. */}
       <ClickAwayListener
         onClickAway={onClose}
-        mouseEvent="onMouseDown"
+        mouseEvent={isMenu ? false : "onMouseDown"}
         touchEvent={false}
       >
         <div>
@@ -156,6 +157,33 @@ export const AnchoredActionPanel: React.FC<{
     </FloatingPopper>
   );
 };
+
+// Links of actions keep the press to themselves, so that one panel can replace
+// another (see ActionLink). A menu has to close then nevertheless, hence it
+// listens while the event is still on its way down. Its anchor is left out, as
+// the click on it would open the menu again.
+function useCloseMenuOnPressOutside(
+  menu: HTMLElement | null,
+  anchor: HTMLElement,
+  onClose: () => void,
+) {
+  useEffect(() => {
+    if (!menu) {
+      return;
+    }
+
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+
+      if (!menu.contains(target) && !anchor.contains(target)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("mousedown", onMouseDown, true);
+    return () => document.removeEventListener("mousedown", onMouseDown, true);
+  }, [menu, anchor, onClose]);
+}
 
 // The panel is at the end of the document, where tabbing would not get to from
 // the icon. Hence it takes the focus, and hands it back when it is closed.
