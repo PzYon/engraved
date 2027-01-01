@@ -46,8 +46,14 @@ import {
   getItemActionQueryParams,
 } from "./searchParamHooks";
 import AirplanemodeActive from "@mui/icons-material/AirplanemodeActive";
+import { ITimerEntry } from "../../../serverApi/ITimerEntry";
 import { IAppAlert } from "../../errorHandling/IAppAlert";
 import { translations } from "../../../i18n/translations";
+
+const stopTimerAppearance: Pick<IAction, "label" | "icon"> = {
+  label: "Stop timer",
+  icon: <StopOutlined fontSize="small" />,
+};
 
 function getAddEntryAppearance(
   journalType: JournalType,
@@ -66,7 +72,7 @@ function getAddEntryAppearance(
   }
 
   return isTimerRunning
-    ? { label: "Stop timer", icon: <StopOutlined fontSize="small" /> }
+    ? stopTimerAppearance
     : { label: "Start timer", icon: <PlayArrowOutlined fontSize="small" /> };
 }
 
@@ -347,6 +353,11 @@ export class ActionFactory {
       icon: <EditOutlined fontSize="small" />,
       search: getItemActionQueryParams("edit", entry.id),
     };
+  }
+
+  // Editing a running timer stops it, unless its start date is changed.
+  static stopTimer(entry: ITimerEntry): IAction {
+    return { ...ActionFactory.editEntry(entry), ...stopTimerAppearance };
   }
 
   static cancelEditing(

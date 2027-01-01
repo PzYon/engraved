@@ -312,7 +312,9 @@ function getColumnsAfter(journal: IJournal): IEntriesTableColumnDefinition[] {
       getValueReactNode: (_, entry) => (
         <ActionIconButtonGroup
           actions={[
-            ActionFactory.editEntry(entry),
+            isRunningTimer(journal, entry)
+              ? ActionFactory.stopTimer(entry)
+              : ActionFactory.editEntry(entry),
             ActionFactory.deleteEntry(entry),
           ]}
         />
@@ -340,6 +342,13 @@ function getColumnsAfter(journal: IJournal): IEntriesTableColumnDefinition[] {
       },
     },
   ];
+}
+
+function isRunningTimer(
+  journal: IJournal,
+  entry: IEntry,
+): entry is ITimerEntry {
+  return journal.type === JournalType.Timer && !(entry as ITimerEntry).endDate;
 }
 
 function getEntriesTableGroups(
