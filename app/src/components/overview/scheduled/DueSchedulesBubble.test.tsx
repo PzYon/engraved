@@ -29,11 +29,19 @@ const dueSchedules = vi.hoisted((): IDueSchedulesWithJournals => ({
   journals: [],
   dueCount: 0,
   isLoaded: true,
+  scheduled: [],
+  loadedAt: 1,
 }));
 
 const setAppBadge = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../pwa/appBadge", () => ({ setAppBadge }));
+
+const closeOutdatedNotifications = vi.hoisted(() => vi.fn());
+
+vi.mock("../../../pwa/closeOutdatedNotifications", () => ({
+  closeOutdatedNotifications,
+}));
 
 vi.mock("./useDueSchedules", () => ({
   useDueSchedules: () => dueSchedules,
@@ -80,6 +88,7 @@ describe("DueSchedulesBubble", () => {
     dueSchedules.journals = [];
     canHover.value = true;
     setAppBadge.mockClear();
+    closeOutdatedNotifications.mockClear();
   });
 
   it("puts the due count on the app icon, once it is known", () => {
@@ -92,6 +101,21 @@ describe("DueSchedulesBubble", () => {
     dueSchedules.isLoaded = true;
     rerender(<DueSchedulesBubble />);
     expect(setAppBadge).toHaveBeenCalledExactlyOnceWith(2);
+  });
+
+  it("closes outdated notifications whenever the schedules were loaded", () => {
+    dueSchedules.isLoaded = false;
+    const { rerender } = render(<DueSchedulesBubble />);
+    expect(closeOutdatedNotifications).not.toHaveBeenCalled();
+
+    dueSchedules.isLoaded = true;
+    rerender(<DueSchedulesBubble />);
+    rerender(<DueSchedulesBubble />);
+    expect(closeOutdatedNotifications).toHaveBeenCalledExactlyOnceWith(
+      dueSchedules.scheduled,
+      "user-1",
+      1,
+    );
   });
 
   it("renders nothing when nothing is due", () => {

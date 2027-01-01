@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "../../../AppContext";
 import { useSearchEntitiesQuery } from "../../../serverApi/reactQuery/queries/useSearchEntitiesQuery";
+import { ISearchResultEntity } from "../../../serverApi/ISearchResultEntity";
 import { IJournal } from "../../../serverApi/IJournal";
 import { getDueSchedules, IDueSchedules } from "./scheduleUtils";
 
@@ -11,6 +12,9 @@ const reevaluateIntervalMs = 60 * 1000;
 export interface IDueSchedulesWithJournals extends IDueSchedules {
   journals: IJournal[];
   isLoaded: boolean;
+  // Everything that is scheduled, due or not, and when it was loaded.
+  scheduled: ISearchResultEntity[];
+  loadedAt: number;
 }
 
 export const useDueSchedules = (): IDueSchedulesWithJournals => {
@@ -18,7 +22,7 @@ export const useDueSchedules = (): IDueSchedulesWithJournals => {
 
   // Same query as the scheduled page, so both share the cached result and its
   // invalidation on entry/schedule mutations.
-  const { data } = useSearchEntitiesQuery({
+  const { data, dataUpdatedAt } = useSearchEntitiesQuery({
     scheduledOnly: true,
     executeWithoutConditions: true,
   });
@@ -38,7 +42,9 @@ export const useDueSchedules = (): IDueSchedulesWithJournals => {
       ...getDueSchedules(data?.entities ?? [], user.id ?? "", now),
       journals: data?.journals ?? [],
       isLoaded: !!data,
+      scheduled: data?.entities ?? [],
+      loadedAt: dataUpdatedAt,
     }),
-    [data, user.id, now],
+    [data, dataUpdatedAt, user.id, now],
   );
 };
