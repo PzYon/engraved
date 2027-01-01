@@ -8,11 +8,11 @@ import { Bootstrapper } from "./Bootstrapper";
 import { createRoot } from "react-dom/client";
 import { ThemeAndStylesProvider } from "./theming/ThemeAndStylesProvider";
 import { ServerApi } from "./serverApi/ServerApi";
-import { runWhenIdle } from "./util/runWhenIdle";
+import { setUpTelemetryWhenIdle } from "./util/telemetry";
 // side-effect import: registers the service worker at startup
 import "./serviceWorkerUpdater";
 
-setUpAppInsightsWhenIdle();
+setUpTelemetryWhenIdle();
 
 wakeUpApi();
 
@@ -30,16 +30,6 @@ function wakeUpApi() {
     .catch((error) => {
       console.warn("Failed to wake up API.", error);
     });
-}
-
-// Telemetry is not needed to show anything, so loading and starting it must
-// not compete with getting the app on screen.
-function setUpAppInsightsWhenIdle() {
-  runWhenIdle(() => {
-    import("./util/appInsights").then((appInsights) => {
-      appInsights.setUpAppInsights();
-    });
-  });
 }
 
 function getInitialJsx() {
