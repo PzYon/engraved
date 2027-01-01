@@ -8,9 +8,15 @@ import {
   useTheme,
 } from "@mui/material";
 import { paperBorderRadius } from "../../theming/engravedTheme";
+import {
+  ActionPanelContent,
+  ActionPanelFrame,
+} from "./actions/ActionPanelFrame";
 import { useEngravedHotkeys } from "./actions/useEngravedHotkeys";
+import { TriangleShape } from "./TriangleShape";
 
 const screenEdgeDistanceInPx = 16;
+const arrowOverhangInPx = 16;
 
 // A floating bubble that links to a page and shows a preview of that page's
 // items on hover. Devices that cannot hover show it on the first tap instead
@@ -64,18 +70,23 @@ export const BubblePreview: React.FC<{
         enterDelay={200}
         placement="left"
         arrow={true}
+        slots={{ arrow: PreviewArrow }}
         slotProps={{
           tooltip: {
             sx: {
               padding: 0,
               maxWidth: 360,
-              backgroundColor: theme.palette.background.paper,
+              backgroundColor: "transparent",
               color: theme.palette.text.primary,
               borderRadius: paperBorderRadius,
               boxShadow: theme.shadows[8],
+              // The arrow ends at the bubble. Not an offset of the popper: the
+              // preview would close when moving the mouse across the gap.
+              '.MuiTooltip-popper[data-popper-placement*="left"] &': {
+                marginRight: `${arrowOverhangInPx}px`,
+              },
             },
           },
-          arrow: { sx: { color: theme.palette.background.paper } },
           popper: {
             // keeps the same distance to the screen edges as the bubbles
             modifiers: [
@@ -95,7 +106,9 @@ export const BubblePreview: React.FC<{
           },
         }}
         title={
-          <PreviewRows ref={previewRef}>{renderPreview(close)}</PreviewRows>
+          <ActionPanelFrame>
+            <PreviewRows ref={previewRef}>{renderPreview(close)}</PreviewRows>
+          </ActionPanelFrame>
         }
       >
         <Link
@@ -118,10 +131,31 @@ export const BubblePreview: React.FC<{
   );
 };
 
-const PreviewRows = styled("div")`
+const PreviewRows = styled(ActionPanelContent)`
   padding: 4px 6px;
 
   > * + * {
     border-top: 1px solid ${({ theme }) => theme.palette.background.default};
+  }
+`;
+
+// The class name is left out on purpose: it brings the size and the position of
+// the default arrow.
+const PreviewArrow: React.FC<{ ref?: React.Ref<HTMLSpanElement> }> = ({
+  ref,
+}) => (
+  <ArrowHost ref={ref}>
+    <TriangleShape />
+  </ArrowHost>
+);
+
+const ArrowHost = styled("span")`
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  right: -${arrowOverhangInPx}px;
+
+  > span {
+    transform: rotate(90deg);
   }
 `;
