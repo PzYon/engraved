@@ -11,7 +11,7 @@ import { ActionFactory } from "../../common/actions/ActionFactory";
 import { getDurationAsHhMmSsFromSeconds } from "../../../util/getDurationAsHhMmSs";
 import { Streak } from "../entriesTable/Streak";
 import { OverviewList } from "../../overview/overviewList/OverviewList";
-import { ITimerEntry } from "../../../serverApi/ITimerEntry";
+import { isRunningTimer } from "../../../util/journalUtils";
 import { RunningTimerChip } from "../../common/RunningTimerChip";
 
 export const EntriesAgenda: React.FC<{
@@ -65,8 +65,7 @@ export const EntriesAgenda: React.FC<{
                   ></Chip>
                 )}
 
-                {journal.type === JournalType.Timer &&
-                !(entry as ITimerEntry).endDate ? (
+                {isRunningTimer(journal, entry) ? (
                   <Box component="span" sx={{ mr: 2 }}>
                     <RunningTimerChip />
                   </Box>
@@ -84,7 +83,9 @@ export const EntriesAgenda: React.FC<{
 
                 <ActionIconButtonGroup
                   actions={[
-                    ActionFactory.editEntry(entry),
+                    isRunningTimer(journal, entry)
+                      ? ActionFactory.stopTimer(entry)
+                      : ActionFactory.editEntry(entry),
                     ActionFactory.deleteEntry(entry),
                   ]}
                 />

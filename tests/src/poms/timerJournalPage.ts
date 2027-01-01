@@ -40,7 +40,7 @@ export class TimerJournalPage extends JournalPage {
   }
 
   async moveStartDateOfRunningEntry(index: number) {
-    await this.tableRows.nth(index).getByLabel("Edit entry").click();
+    await this.tableRows.nth(index).getByLabel("Stop timer").click();
 
     const stopButton = this.page.getByRole("button", {
       name: "Stop",

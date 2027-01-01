@@ -31,7 +31,7 @@ import { ActionIconButtonGroup } from "../../common/actions/ActionIconButtonGrou
 import { IDateConditions } from "../JournalContext";
 import { TotalValue } from "./TotalValue";
 import { Streak } from "./Streak";
-import { getUiSettings } from "../../../util/journalUtils";
+import { getUiSettings, isRunningTimer } from "../../../util/journalUtils";
 import { getDayKey } from "../../../util/utils";
 
 export const EntriesTable: React.FC<{
@@ -312,7 +312,9 @@ function getColumnsAfter(journal: IJournal): IEntriesTableColumnDefinition[] {
       getValueReactNode: (_, entry) => (
         <ActionIconButtonGroup
           actions={[
-            ActionFactory.editEntry(entry),
+            isRunningTimer(journal, entry)
+              ? ActionFactory.stopTimer(entry)
+              : ActionFactory.editEntry(entry),
             ActionFactory.deleteEntry(entry),
           ]}
         />
