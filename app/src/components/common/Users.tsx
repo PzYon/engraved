@@ -15,7 +15,11 @@ export const Users: React.FC<{ users: IUser[] }> = ({ users }) => {
               title={title}
               alt={title}
               src={user.imageUrl}
-              sx={{ width: "15px", height: "15px", backgroundColor: "#2a7b9b" }}
+              sx={{
+                width: "15px",
+                height: "15px",
+                backgroundColor: "primary.main",
+              }}
             />
           );
         })}

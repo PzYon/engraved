@@ -25,7 +25,7 @@ export const ScrapToc: React.FC<{ entries: IScrapEntry[] }> = ({ entries }) => {
           <Chip
             label={s.title || "-"}
             sx={{
-              backgroundColor: "common.white",
+              backgroundColor: "background.paper",
               color: "primary.main",
             }}
           />

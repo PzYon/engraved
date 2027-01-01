@@ -72,7 +72,7 @@ export const ThresholdRow: React.FC<{
       ) : null}
       <FormControl
         margin={"normal"}
-        sx={{ backgroundColor: "common.white", mt: 1 }}
+        sx={{ backgroundColor: "background.paper", mt: 1 }}
       >
         <InputLabel id="threshold-scope-label">Scope</InputLabel>
         <Select

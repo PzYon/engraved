@@ -22,7 +22,10 @@ import { ActionLink } from "../common/actions/ActionLink";
 import { PageTabs } from "./tabs/PageTabs";
 import { useDisplayModeContext } from "../overview/overviewList/DisplayModeContext";
 import { FilterMode } from "./pages/PageContext";
-import { headerHeightInPx } from "../../theming/engravedTheme";
+import {
+  getAccentGradient,
+  headerHeightInPx,
+} from "../../theming/engravedTheme";
 import { AppMenuLauncher } from "./menu/AppMenuLauncher";
 
 export const AppHeader: React.FC = () => {
@@ -68,7 +71,7 @@ export const AppHeader: React.FC = () => {
           position: "sticky",
           top: 0,
           zIndex: "appBar",
-          background: `linear-gradient(50deg, ${palette.text.primary} 0%, ${palette.primary.main} 80%)`,
+          background: getAccentGradient(palette),
           mb: 2,
         }}
       >

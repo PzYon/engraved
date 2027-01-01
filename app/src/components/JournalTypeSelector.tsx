@@ -19,7 +19,7 @@ export const JournalTypeSelector: React.FC<{
   return (
     <FormControl
       margin={margin ?? "normal"}
-      sx={{ backgroundColor: "common.white" }}
+      sx={{ backgroundColor: "background.paper" }}
     >
       <InputLabel id="journal-type-label">
         {translations.label_journalType}

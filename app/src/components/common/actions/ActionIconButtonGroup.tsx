@@ -143,7 +143,7 @@ const RadiusSpacer: React.FC<{
       <div
         style={{
           height: "100%",
-          backgroundColor: palette.common.white,
+          backgroundColor: palette.background.paper,
           borderTopLeftRadius:
             position === "right" && alignTo === "bottom" ? "20px" : 0,
           borderBottomLeftRadius:

@@ -51,7 +51,7 @@ export const ActionIconButton: React.FC<{
             padding: actionBorderWidth,
             borderRadius: "100%",
             ":hover": {
-              backgroundColor: "rgba(0, 0, 0, 0.04)",
+              backgroundColor: "action.hover",
             },
             ...getCommonSx(),
           }}
