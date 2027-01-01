@@ -27,12 +27,16 @@ export const ScrapEntryGoToItemRow: React.FC<{
       onClick={onClick}
       renderBelow={renderBelow}
     >
-      <span style={{ display: "flex", alignItems: "center" }}>
-        {scrapEntry.title || getNotesExcerpt(scrapEntry.notes) || scrapEntry.id}
+      <span style={{ display: "flex", alignItems: "center", width: "100%" }}>
+        <span style={{ display: "flex", flexGrow: 1 }}>
+          {scrapEntry.title ||
+            getNotesExcerpt(scrapEntry.notes) ||
+            scrapEntry.id}
+        </span>
         <span
           style={{ fontSize: "smaller", color: "initial", paddingLeft: "10px" }}
         >
-          {journal?.name}
+          X{journal?.name}X
         </span>
       </span>
     </GoToItemRow>
