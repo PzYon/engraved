@@ -1,6 +1,8 @@
 import { IJournal } from "../serverApi/IJournal";
 import { IJournalUiSettings } from "../components/details/edit/IJournalUiSettings";
 import { JournalType } from "../serverApi/JournalType";
+import { IEntry } from "../serverApi/IEntry";
+import { ITimerEntry } from "../serverApi/ITimerEntry";
 import { IJournalAttributeValues } from "../serverApi/IJournalAttributeValues";
 import { IJournalAttributes } from "../serverApi/IJournalAttributes";
 
@@ -19,6 +21,13 @@ export function isTypeThatCanShowAddEntryRow(journalType: JournalType) {
   return (
     journalType === JournalType.Gauge || journalType === JournalType.Counter
   );
+}
+
+export function isRunningTimer(
+  journal: IJournal,
+  entry: IEntry,
+): entry is ITimerEntry {
+  return journal.type === JournalType.Timer && !(entry as ITimerEntry).endDate;
 }
 
 // The entries of these are written in an editor instead of a form.
