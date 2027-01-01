@@ -18,6 +18,7 @@ export const Entry: React.FC<{
   entry: IEntry;
   children: React.ReactNode;
   actions: IAction[];
+  visibleActionKeys?: string[];
   propsRenderStyle: EntryPropsRenderStyle;
   hasFocus: boolean;
   giveFocus?: () => void;
@@ -29,6 +30,7 @@ export const Entry: React.FC<{
   entry,
   children,
   actions,
+  visibleActionKeys,
   propsRenderStyle,
   hasFocus,
   propertyOverrides,
@@ -51,6 +53,7 @@ export const Entry: React.FC<{
           propertyOverrides ?? [],
         )}
         actions={actions}
+        visibleActionKeys={visibleActionKeys}
         noCompactFooter={noCompactFooter}
       />
     </>

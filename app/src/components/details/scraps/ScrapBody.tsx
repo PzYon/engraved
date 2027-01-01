@@ -13,6 +13,8 @@ import { IPropertyDefinition } from "../../common/IPropertyDefinition";
 import { ScrapFiles } from "./files/ScrapFiles";
 import { useAddFileAction } from "./files/useAddFileAction";
 
+const visibleActionKeys = ["copy", "edit", "delete"];
+
 export const ScrapBody: React.FC<{
   children: React.ReactNode;
   actions: IAction[];
@@ -97,6 +99,7 @@ export const ScrapBody: React.FC<{
       journal={journal}
       entry={scrapToRender}
       actions={getActions().filter((a): a is IAction => a != null)}
+      visibleActionKeys={isEditMode ? undefined : visibleActionKeys}
       propsRenderStyle={propsRenderStyle}
       noCompactFooter={!scrapToRender.id}
       propertyOverrides={
