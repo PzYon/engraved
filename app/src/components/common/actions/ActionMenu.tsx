@@ -4,14 +4,15 @@ import {
   IconButton,
   ListItemIcon,
   ListItemText,
-  Menu,
   MenuItem,
   MenuItemProps,
+  MenuList,
   Tooltip,
   Typography,
 } from "@mui/material";
 import { Link } from "@tanstack/react-router";
 import { actionBorderWidth } from "../../../theming/engravedTheme";
+import { AnchoredActionPanel } from "./AnchoredActionPanel";
 import { IAction } from "./IAction";
 import { useClickHotkey } from "./useClickHotkey";
 import {
@@ -35,44 +36,67 @@ export const ActionMenu: React.FC<{
         <ActionHotkey key={action.key} action={action} />
       ))}
 
-      {/* The tooltip would cover the panel of the action. */}
-      <Tooltip title={isActive ? "" : "More actions"}>
+      {/* The tooltip would cover the menu or the panel of the action. */}
+      <Tooltip title={anchor || isActive ? "" : "More actions"}>
         <IconButton
           aria-label="More actions"
           aria-haspopup="menu"
           aria-expanded={!!anchor}
-          onClick={(e) => setAnchor(e.currentTarget)}
+          onMouseDown={(e) => {
+            // would close the menu, and the click would open it again
+            if (anchor) {
+              e.stopPropagation();
+            }
+          }}
+          onClick={(e) => {
+            if (anchor) {
+              e.stopPropagation();
+              close();
+            } else {
+              setAnchor(e.currentTarget);
+            }
+          }}
           sx={{
             color: "primary.main",
             padding: actionBorderWidth,
             border: `${actionBorderWidth} solid`,
-            borderColor: isActive ? "primary.main" : "transparent",
+            borderColor: anchor || isActive ? "primary.main" : "transparent",
           }}
         >
           <MoreVert fontSize="small" />
         </IconButton>
       </Tooltip>
 
-      <Menu
-        open={!!anchor}
-        anchorEl={anchor}
-        onClose={close}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      {anchor ? (
         // React events bubble to the list item, although the menu is not inside
         // of it in the DOM: a double click would e.g. start editing a scrap.
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          // the hotkey of an action might follow
-          if (e.altKey) {
-            close();
-          }
-        }}
-      >
-        {actions.map((action) => (
-          <ActionMenuItem key={action.key} action={action} onClose={close} />
-        ))}
-      </Menu>
+        <span onClick={(e) => e.stopPropagation()}>
+          <AnchoredActionPanel
+            anchor={anchor}
+            label="More actions"
+            isMenu={true}
+            onClose={close}
+          >
+            <MenuList
+              aria-label="More actions"
+              onKeyDown={(e) => {
+                // alt: the hotkey of an action might follow
+                if (e.altKey || e.key === "Tab") {
+                  close();
+                }
+              }}
+            >
+              {actions.map((action) => (
+                <ActionMenuItem
+                  key={action.key}
+                  action={action}
+                  onClose={close}
+                />
+              ))}
+            </MenuList>
+          </AnchoredActionPanel>
+        </span>
+      ) : null}
     </>
   );
 };

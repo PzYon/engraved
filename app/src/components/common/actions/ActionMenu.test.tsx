@@ -61,7 +61,10 @@ function openMenu() {
 }
 
 describe("ActionMenu", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
 
   it("hides all but the visible actions in a menu that comes last", () => {
     render(
@@ -115,6 +118,22 @@ describe("ActionMenu", () => {
 
     expect(onMove).toHaveBeenCalledOnce();
     expect(onItemClick).not.toHaveBeenCalled();
+  });
+
+  it("focuses the first item and closes with the button that opened it", () => {
+    render(
+      <ActionIconButtonGroup
+        actions={[copy, move, schedule]}
+        visibleActionKeys={["copy"]}
+      />,
+    );
+
+    openMenu();
+    expect(document.activeElement).toBe(screen.getAllByRole("menuitem")[0]);
+
+    fireEvent.mouseDown(screen.getByRole("button", { name: "More actions" }));
+    openMenu();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("keeps the hotkeys working while the menu is closed", () => {
