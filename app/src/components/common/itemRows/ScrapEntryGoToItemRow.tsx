@@ -36,7 +36,7 @@ export const ScrapEntryGoToItemRow: React.FC<{
         <span
           style={{ fontSize: "smaller", color: "initial", paddingLeft: "10px" }}
         >
-          X{journal?.name}X
+          {journal?.name}
         </span>
       </span>
     </GoToItemRow>
