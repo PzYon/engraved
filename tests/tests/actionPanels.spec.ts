@@ -1,5 +1,6 @@
 import { expect, Page } from "@playwright/test";
 import { test } from "../src/fixtures";
+import { clickMenuAction } from "../src/utils/clickMenuAction";
 import { isAndroidTest } from "../src/utils/isAndroidTest";
 
 // These tests verify viewport-agnostic navigation logic via the overview list
@@ -19,16 +20,16 @@ test.describe("action panels", () => {
   // eslint-disable-next-line playwright/no-skipped-test
   test.skip(({ viewport }) => isAndroidTest(viewport), skipReason);
 
-  test("switching between actions on the same item does not navigate via root", async ({
+  test("switching between actions on the same item does not close the panel in between", async ({
     page,
     testData,
   }) => {
-    await testData.seed({
+    const { journals } = await testData.seed({
       journals: [{ name: "Switch Journal", type: "Gauge" }],
     });
-    await page.goto("/");
+    await page.goto(`/journals/details/${journals[0].journalId}`);
 
-    const item = overviewItem(page, "Switch Journal");
+    const item = page.getByTestId("page-actions");
 
     await item.getByLabel("Edit schedule", { exact: true }).click();
     await expect(page).toHaveURL(/action-key=schedule/);
@@ -53,12 +54,12 @@ test.describe("action panels", () => {
     await expect(page).toHaveURL(/action-key=permissions/);
 
     // the transition must actually navigate, but go straight to the new action,
-    // never via "/" (root)
+    // never via the page without any action
     const urls = await page.evaluate(
       () => (window as unknown as { __urls: string[] }).__urls,
     );
     expect(urls.length).toBeGreaterThan(0);
-    expect(urls).not.toContain("/");
+    expect(urls.filter((url) => !url.includes("action-key="))).toEqual([]);
   });
 
   test("opening an add-entry panel on one journal then another keeps the second open", async ({
@@ -110,16 +111,44 @@ test.describe("action panels", () => {
     const lastItem = items.nth(1);
     const before = await lastItem.boundingBox();
 
-    await items.nth(0).getByLabel("Delete journal", { exact: true }).click();
+    await clickMenuAction(items.nth(0), "Delete journal");
 
     const panel = page.getByRole("dialog", { name: "Delete journal" });
     await expect(panel).toBeVisible();
+    // next to the three dots, and not the sheet for when there is no icon
+    await expect(panel.locator(".action-panel-arrow")).toBeVisible();
     expect(await lastItem.boundingBox()).toEqual(before);
 
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(page).not.toHaveURL(/action-key=/);
     expect(await lastItem.boundingBox()).toEqual(before);
+  });
+
+  test("opening another action closes the menu of an item", async ({
+    page,
+    testData,
+  }) => {
+    const { journals } = await testData.seed({
+      journals: [
+        {
+          name: "Journal",
+          type: "Scraps",
+          entries: [{ title: "Scrap", notes: "Notes" }],
+        },
+      ],
+    });
+    await page.goto(`/journals/details/${journals[0].journalId}`);
+
+    await page.getByRole("button", { name: "More actions" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+
+    await page.getByLabel("Delete entry", { exact: true }).click();
+
+    await expect(
+      page.getByRole("dialog", { name: "Delete entry" }),
+    ).toBeVisible();
+    await expect(page.getByRole("menu")).toBeHidden();
   });
 
   test("editing an entry does not move the table", async ({

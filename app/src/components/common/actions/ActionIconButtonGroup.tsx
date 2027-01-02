@@ -8,15 +8,20 @@ import { useSetActionAnchor } from "./ActionAnchorContext";
 import { Triangle } from "../Triangle";
 import { StickTo } from "../StickTo";
 import { Position } from "./Position";
+import { ActionMenu } from "./ActionMenu";
+import { splitActions } from "./splitActions";
 
 export const ActionIconButtonGroup: React.FC<{
   actions: ActionOrSeparator[];
+  // If set, all other actions are in a menu.
+  visibleActionKeys?: string[];
   testId?: string;
   backgroundColor?: string;
   alignToPosition?: Position;
   stickToPosition?: Position;
 }> = ({
   actions,
+  visibleActionKeys,
   testId,
   backgroundColor,
   alignToPosition,
@@ -38,6 +43,13 @@ export const ActionIconButtonGroup: React.FC<{
   if (!actions?.length) {
     return null;
   }
+
+  const { visibleActions, menuActions } = splitActions(
+    actions,
+    visibleActionKeys,
+  );
+
+  const isMenuActive = menuActions.some((a) => a.key === activeActionKey);
 
   const finalAlignTo = alignToPosition ?? "none";
   const finalBackgroundColor = backgroundColor ?? palette.background.default;
@@ -62,7 +74,7 @@ export const ActionIconButtonGroup: React.FC<{
               sx={{ backgroundColor: finalBackgroundColor }}
               isStuck={isStuck}
             >
-              {actions.map((action, index) => {
+              {visibleActions.map((action, index) => {
                 if (action === actionSeparator) {
                   return (
                     <SeparatorElement
@@ -86,6 +98,11 @@ export const ActionIconButtonGroup: React.FC<{
                   </span>
                 );
               })}
+              {menuActions.length ? (
+                <span ref={isMenuActive ? setActionAnchor : undefined}>
+                  <ActionMenu actions={menuActions} isActive={isMenuActive} />
+                </span>
+              ) : null}
             </ButtonContainer>
             <RadiusSpacer
               backgroundColor={finalBackgroundColor}

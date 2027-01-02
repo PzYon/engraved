@@ -11,6 +11,8 @@ import { ActionFactory } from "../../common/actions/ActionFactory";
 import { IconStyle } from "../../common/IconStyle";
 import { JournalIcon } from "./JournalIcon";
 
+const visibleActionKeys = ["add_entry"];
+
 export const JournalListItem: React.FC<{
   journal: IJournal;
   index: number;
@@ -48,6 +50,7 @@ export const JournalListItem: React.FC<{
           <ListItemFooterRow
             hasFocus={hasFocus ?? false}
             properties={journalProperties}
+            visibleActionKeys={visibleActionKeys}
             actions={getCommonJournalActions(journal, hasFocus ?? false, user)}
           />
           {hasFocus ? <JournalSubRoutes journal={journal} /> : null}

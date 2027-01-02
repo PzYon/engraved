@@ -1,3 +1,4 @@
+import { clickMenuAction } from "../src/utils/clickMenuAction";
 import { expect, Page } from "@playwright/test";
 import { test } from "../src/fixtures";
 import { TestData } from "../src/api/testData";
@@ -44,7 +45,7 @@ test("add schedule to entry and mark as done", async ({ page, testData }) => {
     await entity.click();
   }
 
-  await entity.getByRole("link", { name: "Edit schedule" }).click();
+  await clickMenuAction(entity, "Edit schedule");
 
   await page.getByRole("button", { name: "Mark entry as done" }).click();
 

@@ -4,7 +4,8 @@ import { IAction } from "./IAction";
 import { ActionLink } from "./ActionLink";
 import { SxProps } from "@mui/system";
 import { actionBorderWidth } from "../../../theming/engravedTheme";
-import { useEngravedHotkeys } from "./useEngravedHotkeys";
+import { useClickHotkey } from "./useClickHotkey";
+import { isNavigationAction } from "./useActionNavigation";
 import { getActionLabel } from "./actionUtils";
 
 export const ActionIconButton: React.FC<{
@@ -18,21 +19,10 @@ export const ActionIconButton: React.FC<{
   // The tooltip would cover the panel of the action.
   const tooltip = isActive ? "" : title;
 
-  useEngravedHotkeys(
-    action.hotkey,
-    (keyboardEvent) => {
-      keyboardEvent.preventDefault();
-      action.onClick?.();
-    },
-    {
-      // we only register actions with functions here.
-      // actions with URLs are registered in ActionLink component.
-      enabled: !!action.hotkey && !!action.onClick,
-      enableOnFormTags: ["textarea", "input"],
-    },
-  );
+  // Actions with URLs additionally register theirs in the ActionLink component.
+  useClickHotkey(action);
 
-  if (action.href || Object.keys(action.search ?? {}).length) {
+  if (isNavigationAction(action)) {
     return (
       <ActionLink action={action} style={{ display: "flex" }}>
         {getNoButtonIcon()}

@@ -57,9 +57,11 @@ type PopperInstance = { update: () => Promise<unknown> };
 export const AnchoredActionPanel: React.FC<{
   anchor: HTMLElement;
   label: string;
+  // The content is a menu, which brings its own role, size and spacing.
+  isMenu?: boolean;
   onClose: () => void;
   children: React.ReactNode;
-}> = ({ anchor, label, onClose, children }) => {
+}> = ({ anchor, label, isMenu, onClose, children }) => {
   const popperRef = useRef<PopperInstance | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const [arrow, setArrow] = useState<HTMLElement | null>(null);
@@ -74,6 +76,7 @@ export const AnchoredActionPanel: React.FC<{
   );
 
   useFocusWhileOpen(panel);
+  useCloseMenuOnPressOutside(isMenu ? panel : null, anchor, onClose);
 
   useEffect(() => {
     // e.g. when opened by a link, the item can be anywhere on the page
@@ -115,8 +118,8 @@ export const AnchoredActionPanel: React.FC<{
       popperRef={popperRef as PopperProps["popperRef"]}
       placement="bottom-end"
       modifiers={modifiers}
-      role="dialog"
-      aria-label={label}
+      role={isMenu ? undefined : "dialog"}
+      aria-label={isMenu ? undefined : label}
       onKeyDown={(e) => {
         // Events of e.g. an open date picker arrive here too, although it is
         // not inside the panel. Escape closes only the picker then.
@@ -132,12 +135,18 @@ export const AnchoredActionPanel: React.FC<{
           while being clicked. Not on touchend, as that comes with scrolling. */}
       <ClickAwayListener
         onClickAway={onClose}
-        mouseEvent="onMouseDown"
+        mouseEvent={isMenu ? false : "onMouseDown"}
         touchEvent={false}
       >
         <div>
-          <Panel ref={setPanel} tabIndex={-1}>
-            <ActionPanelContent>{children}</ActionPanelContent>
+          <Panel
+            ref={setPanel}
+            tabIndex={-1}
+            sx={isMenu ? { width: "max-content" } : undefined}
+          >
+            <ActionPanelContent sx={isMenu ? { padding: 0 } : undefined}>
+              {children}
+            </ActionPanelContent>
           </Panel>
           {/* outside of the panel, which would cut it off as it scrolls */}
           <Arrow ref={setArrow} className="action-panel-arrow">
@@ -148,6 +157,33 @@ export const AnchoredActionPanel: React.FC<{
     </FloatingPopper>
   );
 };
+
+// Links of actions keep the press to themselves, so that one panel can replace
+// another (see ActionLink). A menu has to close then nevertheless, hence it
+// listens while the event is still on its way down. Its anchor is left out, as
+// the click on it would open the menu again.
+function useCloseMenuOnPressOutside(
+  menu: HTMLElement | null,
+  anchor: HTMLElement,
+  onClose: () => void,
+) {
+  useEffect(() => {
+    if (!menu) {
+      return;
+    }
+
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+
+      if (!menu.contains(target) && !anchor.contains(target)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("mousedown", onMouseDown, true);
+    return () => document.removeEventListener("mousedown", onMouseDown, true);
+  }, [menu, anchor, onClose]);
+}
 
 // The panel is at the end of the document, where tabbing would not get to from
 // the icon. Hence it takes the focus, and hands it back when it is closed.
@@ -160,7 +196,12 @@ function useFocusWhileOpen(panel: HTMLElement | null) {
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     if (!panel.contains(previouslyFocused)) {
-      panel.focus({ preventScroll: true });
+      // the arrow keys only work from within a menu
+      const menuItem = panel.querySelector<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"])',
+      );
+
+      (menuItem ?? panel).focus({ preventScroll: true });
     }
 
     return () => {

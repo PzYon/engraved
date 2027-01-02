@@ -10,10 +10,18 @@ import { StickTo } from "../common/StickTo";
 export const ListItemFooterRow: React.FC<{
   properties: IPropertyDefinition[];
   actions: IAction[];
+  visibleActionKeys?: string[];
   hasFocus: boolean;
   noCompactFooter?: boolean;
   isSticky?: boolean;
-}> = ({ properties, actions, hasFocus, noCompactFooter, isSticky }) => {
+}> = ({
+  properties,
+  actions,
+  visibleActionKeys,
+  hasFocus,
+  noCompactFooter,
+  isSticky,
+}) => {
   const { isCompact } = useDisplayModeContext();
 
   if (isCompact && !hasFocus && !noCompactFooter) {
@@ -30,7 +38,10 @@ export const ListItemFooterRow: React.FC<{
             <Properties properties={properties} />
           </FlexGrow>
           <ActionContainer>
-            <ActionIconButtonGroup actions={actions} />
+            <ActionIconButtonGroup
+              actions={actions}
+              visibleActionKeys={visibleActionKeys}
+            />
           </ActionContainer>
         </PropertiesRow>
       )}
